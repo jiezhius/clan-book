@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>族谱 · 世系图样式 demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#e2ddd4;color:#2a2420;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif}
+/* 左侧验收清单 */
+.panel{width:220px;flex:none;font-size:13px;line-height:1.6}
+.panel h1{font-size:16px;margin-bottom:2px}
+.panel .sub{color:#7a6f63;margin-bottom:6px}
+.panel h2{font-size:13px;color:#a8382b;margin:12px 0 6px}
+.item{background:#fff;border-radius:8px;padding:8px 11px;margin-bottom:7px;cursor:pointer;border:1.5px solid transparent}
+.item.on{border-color:#a8382b}
+.item b{display:block;font-size:14px;margin-bottom:1px}
+.item span{color:#7a6f63}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
+
+/* 手机外框：颜色全部走主题变量 */
+.phone{--bg:#f4eee2;--ink:#2b2520;--ink2:#857a6c;--accent:#a33a2c;--bd:#e2d5bf;--card:#fffaf1;--bar:#f8f3ea;--chip:#efe4d1;--chipInk:#6b5a45;--hair:#e6dccb;
+  width:375px;height:760px;flex:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden;position:relative;border:8px solid #1c1c1c;display:flex;flex-direction:column}
+.nav{height:50px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+.nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
+.capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid var(--hair);border-radius:15px;display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
+.capsule i{width:1px;height:16px;background:var(--hair)}
+.head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--hair)}
+.head .hall{font-size:12px;color:var(--ink2);letter-spacing:1px}
+.head .hall{line-height:1.5;white-space:nowrap}
+.head .hall b{color:var(--accent);font-weight:600;font-size:15px;letter-spacing:3px}
+.head .seg{flex:none}
+.head .sp{flex:1}
+.seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
+.seg i{font-style:normal;padding:4px 12px;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg i.on{background:var(--accent);color:#fff}
+.stage{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.tools{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:2}
+.tools>*{pointer-events:auto}
+.tag{font-size:12px;color:var(--ink2);background:var(--bar);border:1px solid var(--hair);padding:3px 10px;border-radius:12px;white-space:nowrap}
+.tools .sp{flex:1}
+.ibtn{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
+#gA.instant .node{transition:none}
+#svgA .cl{display:none}
+#svgA.focus .cl{display:inline}
+#svgA.focus .yr{display:none}
+.fade{transition:opacity .25s}
+.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;color:var(--ink2);pointer-events:none;opacity:.8}
+.tabs{height:58px;flex:none;display:flex;border-top:1px solid var(--hair);background:var(--bar)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink2);cursor:pointer}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--accent)}
+/* 宣纸美术：纸纹铺在整个手机底上；三种背景处理（远山 / 朱丝栏 / 回纹）画在 #art 层，只在家族树里出现 */
+.phone.paper{background-image:var(--paperImg)}
+.phone.paper .tabs{background:transparent}
+.phone.paper .sheet{background-image:var(--paperImg)}
+.art{position:absolute;inset:0;pointer-events:none;z-index:0}
+.art svg{position:absolute;display:block}
+.art .corner{position:absolute;width:44px;height:44px}
+.seal-logo{width:22px;height:22px;margin-right:7px;flex:none}
+.nav .ttl{display:flex;align-items:center}
+.head{position:relative}
+.phone.hui .head{border-bottom-color:transparent}
+.phone.hui .head::after,.phone.hui .tabs::before{content:'';position:absolute;left:10px;right:10px;height:8px;opacity:.55;background:var(--huiImg) repeat-x}
+.phone.hui .head::after{bottom:-4px}
+.phone.hui .tabs{position:relative;border-top-color:transparent}
+.phone.hui .tabs::before{top:-4px}
+/* 详情卡 */
+.av{border-radius:50%;text-align:center}
+.mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 18px 20px;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,.7,.2,1);z-index:6}
+.sheet.on{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 12px}
+.sh-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sh-head .av{width:56px;height:56px;line-height:56px;font-size:24px;flex:none}
+.sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
+.sh-call{display:inline-block;margin-left:6px;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--chip);color:var(--chipInk);vertical-align:3px;letter-spacing:0;font-weight:400;font-family:-apple-system,"PingFang SC",sans-serif}
+.sh-st{font-size:12px;color:var(--ink2);margin-top:3px}
+.sh-st .seal{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:var(--accent);color:#fff;font-size:9px;border-radius:2px;margin-right:4px;vertical-align:-2px}
+.sh-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair)}
+.sh-cell{padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.sh-cell em{display:block;font-style:normal;font-size:11px;color:var(--ink2);margin-bottom:1px}
+.sh-btns{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;text-align:center;padding:11px 0;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,16,12,.88);color:#fff;font-size:13px;padding:10px 14px;border-radius:8px;max-width:280px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media (max-width:660px){
+  body{flex-direction:column;align-items:center;padding:0;gap:0}
+  .panel{width:100%;padding:12px}
+  .phone{width:100%;height:100vh;border:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>世系图样式 demo</h1>
+  <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
+  <h2>★ 第五版（本轮改动）</h2>
+  <div class="item" data-go="A"><b>① 家族树：淡墨远山铺满</b><span>五层远山从屏幕上方一直叠到底部，越往上越远越淡，每层山脚化进雾里；右上几只飞鸟。拖动树时山不动。</span></div>
+  <div class="item" data-go="C"><b>② 吊线图：回纹版框</b><span>外线 + 一圈回纹 + 内线，四角压"回"字方块，像谱书的一页。以后导出 PDF 就是这个版框。</span></div>
+  <div class="sub">宣纸纹理、朱红印章照旧。朱丝栏没用上，代码留着。</div>
+  <h2>点着看的场景</h2>
+  <div class="item" data-go="focusMe"><b>我的直系</b><span>旁系收成虚线框，名字下面换成称呼。</span></div>
+  <div class="item" data-go="focusP5"><b>大伯张建国的直系</b><span>他的卡片描虚线框。</span></div>
+  <div class="item" data-go="C"><b>传统吊线图</b><span>竖排姓名、长子在右。</span></div>
+  <div class="item" data-go="sheet"><b>详情卡</b><span>未认领的在世者：有「邀请认领」，手机号打码。</span></div>
+</div>
+
+<div class="phone" id="phone">
+  <div class="nav"><span class="ttl"><svg class="seal-logo" viewBox="0 0 24 24">
+      <filter id="sealRough"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+      <filter id="sealWear"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -9 6.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <g filter="url(#sealRough)"><rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill="#a33a2c"/>
+      <text x="12" y="17.6" text-anchor="middle" font-size="15" font-weight="700" fill="#f6efe2" font-family="Songti SC,STSong,serif">张</text></g>
+      <rect x="1" y="1" width="22" height="22" fill="#f4eee2" filter="url(#sealWear)" opacity=".55"/>
+    </svg><span class="t serif">张氏族谱</span></span><div class="capsule">···<i></i>◎</div></div>
+  <div class="head">
+    <div class="hall"><b class="serif">清河堂</b><br>五世 · 25 人 · 已认领 5 人</div>
+    <span class="sp"></span>
+    <span class="seg" id="segView"><i data-v="A" class="on">家族树</i><i data-v="C">吊线图</i></span>
+  </div>
+  <div class="stage">
+    <div class="art" id="art"></div>
+    <div class="tools">
+      <span class="seg" id="seg"><i data-m="all" class="on">全族</i><i data-m="focus">直系</i></span>
+      <span class="tag" id="subInfo" style="display:none"></span>
+      <span class="sp"></span>
+      <span class="ibtn" id="btnMe" title="回到我"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/><path d="M8 0.5v2M8 13.5v2M0.5 8h2M13.5 8h2"/></svg></span>
+      <span class="ibtn" id="btnFit" title="全览"><svg viewBox="0 0 16 16"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></span>
+    </div>
+    <div class="view" id="vA"><svg class="pz" id="svgA"><g id="gA" class="instant"></g></svg><div class="hint">拖动查看 · 双指缩放 · 点人看详情</div></div>
+    <div class="view" id="vC"><svg class="pz" id="svgC"><g id="gC"></g></svg><div class="hint">拖动查看 · 双指缩放 · 点名字看详情</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/></svg>族谱</div>
+    <div class="tab" data-soon="家族动态：谁补了信息、谁认领了、生日忌日提醒"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>动态</div>
+    <div class="tab" data-soon="我的：我加入的几本族谱、待我确认的修改"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>我的</div>
+  </div>
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ---------- 示例数据（虚构） ----------
+const P = [
+  {id:'p1', name:'张德厚', g:'m', b:1902, d:1971, gen:1, spouse:'s1', call:'太爷爷', rank:'长子', place:'山东潍县'},
+  {id:'s1', name:'李淑贞', g:'f', b:1905, d:1980, gen:1, call:'太奶奶'},
+  {id:'p2', name:'张永福', g:'m', b:1928, d:1999, gen:2, father:'p1', mother:'s1', spouse:'s2', call:'爷爷', rank:'长子'},
+  {id:'s2', name:'陈桂芳', g:'f', b:1930, d:2008, gen:2, call:'奶奶'},
+  {id:'p3', name:'张永禄', g:'m', b:1932, d:2010, gen:2, father:'p1', mother:'s1', spouse:'s3', call:'二爷爷', rank:'次子'},
+  {id:'s3', name:'刘玉兰', g:'f', b:1935, gen:2, call:'二奶奶'},
+  {id:'p4', name:'张秀英', g:'f', b:1936, d:2019, gen:2, father:'p1', mother:'s1', spouse:'s4', call:'姑奶奶', rank:'长女'},
+  {id:'s4', name:'赵国栋', g:'m', b:1934, d:2001, gen:2, call:'姑爷爷'},
+  {id:'p5', name:'张建国', g:'m', b:1953, gen:3, father:'p2', mother:'s2', spouse:'s5', call:'大伯', rank:'长子', phone:'13562871034'},
+  {id:'s5', name:'孙美华', g:'f', b:1955, gen:3, call:'大伯母'},
+  {id:'p6', name:'张建军', g:'m', b:1957, gen:3, father:'p2', mother:'s2', spouse:'s6', call:'爸爸', rank:'次子', claimed:true, phone:'13905364471'},
+  {id:'s6', name:'王秀兰', g:'f', b:1959, gen:3, call:'妈妈', claimed:true, phone:'13905368820'},
+  {id:'p7', name:'张建芳', g:'f', b:1961, gen:3, father:'p2', mother:'s2', spouse:'s7', call:'姑姑', rank:'长女'},
+  {id:'s7', name:'周文涛', g:'m', b:1960, gen:3, call:'姑父'},
+  {id:'p8', name:'张建华', g:'m', b:1958, gen:3, father:'p3', mother:'s3', spouse:'s8', call:'堂叔', rank:'长子'},
+  {id:'s8', name:'吴丽', g:'f', b:1961, gen:3, call:'堂婶'},
+  {id:'p9', name:'张志强', g:'m', b:1978, gen:4, father:'p5', mother:'s5', spouse:'s9', call:'堂哥', rank:'长子', claimed:true, phone:'13806361928'},
+  {id:'s9', name:'林娜', g:'f', b:1980, gen:4, call:'堂嫂'},
+  {id:'p10', name:'张志远', g:'m', b:1985, gen:4, father:'p6', mother:'s6', spouse:'s10', call:'我', rank:'长子', claimed:true, me:true, phone:'13853672716'},
+  {id:'s10', name:'许静', g:'f', b:1987, gen:4, call:'妻子', claimed:true, phone:'15065312290'},
+  {id:'p11', name:'张志红', g:'f', b:1989, gen:4, father:'p6', mother:'s6', call:'妹妹', rank:'长女'},
+  {id:'p12', name:'张志明', g:'m', b:1990, gen:4, father:'p8', mother:'s8', call:'堂弟', rank:'长子'},
+  {id:'p13', name:'张宏宇', g:'m', b:2005, gen:5, father:'p9', mother:'s9', call:'堂侄', rank:'长子'},
+  {id:'p14', name:'张宏博', g:'m', b:2013, gen:5, father:'p10', mother:'s10', call:'儿子', rank:'长子'},
+  {id:'p15', name:'张宏欣', g:'f', b:2016, gen:5, father:'p10', mother:'s10', call:'女儿', rank:'长女'},
+];
+const GEN = ['一','二','三','四','五'], ZIBEI = ['德','永','建','志','宏'];
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const ME = 'p10';
+const partnerOf = p => p.spouse ? byId[p.spouse] : P.find(x => x.spouse === p.id);
+const isBlood = p => !!p.father || p.id === 'p1';
+const bloodOf = p => isBlood(p) ? p : partnerOf(p);
+const yrs = p => p.d ? `${p.b}–${p.d}` : `${p.b} 年生`;
+const mask = s => s ? s.slice(0, 3) + '****' + s.slice(-4) : '未填写';
+const ta = p => p.me ? '我' : (p.g === 'm' ? '他' : '她');
+const $ = s => document.querySelector(s);
+const fullKids = p => p.chip ? [] : P.filter(x => x.father === p.id).sort((a, b) => a.b - b.b);
+
+// ---------- 三套风格 ----------
+const THEMES = {
+  xuan: { node: 'card', css: {}, // 用 .phone 里的默认变量
+    line: '#b5a58f', band: '#ece4d5', bandInk: '#857a6c', zibei: '#a33a2c', rule: '#e3d8c5', paper: true,
+    cardFill: 'rgba(255,251,243,.86)', cardStroke: '#ddcfb7', deadFill: 'rgba(234,225,210,.86)', name: '#2b2520', nameDead: '#6f655a', sub: '#8b8072', accent: '#a33a2c',
+    male: '#55707d', female: '#9c6670', dead: '#aa9e8f', avInk: '#fff', chipFill: '#fbf6ec',
+    cInk: '#2b2520', cSub: '#6f655a', cLine: '#5a4e44', cTitle: '#2b2520' },
+  qing: { node: 'circle', css: { '--bg': '#f6f7f5', '--ink': '#1f2a2c', '--ink2': '#7b8587', '--accent': '#2f6f73', '--bd': '#dde3e1', '--card': '#ffffff', '--bar': '#ffffff', '--chip': '#e4efee', '--chipInk': '#2f6f73', '--hair': '#e6eae8' },
+    line: '#c3ccc9', band: '#eef1ef', bandInk: '#8a9496', zibei: '#2f6f73', rule: '#e6eae8',
+    name: '#1f2a2c', nameDead: '#7b8587', sub: '#8a9496', accent: '#2f6f73', ring: '#ffffff',
+    male: '#dbe7e8', female: '#f2e1e1', dead: '#e6e7e4', maleInk: '#2f5d62', femaleInk: '#8c4b52', deadInk: '#8b8f8f', chipFill: '#ffffff',
+    cInk: '#1f2a2c', cSub: '#7b8587', cLine: '#9aa6a3', cTitle: '#1f2a2c' },
+  mo: { node: 'card', css: { '--bg': '#1e1a16', '--ink': '#efe6d4', '--ink2': '#a3967f', '--accent': '#c94b3c', '--bd': '#4a3f33', '--card': '#2a241f', '--bar': '#231f1a', '--chip': '#3a3129', '--chipInk': '#e2c99c', '--hair': '#3a3229' },
+    line: '#8c7a5c', band: '#26211c', bandInk: '#a3967f', zibei: '#d9b67a', rule: '#332b24',
+    cardFill: '#2a241f', cardStroke: '#4a3f33', deadFill: '#221d19', name: '#efe6d4', nameDead: '#a3967f', sub: '#a3967f', accent: '#c94b3c',
+    male: '#5d7480', female: '#97626a', dead: '#5a5148', avInk: '#f4ecdc', chipFill: '#26211c',
+    cInk: '#efe6d4', cSub: '#b9ab92', cLine: '#9c8763', cTitle: '#e2c99c' },
+};
+let T = THEMES.xuan, themeKey = 'xuan';
+
+// ---------- 宣纸纹理：细纤维噪点 + 长纤维 + 大块深浅不匀，全部是 SVG 滤镜算出来的，不用图片 ----------
+const svgURI = s => 'data:image/svg+xml,' + encodeURIComponent(s);
+const PAPER_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>
+  <filter id='a'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 .40  0 0 0 0 .31  0 0 0 0 .20  0 0 0 .55 -.18'/></filter>
+  <filter id='b'><feTurbulence type='turbulence' baseFrequency='.045' numOctaves='4' seed='8' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 .50  0 0 0 0 .41  0 0 0 0 .29  0 0 0 1.5 -.62'/></filter>
+  <filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='21' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .5 -.2'/></filter>
+  <rect width='240' height='240' filter='url(#c)'/><rect width='240' height='240' filter='url(#a)'/></svg>`);
+// 回纹：每格 12×8，一条底线不断，每格从底线拐上去绕一个"回"字
+const HUI_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M0 7.5H12M10 7.5V.5H2V5H7.5V3H4.5' fill='none' stroke='#a33a2c' stroke-width='1'/></svg>`);
+
+// 远山：几层正弦叠出山脊，主峰加一个隆起；越远越淡，再用位移滤镜把边缘做成笔触
+function ridge(w, h, base, amp, seed, peakAt) {
+  let d = `M0,${h}`;
+  for (let x = 0; x <= w; x += 5) {
+    const y = base - amp * (0.45 * Math.sin(x / 47 + seed) + 0.25 * Math.sin(x / 19 + seed * 2.3) + 0.1 * Math.sin(x / 7 + seed * 4.1))
+      - amp * 1.3 * Math.exp(-Math.pow((x - w * peakAt) / 60, 2));
+    d += ` L${x},${y.toFixed(1)}`;
+  }
+  return d + ` L${w},${h} Z`;
+}
+function artSVG(k, w, h) {
+  if (k === 'shan') {
+    // 远山铺满整屏：五层从上到下，越往上越远越淡，每层山脚都化进下面的雾里
+    const L = [[.17, 14, 1.3, .78, '#5a6a6c', .11], [.33, 18, 4.2, .22, '#4f5f60', .12], [.50, 22, 2.6, .62, '#455455', .13],
+               [.68, 24, 6.1, .30, '#3b4949', .15], [.88, 20, 7.9, .70, '#323e3e', .18]];
+    return `<svg width="${w}" height="${h}" style="left:0;top:0" viewBox="0 0 ${w} ${h}">
+      <filter id="brush"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+      ${L.map(([f, a], i) => { const b = h * f;
+        return `<linearGradient id="mf${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${b - a * 2.4}" y2="${b + 56}"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="mm${i}"><rect width="${w}" height="${h + 40}" fill="url(#mf${i})"/></mask>`; }).join('')}
+      <g filter="url(#brush)">
+        ${L.map(([f, a, s, pk, col, op], i) => `<path d="${ridge(w, h + 40, h * f, a, s, pk)}" fill="${col}" opacity="${op}" mask="url(#mm${i})"/>`).join('')}
+      </g>
+      <g fill="none" stroke="#3a3530" stroke-width="1.1" stroke-linecap="round" opacity=".4">
+        <path d="M${w - 96},${h * .1} q4,-4 8,0 q4,-4 8,0"/><path d="M${w - 72},${h * .1 - 14} q3,-3 6,0 q3,-3 6,0"/><path d="M${w - 116},${h * .1 - 18} q2.5,-2.5 5,0 q2.5,-2.5 5,0"/>
+      </g></svg>`;
+  }
+  if (k === 'lan') {
+    let lines = '';
+    for (let x = 30; x < w - 16; x += 26) lines += `M${x},14V${h - 14}`;
+    return `<svg width="${w}" height="${h}" style="left:0;top:0">
+      <rect x="6" y="6" width="${w - 12}" height="${h - 12}" fill="none" stroke="#a33a2c" stroke-width="1.6" opacity=".30"/>
+      <rect x="11" y="11" width="${w - 22}" height="${h - 22}" fill="none" stroke="#a33a2c" stroke-width=".6" opacity=".30"/>
+      <path d="${lines}" stroke="#a33a2c" stroke-width=".6" opacity=".14"/></svg>`;
+  }
+  if (k === 'hui') {
+    const c = `<svg viewBox="0 0 44 44" width="44" height="44" fill="none" stroke="#a33a2c" stroke-width="1.1" opacity=".5">
+      <path d="M2 42V2H42"/><path d="M6 42V6H42" stroke-width=".5"/><path d="M11 24V11H24V19H16V16H20"/></svg>`;
+    return ['left:8px;top:52px', 'right:8px;top:52px;transform:scaleX(-1)', 'left:8px;bottom:8px;transform:scaleY(-1)', 'right:8px;bottom:8px;transform:scale(-1,-1)']
+      .map(s => `<div class="corner" style="${s}">${c}</div>`).join('');
+  }
+  return '';
+}
+let artKey = 'shan';
+function setArt(k) {
+  artKey = k;
+  const ph = $('#phone');
+  ph.classList.toggle('hui', k === 'hui' && !!T.paper);
+  const art = $('#art'), r = art.getBoundingClientRect();
+  art.innerHTML = T.paper ? artSVG(k, r.width, r.height) : '';
+  art.style.display = cur === 'C' ? 'none' : '';
+  document.querySelectorAll('[data-art]').forEach(el => el.classList.toggle('on', el.dataset.art === k));
+}
+
+// ---------- 通用：按支系排布 ----------
+function layoutTree(opt) {
+  const pos = {}, kids = opt.kids || fullKids;
+  const K = p => { const k = kids(p); return opt.reverse ? k.slice().reverse() : k; };
+  function measure(p) {
+    const ks = K(p), uw = opt.unitW(p);
+    let kw = 0; ks.forEach((k, i) => { kw += measure(k) + (i ? opt.gap : 0); });
+    pos[p.id] = { w: Math.max(uw, kw), kw, uw };
+    return pos[p.id].w;
+  }
+  function place(p, x0) {
+    const ks = K(p), o = pos[p.id];
+    o.y = opt.top + (p.gen - 1) * opt.rowH;
+    let cx;
+    if (ks.length) {
+      let x = x0 + (o.w - o.kw) / 2; const cs = [];
+      // 收起的虚线框不参与居中：父母始终正对"通到焦点的那一支"
+      ks.forEach(k => { place(k, x); if (!k.chip) cs.push(pos[k.id].cx); x += pos[k.id].w + opt.gap; });
+      cx = (cs[0] + cs[cs.length - 1]) / 2;
+    } else cx = x0 + o.w / 2;
+    o.x = Math.min(Math.max(cx - o.uw / 2, x0), x0 + o.w - o.uw);
+    o.cx = o.x + o.uw / 2;
+  }
+  measure(byId.p1); place(byId.p1, opt.left);
+  return { pos, kids: K, width: pos.p1.w + opt.left * 2 };
+}
+// 父 → 子的连线，拐角做成圆角
+function elbow(px, py, cx, cy, by) {
+  if (Math.abs(cx - px) < 1) return `M${px},${py}V${cy}`;
+  const r = Math.min(8, Math.abs(cx - px) / 2, (by - py) / 2), s = Math.sign(cx - px);
+  return `M${px},${py}V${by - r}Q${px},${by} ${px + s * r},${by}H${cx - s * r}Q${cx},${by} ${cx},${by + r}V${cy}`;
+}
+
+// ---------- 通用：拖动 / 双指 / 滚轮缩放，单击回调 ----------
+function panZoom(svg, g, onTap, onApply) {
+  const st = { s: 1, tx: 0, ty: 0 };
+  const pts = new Map(); let snap = null, moved = false, downNode = null;
+  const apply = () => { g.setAttribute('transform', `translate(${st.tx},${st.ty}) scale(${st.s})`); if (onApply) onApply(st); };
+  const local = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const clamp = s => Math.min(2.5, Math.max(0.25, s));
+  const takeSnap = () => { snap = { s: st.s, tx: st.tx, ty: st.ty, p: [...pts.values()].map(v => ({ ...v })) }; };
+  svg.addEventListener('pointerdown', e => {
+    if (pts.has(e.pointerId)) pts.clear(); // 上一次按下没收到抬起（比如中途切了视图），清掉残留
+    if (pts.size === 0) { moved = false; const n = e.target.closest('.node'); downNode = n && n.dataset.id; }
+    svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); takeSnap();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, local(e)); const cur = [...pts.values()];
+    if (cur.length === 1 && snap.p.length === 1) {
+      const dx = cur[0].x - snap.p[0].x, dy = cur[0].y - snap.p[0].y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+      if (moved) { st.tx = snap.tx + dx; st.ty = snap.ty + dy; }
+    } else if (cur.length >= 2 && snap.p.length >= 2) {
+      moved = true;
+      const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), m = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const m0 = m(snap.p[0], snap.p[1]), m1 = m(cur[0], cur[1]);
+      const ns = clamp(snap.s * d(cur[0], cur[1]) / d(snap.p[0], snap.p[1]));
+      st.tx = m1.x - (m0.x - snap.tx) / snap.s * ns; st.ty = m1.y - (m0.y - snap.ty) / snap.s * ns; st.s = ns;
+    }
+    apply();
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size === 0) { if (!moved && downNode) onTap(downNode); } else takeSnap();
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('lostpointercapture', e => { if (pts.has(e.pointerId)) { pts.delete(e.pointerId); if (pts.size) takeSnap(); } });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault(); const p = local(e), ns = clamp(st.s * Math.exp(-e.deltaY * 0.0015));
+    st.tx = p.x - (p.x - st.tx) / st.s * ns; st.ty = p.y - (p.y - st.ty) / st.s * ns; st.s = ns; apply();
+  }, { passive: false });
+  function animateTo(s, tx, ty) {
+    const a = { ...st }, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3);
+      st.s = a.s + (s - a.s) * e; st.tx = a.tx + (tx - a.tx) * e; st.ty = a.ty + (ty - a.ty) * e; apply();
+      if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  return {
+    st, clamp,
+    size() { const r = svg.getBoundingClientRect(); return { w: r.width, h: r.height }; },
+    centerOn(x, y, s, anim) { const r = this.size(); const tx = r.w / 2 - x * s, ty = r.h / 2 - y * s;
+      if (anim) animateTo(s, tx, ty); else { st.s = s; st.tx = tx; st.ty = ty; apply(); } },
+  };
+}
+
+// ---------- 家族树：「全族」和「直系」是同一棵树的两种状态 ----------
+const A = (() => {
+  const CW = 68, CH = 88, SG = 10, RH = 134, TOP = 64, LEFT = 56, CHIP = 52, BAND = 38;
+  const unitW = p => p.chip ? CHIP : (isBlood(p) && partnerOf(p) ? CW * 2 + SG : CW);
+  const svgEl = $('#svgA'), g = $('#gA');
+  let nodeEl = {};
+  const avColor = p => T.node === 'circle'
+    ? [p.d ? T.dead : (p.g === 'm' ? T.male : T.female), p.d ? T.deadInk : (p.g === 'm' ? T.maleInk : T.femaleInk)]
+    : [p.d ? T.dead : (p.g === 'm' ? T.male : T.female), T.avInk];
+  const card = p => {
+    const dead = !!p.d, me = p.me, [af, ai] = avColor(p);
+    let s = `<g class="node" data-id="${p.id}" style="cursor:pointer">`;
+    if (T.node === 'circle') {
+      s += `<rect class="frame" x="0" y="0" width="${CW}" height="${CH}" rx="12" fill="transparent" stroke="none"/>
+        ${me ? `<circle cx="${CW / 2}" cy="28" r="28" fill="none" stroke="${T.accent}" stroke-width="2"/>` : ''}
+        <circle cx="${CW / 2}" cy="28" r="24" fill="${af}" stroke="${T.ring}" stroke-width="3"/>
+        <text x="${CW / 2}" y="34.5" text-anchor="middle" font-size="18" font-weight="500" fill="${ai}">${p.name.slice(-1)}</text>
+        <text x="${CW / 2}" y="${CH - 16}" text-anchor="middle" font-size="13" font-weight="600" fill="${dead ? T.nameDead : T.name}">${p.name}</text>
+        <text class="yr" x="${CW / 2}" y="${CH - 2}" text-anchor="middle" font-size="10" fill="${T.sub}">${yrs(p)}</text>
+        <text class="cl" x="${CW / 2}" y="${CH - 1}" text-anchor="middle" font-size="11" font-weight="600" fill="${T.accent}">${p.call}</text>
+        ${p.claimed ? `<circle cx="${CW / 2 + 18}" cy="10" r="7" fill="${T.accent}" stroke="${T.ring}" stroke-width="1.5"/><path d="M${CW / 2 + 14.8},10.2l2.2,2.2l4,-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : ''}`;
+    } else {
+      s += `<rect class="frame" width="${CW}" height="${CH}" rx="10" fill="${dead ? T.deadFill : T.cardFill}" stroke="${me ? T.accent : T.cardStroke}" stroke-width="${me ? 2 : 1}"/>
+        <circle cx="${CW / 2}" cy="27" r="17" fill="${af}"/>
+        <text x="${CW / 2}" y="32.5" text-anchor="middle" font-size="15" fill="${ai}" class="serif">${p.name.slice(-1)}</text>
+        <text x="${CW / 2}" y="62" text-anchor="middle" font-size="13.5" font-weight="600" fill="${dead ? T.nameDead : T.name}" class="serif">${p.name}</text>
+        <text class="yr" x="${CW / 2}" y="78" text-anchor="middle" font-size="10" fill="${T.sub}">${yrs(p)}</text>
+        <text class="cl" x="${CW / 2}" y="79" text-anchor="middle" font-size="11.5" font-weight="600" fill="${T.accent}">${p.call}</text>
+        ${p.claimed ? `<rect x="${CW - 17}" y="4" width="13" height="13" rx="2" fill="${T.accent}"/><text x="${CW - 10.5}" y="13.8" text-anchor="middle" font-size="9" fill="#fff" class="serif">认</text>` : ''}
+        ${me ? `<rect x="-5" y="-7" width="19" height="15" rx="3" fill="${T.accent}"/><text x="4.5" y="4.3" text-anchor="middle" font-size="10.5" fill="#fff" class="serif">我</text>` : ''}`;
+    }
+    return s + '</g>';
+  };
+
+  function compute(focusId) {
+    if (!focusId) return { L: layoutTree({ unitW, gap: 18, rowH: RH, top: TOP, left: LEFT }), kids: fullKids };
+    const fb = bloodOf(byId[focusId]);
+    const pathChild = {}; let q = fb;
+    while (q.father) { pathChild[q.father] = q.id; q = byId[q.father]; }
+    const desc = new Set([fb.id]), chips = {};
+    const kids = p => {
+      if (p.chip) return [];
+      const all = fullKids(p);
+      if (desc.has(p.id)) { all.forEach(k => desc.add(k.id)); return all; }
+      if (p.id === fb.father) return all;
+      if (pathChild[p.id]) {
+        const keep = all.filter(k => k.id === pathChild[p.id]), n = all.length - keep.length;
+        if (!n) return keep;
+        const c = chips[p.id] || (chips[p.id] = { id: 'fold_' + p.id, chip: true, gen: p.gen + 1, n, parent: p.id, after: all.indexOf(keep[0]) < all.length - 1 });
+        return c.after ? [...keep, c] : [c, ...keep];
+      }
+      return [];
+    };
+    return { L: layoutTree({ unitW, kids, gap: 18, rowH: RH, top: TOP, left: LEFT }), kids, chips: Object.values(chips) };
+  }
+  function lineD(R) {
+    let d = '', d2 = '';
+    Object.keys(R.L.pos).forEach(id => {
+      const p = byId[id]; if (!p) return;
+      const o = R.L.pos[id], sp = partnerOf(p), ks = R.kids(p);
+      const midY = T.node === 'circle' ? o.y + 28 : o.y + CH / 2;
+      if (sp) d += `M${o.x + CW - (T.node === 'circle' ? 8 : 0)},${midY}H${o.x + CW + SG + (T.node === 'circle' ? 8 : 0)}`;
+      if (!ks.length) return;
+      const px = sp ? o.x + CW + SG / 2 : o.x + CW / 2, py = sp ? midY : o.y + CH + 2, by = o.y + CH + 22;
+      ks.forEach(k => {
+        const kp = R.L.pos[k.id], cx = k.chip ? kp.cx : kp.x + CW / 2, cy = k.chip ? kp.y + 22 : kp.y + (T.node === 'circle' ? 2 : 0);
+        if (k.chip) d2 += elbow(px, by, cx, cy, by); else d += elbow(px, py, cx, cy, by);
+      });
+      if (ks.some(k => k.chip)) d += `M${px},${py}V${by}`;
+    });
+    return [d, d2];
+  }
+  let FULL = compute(null);
+  let mode = 'all', focusId = null, bounds = null, info = '', lastFocus = null;
+  // "几世 · 字辈"竖栏贴在屏幕左边：跟着上下拖动和缩放，不跟着左右拖走
+  const bandG = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svgEl.appendChild(bandG);
+  const pz = panZoom(svgEl, g, id => {
+    if (id.startsWith('fold_')) { const anc = id.slice(5); setMode('all', null, true, anc); }
+    else openSheet(id);
+  }, st => bandG.setAttribute('transform', `translate(0,${st.ty}) scale(${st.s})`));
+
+  function render() {
+    const W = FULL.L.width + 20, H = TOP + 5 * RH + 40;
+    let deco = '', band = `<rect x="0" y="-3000" width="${BAND}" height="${H + 6000}" fill="${T.band}"/>
+      ${T.paper ? `<defs><pattern id="ppA" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${PAPER_DATA}" width="240" height="240"/></pattern></defs><rect x="0" y="-3000" width="${BAND}" height="${H + 6000}" fill="url(#ppA)"/>` : ''}
+      <line x1="${BAND}" x2="${BAND}" y1="-3000" y2="${H + 3000}" stroke="${T.rule}"/>`;
+    for (let i = 0; i < 5; i++) {
+      const y = TOP + i * RH;
+      if (i) deco += `<line x1="-2000" x2="${W + 2000}" y1="${y - 23}" y2="${y - 23}" stroke="${T.rule}" stroke-dasharray="2 5"/>`;
+      band += `<text x="${BAND / 2}" y="${y + CH / 2 - 6}" text-anchor="middle" font-size="12" fill="${T.bandInk}" class="serif">${GEN[i]}世</text>
+        <text x="${BAND / 2}" y="${y + CH / 2 + 12}" text-anchor="middle" font-size="13" font-weight="600" fill="${T.zibei}" class="serif">${ZIBEI[i]}</text>`;
+    }
+    bandG.innerHTML = band;
+    g.innerHTML = deco + `<path id="lnA" class="fade" stroke="${T.line}" stroke-width="1.2" fill="none"/>
+      <path id="lnA2" class="fade" stroke="${T.accent}" stroke-width="1.1" stroke-dasharray="3 3" fill="none"/>
+      <g id="chipsA" class="fade"></g>` + P.map(card).join('');
+    nodeEl = {};
+    P.forEach(p => { nodeEl[p.id] = g.querySelector(`.node[data-id="${p.id}"]`); });
+  }
+
+  function setMode(m, fid, anim, centerId, keepCam) {
+    mode = m; focusId = m === 'focus' ? fid : null;
+    if (focusId) lastFocus = focusId;
+    const R = m === 'focus' ? compute(focusId) : FULL;
+    const place = {};
+    Object.entries(R.L.pos).forEach(([id, o]) => {
+      const p = byId[id]; if (!p) return;
+      place[id] = [o.x, o.y];
+      const sp = partnerOf(p); if (sp) place[sp.id] = [o.x + CW + SG, o.y];
+    });
+    g.classList.toggle('instant', !anim);
+    P.forEach(p => {
+      const el = nodeEl[p.id], at = place[p.id];
+      if (at) el.style.transform = `translate(${at[0]}px,${at[1]}px)`;
+      el.style.opacity = at ? 1 : 0; el.style.pointerEvents = at ? '' : 'none';
+      const isF = m === 'focus' && p.id === focusId && !p.me;
+      const fr = el.querySelector('.frame');
+      if (T.node === 'circle') { fr.setAttribute('stroke', isF ? T.accent : 'none'); fr.setAttribute('stroke-dasharray', isF ? '5 3' : ''); fr.setAttribute('stroke-width', 1.5); }
+      else { fr.setAttribute('stroke', p.me || isF ? T.accent : T.cardStroke); fr.setAttribute('stroke-width', p.me ? 2 : (isF ? 1.8 : 1)); fr.setAttribute('stroke-dasharray', isF ? '5 3' : ''); }
+    });
+    svgEl.classList.toggle('focus', m === 'focus');
+    const ln = $('#lnA'), ln2 = $('#lnA2'), chipsG = $('#chipsA');
+    const [d, d2] = lineD(R);
+    const chipsHTML = (R.chips || []).map(c => { const o = R.L.pos[c.id];
+      return `<g class="node" data-id="${c.id}" style="cursor:pointer" transform="translate(${o.x},${o.y + 22})">
+        <rect width="${CHIP}" height="44" rx="10" fill="${T.chipFill}" stroke="${T.accent}" stroke-dasharray="4 3"/>
+        <text x="${CHIP / 2}" y="19" text-anchor="middle" font-size="12.5" fill="${T.accent}" class="serif">另${c.n}支</text>
+        <text x="${CHIP / 2}" y="34" text-anchor="middle" font-size="10" fill="${T.sub}">点开</text></g>`; }).join('');
+    const swap = () => { ln.setAttribute('d', d); ln2.setAttribute('d', d2); chipsG.innerHTML = chipsHTML; [ln, ln2, chipsG].forEach(e => e.style.opacity = 1); };
+    if (anim) { [ln, ln2, chipsG].forEach(e => e.style.opacity = 0); setTimeout(swap, 380); } else swap();
+    const xs = [], ys = [];
+    Object.values(place).forEach(([x, y]) => { xs.push(x, x + CW); ys.push(y, y + CH); });
+    (R.chips || []).forEach(c => { const o = R.L.pos[c.id]; xs.push(o.x + CHIP); });
+    bounds = { x0: 0, x1: Math.max(...xs) + 14, y0: Math.min(...ys) - 54, y1: Math.max(...ys) + 26 };
+    if (!keepCam) {
+      if (m === 'focus') {
+        const f = place[focusId], vs = pz.size();
+        const fitS = Math.min(vs.w / (bounds.x1 - bounds.x0), vs.h / (bounds.y1 - bounds.y0));
+        if (fitS >= 0.62) pz.centerOn((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, Math.min(0.9, fitS), anim);
+        else { // 放不下就以焦点为中心，但不让画面露出树外的空白
+          const s = 0.8, hw = vs.w / 2 / s, hh = vs.h / 2 / s;
+          const cl = (v, a, b) => a > b ? (a + b) / 2 : Math.min(Math.max(v, a), b);
+          pz.centerOn(cl(f[0] + CW / 2, bounds.x0 + hw, bounds.x1 - hw), cl(f[1] + CH / 2, bounds.y0 + hh, bounds.y1 - hh), s, anim);
+        }
+      } else if (centerId) { const o = place[centerId]; pz.centerOn(o[0] + CW / 2, o[1] + CH / 2 + RH / 2, 0.75, anim); }
+    }
+    const fp = focusId && byId[focusId];
+    info = m === 'focus' ? (fp.me ? '我的直系' : `${fp.name}的直系`) : '';
+    showInfo();
+    document.querySelectorAll('#seg i').forEach(i => i.classList.toggle('on', i.dataset.m === m));
+  }
+  render();
+  return {
+    setMode, get mode() { return mode; }, get focusId() { return focusId; }, get info() { return info; }, get lastFocus() { return lastFocus; },
+    retheme() { FULL = compute(null); render(); setMode(mode, focusId, false, null, true); },
+    me(anim) { if (mode === 'focus') return setMode('focus', ME, anim);
+      const o = FULL.L.pos[ME]; pz.centerOn(o.x + CW / 2, o.y + CH / 2, 0.85, anim); },
+    fit(anim) { const vs = pz.size(), b = bounds;
+      const s = pz.clamp(Math.min(vs.w / (b.x1 - b.x0 + 10), vs.h / (b.y1 - b.y0 + 20)));
+      pz.centerOn((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, s, anim); },
+  };
+})();
+
+// ---------- 传统吊线图 ----------
+const C = (() => {
+  const UW = 34, RH = 156, TOP = 110, LEFT = 34;
+  const L = layoutTree({ unitW: () => UW, gap: 16, rowH: RH, top: TOP, left: LEFT, reverse: true });
+  const { pos } = L;
+  const W = L.width + 52, H = TOP + 5 * RH + 10;
+  const vtext = (s, x, y, size, fill, weight) => [...s].map((ch, i) =>
+    `<text x="${x}" y="${y + i * size * 1.12}" text-anchor="middle" font-size="${size}" fill="${fill}" font-weight="${weight || 400}" class="serif">${ch}</text>`).join('');
+  const pz = panZoom($('#svgC'), $('#gC'), id => openSheet(id));
+  function render() {
+    let body = '', lines = '';
+    P.filter(isBlood).forEach(p => {
+      const o = pos[p.id], sp = partnerOf(p), x = o.cx, y0 = o.y + 18;
+      const nameH = p.name.length * 20 * 1.12;
+      body += vtext(p.name, x, y0, 20, p.me ? T.accent : T.cInk, 600);
+      let bottom = y0 + nameH - 14;
+      if (sp) {
+        const t = p.g === 'm' ? '配' + sp.name[0] + '氏' : '适' + sp.name;
+        body += vtext(t, x, bottom + 18, 12, T.cSub);
+        bottom += 18 + t.length * 12 * 1.12 - 8;
+      }
+      body += `<rect class="node" data-id="${p.id}" x="${x - UW / 2}" y="${o.y}" width="${UW}" height="${bottom - o.y + 6}" fill="transparent" style="cursor:pointer"/>`;
+      const ks = L.kids(p);
+      if (ks.length) {
+        const by = o.y + RH - 18, xs = ks.map(k => pos[k.id].cx);
+        lines += `M${x},${bottom + 6}V${by}M${Math.min(x, ...xs)},${by}H${Math.max(x, ...xs)}`;
+        ks.forEach(k => { lines += `M${pos[k.id].cx},${by}V${pos[k.id].y + 2}`; });
+      }
+    });
+    // 版心：外粗内细双框，题签竖排在右上，像谱书的一页
+    // 版框：外线 + 一圈回纹 + 内线，四角压一个"回"字方块（导出 PDF 时就是这个样子）
+    const hc = T.zibei;
+    const band = (tf, len) => `<g transform="${tf}"><rect width="${len}" height="8" fill="url(#huiC)"/></g>`;
+    const corner = (x, y) => `<rect x="${x}" y="${y}" width="12" height="12" fill="${T.paper ? '#f4eee2' : 'none'}" stroke="${hc}" stroke-width="1"/><rect x="${x + 3.5}" y="${y + 3.5}" width="5" height="5" fill="none" stroke="${hc}" stroke-width="1"/>`;
+    let deco = `<defs><pattern id="huiC" patternUnits="userSpaceOnUse" width="12" height="8"><path d="M0 7.5H12M10 7.5V.5H2V5H7.5V3H4.5" fill="none" stroke="${hc}" stroke-width="1"/></pattern></defs>
+      <rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="none" stroke="${hc}" stroke-width="1.6"/>
+      <g opacity=".8">${band(`translate(16,5)`, W - 32)}${band(`translate(16,${H - 5}) scale(1,-1)`, W - 32)}
+      ${band(`translate(5,${H - 16}) rotate(-90)`, H - 32)}${band(`translate(${W - 5},16) rotate(90)`, H - 32)}
+      ${corner(3, 3)}${corner(W - 15, 3)}${corner(3, H - 15)}${corner(W - 15, H - 15)}</g>
+      <rect x="17" y="17" width="${W - 34}" height="${H - 34}" fill="none" stroke="${hc}" stroke-width=".6"/>
+      <text x="${W / 2}" y="54" text-anchor="middle" font-size="20" fill="${T.cTitle}" font-weight="600" class="serif" letter-spacing="6">張氏世系圖</text>
+      <text x="${W / 2}" y="76" text-anchor="middle" font-size="11" fill="${T.cSub}" class="serif" letter-spacing="3">清河堂 · 自始祖德厚公起</text>`;
+    for (let i = 0; i < 5; i++) {
+      const y = TOP + i * RH;
+      deco += `<line x1="17" x2="${W - 17}" y1="${y - 10}" y2="${y - 10}" stroke="${T.rule}" stroke-width=".8"/>`;
+      deco += vtext(GEN[i] + '世', W - 30, y + 16, 12, T.zibei);
+    }
+    $('#gC').innerHTML = deco + `<path d="${lines}" stroke="${T.cLine}" stroke-width="1.1" fill="none"/>` + body;
+  }
+  render();
+  return {
+    render,
+    me(anim) { const o = pos[ME]; pz.centerOn(o.cx, o.y + 60, 1.2, anim); },
+    fit(anim) { const vs = pz.size(); pz.centerOn(W / 2, H / 2, pz.clamp(Math.min(vs.w / (W + 16), vs.h / (H + 16))), anim); },
+  };
+})();
+
+// ---------- 详情卡 ----------
+function openSheet(id) {
+  const p = byId[id], blood = isBlood(p), sp = partnerOf(p);
+  const avBg = T.node === 'circle' ? (p.d ? T.dead : (p.g === 'm' ? T.male : T.female)) : (p.d ? T.dead : (p.g === 'm' ? T.male : T.female));
+  const avInk = T.node === 'circle' ? (p.d ? T.deadInk : (p.g === 'm' ? T.maleInk : T.femaleInk)) : T.avInk;
+  const cells = [
+    ['世代', blood ? `第${GEN[p.gen - 1]}世 · ${ZIBEI[p.gen - 1]}字辈` : `第${GEN[p.gen - 1]}世 · 配偶`],
+    ['排行', p.rank || '—'],
+    [p.d ? '生卒' : '出生', p.d ? `${p.b} – ${p.d}` : `${p.b} 年`],
+    ['配偶', sp ? sp.name : '—'],
+    ['籍贯', p.place || '山东潍坊'],
+    ['手机', p.d ? '—' : mask(p.phone)],
+  ];
+  let btns;
+  if (p.claimed && !p.me) btns = `<div class="btn" data-t="${p.name}已认领：你改完要等${ta(p)}本人确认才生效">编辑（需本人确认）</div>`;
+  else if (!p.d && !p.claimed) btns = `<div class="btn pri" data-t="生成分享卡片：「${byId[ME].name}邀请你加入张氏族谱」，发到家族群">邀请认领</div><div class="btn" data-t="还没人认领：树上的人都可以直接改">编辑</div>`;
+  else btns = `<div class="btn" data-t="${p.me ? '编辑自己的信息，直接生效' : '已故长辈：树上的人都可以改'}">编辑</div>`;
+  btns += `<div class="btn" data-focus="${id}">看${ta(p)}的直系</div>`;
+  const st = p.d ? '已故' : (p.claimed ? '<i class="seal serif">认</i>本人已认领' : '未认领 · 家人代录');
+  $('#sheet').innerHTML = `<div class="grab"></div><div class="sh-head"><div class="av serif" style="background:${avBg};color:${avInk}">${p.name.slice(-1)}</div>
+    <div><div class="sh-name serif">${p.name}<span class="sh-call">${p.me ? '我' : '我叫' + ta(p) + '「' + p.call + '」'}</span></div><div class="sh-st">${st}</div></div></div>
+    <div class="sh-grid">${cells.map(c => `<div class="sh-cell"><em>${c[0]}</em>${c[1]}</div>`).join('')}</div>
+    <div class="sh-btns">${btns}</div>`;
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+function closeSheet() { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); }
+$('#mask').addEventListener('click', closeSheet);
+$('#sheet').addEventListener('click', e => {
+  const b = e.target.closest('.btn'); if (!b) return;
+  if (b.dataset.focus) { const id = b.dataset.focus; closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', id, true); return; }
+  toast('demo：' + b.dataset.t);
+});
+let tt; function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+
+// ---------- 切换 ----------
+let cur = null;
+function showInfo() {
+  const el = $('#subInfo'), txt = cur === 'A' ? A.info : '';
+  el.textContent = txt; el.style.display = txt ? '' : 'none';
+}
+function go(v) {
+  if (v === 'sheet') { if (!cur) go('A'); openSheet('p5'); mark('sheet'); return; }
+  if (v === 'focusMe' || v === 'focusP5') { closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', v === 'focusMe' ? ME : 'p5', true); mark(v); return; }
+  closeSheet(); cur = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v' + v));
+  document.querySelectorAll('#segView i').forEach(el => el.classList.toggle('on', el.dataset.v === v));
+  $('#seg').style.display = v === 'A' ? '' : 'none';
+  mark(v);
+  if (v === 'A' && !A.inited) { A.setMode('all', null, false); A.me(false); A.inited = true; }
+  if (v === 'C' && !C.inited) { C.fit(false); C.inited = true; }
+  $('#art').style.display = v === 'C' ? 'none' : '';
+  showInfo();
+}
+function setTheme(k) {
+  themeKey = k; T = THEMES[k];
+  const ph = $('#phone'); ph.removeAttribute('style');
+  Object.entries(T.css).forEach(([n, v]) => ph.style.setProperty(n, v));
+  ph.classList.toggle('paper', !!T.paper);
+  ph.style.setProperty('--paperImg', `url("${PAPER_DATA}")`);
+  ph.style.setProperty('--huiImg', `url("${HUI_DATA}")`);
+  setArt(artKey);
+  A.retheme(); C.render();
+  if ($('#sheet').classList.contains('on')) closeSheet();
+  document.querySelectorAll('[data-theme]').forEach(el => el.classList.toggle('on', el.dataset.theme === k));
+}
+function mark(v) { document.querySelectorAll('[data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === v)); }
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
+document.querySelectorAll('[data-theme]').forEach(el => el.addEventListener('click', () => setTheme(el.dataset.theme)));
+document.querySelectorAll('[data-art]').forEach(el => el.addEventListener('click', () => { if (cur !== 'A') go('A'); setArt(el.dataset.art); }));
+document.querySelectorAll('#segView i').forEach(el => el.addEventListener('click', () => go(el.dataset.v)));
+document.querySelectorAll('#seg i').forEach(el => el.addEventListener('click', () => {
+  if (el.dataset.m === 'focus') A.setMode('focus', A.lastFocus || ME, true);
+  else A.setMode('all', null, true, A.focusId);
+}));
+document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => toast('demo：' + el.dataset.soon)));
+$('#btnMe').addEventListener('click', () => { if (cur === 'A') A.me(true); else C.me(true); });
+$('#btnFit').addEventListener('click', () => { if (cur === 'A') A.fit(true); else C.fit(true); });
+go('A'); setTheme('xuan');
+</script>
+</body>
+</html>
