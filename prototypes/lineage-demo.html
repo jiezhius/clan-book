@@ -57,11 +57,12 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink2);cursor:pointer}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--accent)}
-/* 宣纸美术：纸纹铺在整个手机底上；三种背景处理（远山 / 朱丝栏 / 回纹）画在 #art 层，只在家族树里出现 */
+/* 宣纸美术：纸纹铺在整个手机底上；远山画在 #art 层，铺满整个家族树页面（顶部、左侧字辈栏都透出来），吊线图里隐藏 */
 .phone.paper{background-image:var(--paperImg)}
 .phone.paper .tabs{background:transparent}
 .phone.paper .sheet{background-image:var(--paperImg)}
 .art{position:absolute;inset:0;pointer-events:none;z-index:0}
+.nav,.head,.stage,.tabs{position:relative;z-index:1}
 .art svg{position:absolute;display:block}
 .art .corner{position:absolute;width:44px;height:44px}
 .seal-logo{width:22px;height:22px;margin-right:7px;flex:none}
@@ -106,7 +107,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
   <h1>世系图样式 demo</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
   <h2>★ 第五版（本轮改动）</h2>
-  <div class="item" data-go="A"><b>① 家族树：淡墨远山铺满</b><span>五层远山从屏幕上方一直叠到底部，越往上越远越淡，每层山脚化进雾里；右上几只飞鸟。拖动树时山不动。</span></div>
+  <div class="item" data-go="A"><b>① 家族树：淡墨远山铺满</b><span>远山铺满整个页面：从顶部标题后面一直叠到底栏，左侧"几世 · 字辈"栏也改成半透明，山透过来。越往上越远越淡；拖动树时山不动。</span></div>
   <div class="item" data-go="C"><b>② 吊线图：回纹版框</b><span>外线 + 一圈回纹 + 内线，四角压"回"字方块，像谱书的一页。以后导出 PDF 就是这个版框。</span></div>
   <div class="sub">宣纸纹理、朱红印章照旧。朱丝栏没用上，代码留着。</div>
   <h2>点着看的场景</h2>
@@ -117,6 +118,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 </div>
 
 <div class="phone" id="phone">
+  <div class="art" id="art"></div>
   <div class="nav"><span class="ttl"><svg class="seal-logo" viewBox="0 0 24 24">
       <filter id="sealRough"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
       <filter id="sealWear"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -9 6.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
@@ -130,7 +132,6 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
     <span class="seg" id="segView"><i data-v="A" class="on">家族树</i><i data-v="C">吊线图</i></span>
   </div>
   <div class="stage">
-    <div class="art" id="art"></div>
     <div class="tools">
       <span class="seg" id="seg"><i data-m="all" class="on">全族</i><i data-m="focus">直系</i></span>
       <span class="tag" id="subInfo" style="display:none"></span>
@@ -138,7 +139,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
       <span class="ibtn" id="btnMe" title="回到我"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/><path d="M8 0.5v2M8 13.5v2M0.5 8h2M13.5 8h2"/></svg></span>
       <span class="ibtn" id="btnFit" title="全览"><svg viewBox="0 0 16 16"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></span>
     </div>
-    <div class="view" id="vA"><svg class="pz" id="svgA"><g id="gA" class="instant"></g></svg><div class="hint">拖动查看 · 双指缩放 · 点人看详情</div></div>
+    <div class="view" id="vA"><svg class="pz" id="svgA"><defs><clipPath id="treeClip"><rect id="treeClipR" x="38" y="-99999" width="199999" height="199999"/></clipPath></defs><g clip-path="url(#treeClip)"><g id="gA" class="instant"></g></g></svg><div class="hint">拖动查看 · 双指缩放 · 点人看详情</div></div>
     <div class="view" id="vC"><svg class="pz" id="svgC"><g id="gC"></g></svg><div class="hint">拖动查看 · 双指缩放 · 点名字看详情</div></div>
   </div>
   <div class="tabs">
@@ -238,8 +239,8 @@ function ridge(w, h, base, amp, seed, peakAt) {
 function artSVG(k, w, h) {
   if (k === 'shan') {
     // 远山铺满整屏：五层从上到下，越往上越远越淡，每层山脚都化进下面的雾里
-    const L = [[.17, 14, 1.3, .78, '#5a6a6c', .11], [.33, 18, 4.2, .22, '#4f5f60', .12], [.50, 22, 2.6, .62, '#455455', .13],
-               [.68, 24, 6.1, .30, '#3b4949', .15], [.88, 20, 7.9, .70, '#323e3e', .18]];
+    const L = [[.08, 12, 3.1, .40, '#5e6e70', .09], [.23, 15, 1.3, .78, '#5a6a6c', .11], [.39, 18, 4.2, .22, '#4f5f60', .12],
+               [.55, 22, 2.6, .62, '#455455', .13], [.72, 24, 6.1, .30, '#3b4949', .15], [.90, 20, 7.9, .70, '#323e3e', .18]];
     return `<svg width="${w}" height="${h}" style="left:0;top:0" viewBox="0 0 ${w} ${h}">
       <filter id="brush"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
       ${L.map(([f, a], i) => { const b = h * f;
@@ -249,7 +250,7 @@ function artSVG(k, w, h) {
         ${L.map(([f, a, s, pk, col, op], i) => `<path d="${ridge(w, h + 40, h * f, a, s, pk)}" fill="${col}" opacity="${op}" mask="url(#mm${i})"/>`).join('')}
       </g>
       <g fill="none" stroke="#3a3530" stroke-width="1.1" stroke-linecap="round" opacity=".4">
-        <path d="M${w - 96},${h * .1} q4,-4 8,0 q4,-4 8,0"/><path d="M${w - 72},${h * .1 - 14} q3,-3 6,0 q3,-3 6,0"/><path d="M${w - 116},${h * .1 - 18} q2.5,-2.5 5,0 q2.5,-2.5 5,0"/>
+        <path d="M${w * .5},${h * .19} q4,-4 8,0 q4,-4 8,0"/><path d="M${w * .5 + 24},${h * .19 - 12} q3,-3 6,0 q3,-3 6,0"/><path d="M${w * .5 - 18},${h * .19 - 17} q2.5,-2.5 5,0 q2.5,-2.5 5,0"/>
       </g></svg>`;
   }
   if (k === 'lan') {
@@ -446,12 +447,13 @@ const A = (() => {
   const pz = panZoom(svgEl, g, id => {
     if (id.startsWith('fold_')) { const anc = id.slice(5); setMode('all', null, true, anc); }
     else openSheet(id);
-  }, st => bandG.setAttribute('transform', `translate(0,${st.ty}) scale(${st.s})`));
+  }, st => { bandG.setAttribute('transform', `translate(0,${st.ty}) scale(${st.s})`);
+    // 字辈栏是半透明的（透出远山），树拖到栏下面的部分剪掉，免得和字辈叠在一起
+    $('#treeClipR').setAttribute('x', BAND * st.s); });
 
   function render() {
     const W = FULL.L.width + 20, H = TOP + 5 * RH + 40;
-    let deco = '', band = `<rect x="0" y="-3000" width="${BAND}" height="${H + 6000}" fill="${T.band}"/>
-      ${T.paper ? `<defs><pattern id="ppA" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${PAPER_DATA}" width="240" height="240"/></pattern></defs><rect x="0" y="-3000" width="${BAND}" height="${H + 6000}" fill="url(#ppA)"/>` : ''}
+    let deco = '', band = `<rect x="0" y="-3000" width="${BAND}" height="${H + 6000}" fill="${T.band}" fill-opacity="${T.paper ? .38 : 1}"/>
       <line x1="${BAND}" x2="${BAND}" y1="-3000" y2="${H + 3000}" stroke="${T.rule}"/>`;
     for (let i = 0; i < 5; i++) {
       const y = TOP + i * RH;
@@ -655,6 +657,7 @@ function setTheme(k) {
 function mark(v) { document.querySelectorAll('[data-go]').forEach(el => el.classList.toggle('on', el.dataset.go === v)); }
 document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
 document.querySelectorAll('[data-theme]').forEach(el => el.addEventListener('click', () => setTheme(el.dataset.theme)));
+window.addEventListener('resize', () => setArt(artKey));
 document.querySelectorAll('[data-art]').forEach(el => el.addEventListener('click', () => { if (cur !== 'A') go('A'); setArt(el.dataset.art); }));
 document.querySelectorAll('#segView i').forEach(el => el.addEventListener('click', () => go(el.dataset.v)));
 document.querySelectorAll('#seg i').forEach(el => el.addEventListener('click', () => {
