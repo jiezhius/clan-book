@@ -1,133 +1,6 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>族谱 · 世系图样式 demo</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;background:#e2ddd4;color:#2a2420;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
-.serif{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif}
-/* 左侧验收清单 */
-.panel{width:220px;flex:none;font-size:13px;line-height:1.6}
-.panel h1{font-size:16px;margin-bottom:2px}
-.panel .sub{color:#7a6f63;margin-bottom:6px}
-.panel h2{font-size:13px;color:#a8382b;margin:12px 0 6px}
-.item{background:#fff;border-radius:8px;padding:8px 11px;margin-bottom:7px;cursor:pointer;border:1.5px solid transparent}
-.item.on{border-color:#a8382b}
-.item b{display:block;font-size:14px;margin-bottom:1px}
-.item span{color:#7a6f63}
-
-/* 手机外框 */
-.phone{--bg:#f4eee2;--ink:#2b2520;--ink2:#857a6c;--accent:#a33a2c;--bd:#e2d5bf;--card:#fffaf1;--bar:#f8f3ea;--chip:#efe4d1;--chipInk:#6b5a45;--hair:#e6dccb;
-  width:375px;height:760px;flex:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden;position:relative;border:8px solid #1c1c1c;display:flex;flex-direction:column}
-.nav{height:50px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
-.nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
-.capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid var(--hair);border-radius:15px;display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
-.capsule i{width:1px;height:16px;background:var(--hair)}
-.head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--hair)}
-.head .hall{font-size:12px;color:var(--ink2);letter-spacing:1px}
-.head .hall{line-height:1.5;white-space:nowrap}
-.head .hall b{color:var(--accent);font-weight:600;font-size:15px;letter-spacing:3px}
-.seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
-.seg i{font-style:normal;padding:4px 12px;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
-.seg i.on{background:var(--accent);color:#fff}
-.stage{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;display:none}
-.view.on{display:block}
-svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
-/* 定位 / 全览 / 设置：在胶囊按钮正下方，右边和胶囊对齐（都是 right:8px），高度和胶囊一样 30 */
-.tools{position:absolute;right:8px;top:6px;display:flex;align-items:center;gap:8px;z-index:2}
-.ibtn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
-#gA.instant .node{transition:none}
-#svgA .cl{display:none}
-#svgA.callmode .cl{display:inline}
-#svgA.callmode .yr{display:none}
-.fade{transition:opacity .25s}
-/* 操作提示单独占一行，在树的区域外面，卡片拖到哪儿都压不到它 */
-.hint{flex:none;height:22px;line-height:20px;text-align:center;font-size:11px;color:var(--ink2);opacity:.8;position:relative;z-index:1}
-.tabs{height:58px;flex:none;display:flex;border-top:1px solid var(--hair);background:var(--bar)}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink2);cursor:pointer}
-.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.tab.on{color:var(--accent)}
-/* 宣纸美术：纸纹铺在整个手机底上；远山画在 #art 层，铺满整个家族树页面（顶部、左侧字辈栏都透出来），吊线图里隐藏 */
-.phone{background-image:var(--paperImg)}
-.tabs{background:transparent}
-.sheet{background-image:var(--paperImg)}
-.art{position:absolute;inset:0;pointer-events:none;z-index:0}
-.nav,.head,.stage,.tabs{position:relative;z-index:1}
-.art svg{position:absolute;display:block}
-.seal-logo{width:22px;height:22px;margin-right:7px;flex:none}
-.nav .ttl{display:flex;align-items:center}
-/* 堂号下面一整行：我的直系 / 全族 / 吊线图 */
-.head{flex-wrap:wrap}
-.tab3{flex-basis:100%;display:flex;margin-top:8px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
-.tab3 i{flex:1;font-style:normal;text-align:center;padding:7px 0;font-size:13.5px;color:var(--ink);cursor:pointer;border-left:1px solid var(--bd);white-space:nowrap}
-.tab3 i:first-child{border-left:none}
-.tab3 i small{font-size:11px;color:var(--ink2);margin-left:3px}
-.tab3 i.on{background:var(--accent);color:#fff;font-weight:600}
-.tab3 i.on small{color:rgba(255,255,255,.82);font-weight:400}
-/* 吊线图「显示设置」 */
-#btnSet svg{fill:var(--card)}
-.set-t{font-size:16px;font-weight:600;margin-bottom:4px}
-.set-t small{font-size:11.5px;font-weight:400;color:var(--ink2);margin-left:6px;font-family:-apple-system,"PingFang SC",sans-serif}
-.set-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair)}
-.set-row>div{flex:1;min-width:0}
-.set-row b{display:block;font-size:14px;font-weight:500}
-.set-row span{font-size:11.5px;color:var(--ink2)}
-.sw2{width:44px;height:26px;border-radius:13px;background:#d8cdbb;position:relative;flex:none;cursor:pointer;transition:background .2s}
-.sw2::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
-.sw2.on{background:var(--accent)}
-.sw2.on::after{transform:translateX(18px)}
-.set-row .seg i{padding:4px 10px}
-/* 详情卡 */
-.av{border-radius:50%;text-align:center;overflow:hidden}
-.av svg{display:block;width:100%;height:100%}
-.mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
-.mask.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 18px 20px;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,.7,.2,1);z-index:6}
-.sheet.on{transform:none}
-.grab{width:36px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 12px}
-.sh-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.sh-head .av{width:56px;height:56px;line-height:56px;font-size:24px;flex:none}
-.sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
-.sh-call{display:inline-block;margin-left:6px;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--chip);color:var(--chipInk);vertical-align:3px;letter-spacing:0;font-weight:400;font-family:-apple-system,"PingFang SC",sans-serif}
-.sh-st{font-size:12px;color:var(--ink2);margin-top:3px}
-.sh-st .seal{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:var(--accent);color:#fff;font-size:9px;border-radius:2px;margin-right:4px;vertical-align:-2px}
-.sh-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair)}
-.sh-cell{padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
-.sh-cell em{display:block;font-style:normal;font-size:11px;color:var(--ink2);margin-bottom:1px}
-.sh-btns{display:flex;gap:8px;margin-top:16px}
-.btn{flex:1;text-align:center;padding:11px 0;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--ink)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,16,12,.88);color:#fff;font-size:13px;padding:10px 14px;border-radius:8px;max-width:280px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}
-@media (max-width:660px){
-  body{flex-direction:column;align-items:center;padding:0;gap:0}
-  .panel{width:100%;padding:12px}
-  .phone{width:100%;height:100vh;border:none;border-radius:0}
-}
-</style>
-</head>
-<body>
-
-<div class="panel">
-  <h1>世系图样式 demo</h1>
-  <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 第八版（本轮改动）</h2>
-  <div class="item" data-go="Aset"><b>家族树也有「显示设置」</b><span>右上角设置图标三个标签都有。家族树（直系、全族通用）：名字下面显示什么（自动 / 称呼 / 生卒年）、配偶、本族女儿、头像、认领标记、字辈栏。</span></div>
-  <div class="item" data-go="Cset"><b>吊线图「显示设置」</b><span>本族女儿、配偶、生卒年、世代标尺四个开关，繁体 / 简体，长子在右 / 在左。</span></div>
-  <h2>点着看的场景</h2>
-  <div class="item" data-go="focusMe"><b>我的直系</b><span>只留祖辈、父母、兄弟姐妹、子孙，旁系不显示；名字下面换成称呼。</span></div>
-  <div class="item" data-go="focusP5"><b>大伯张建国的直系</b><span>他的卡片描虚线框。</span></div>
-  <div class="item" data-go="C"><b>传统吊线图</b><span>竖排姓名、长子在右。</span></div>
-  <div class="item" data-go="sheet"><b>详情卡</b><span>未认领的在世者：有「邀请认领」，手机号打码。</span></div>
-</div>
-
-<div class="phone" id="phone">
+// 族谱小程序预览：手机界面 + 全部交互。review.html（验收页）和根目录 index.html（展示页）共用。
+// 页面里放一个 <div id="app"></div>，本脚本把手机界面插进去。
+document.getElementById('app').outerHTML = `<div class="phone" id="phone">
   <div class="art" id="art"></div>
   <div class="nav"><span class="ttl"><svg class="seal-logo" viewBox="0 0 24 24">
       <filter id="sealRough"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
@@ -136,6 +9,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
       <text x="12" y="17.6" text-anchor="middle" font-size="15" font-weight="700" fill="#f6efe2" font-family="Songti SC,STSong,serif">张</text></g>
       <rect x="1" y="1" width="22" height="22" fill="#f4eee2" filter="url(#sealWear)" opacity=".55"/>
     </svg><span class="t serif">张氏族谱</span></span><div class="capsule">···<i></i>◎</div></div>
+  <div class="pg on" id="pgTree">
   <div class="head">
     <div class="hall"><b class="serif">清河堂</b><br>五世 · 25 人 · 已认领 5 人</div>
     <div class="tab3" id="tab3"></div>
@@ -150,17 +24,18 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
     <div class="view" id="vC"><svg class="pz" id="svgC"><g id="gC"></g></svg></div>
   </div>
   <div class="hint" id="hint"></div>
+  </div>
+  <div class="pg" id="pgFeed"><div class="scroll" id="feed"></div></div>
+  <div class="pg" id="pgMe"><div class="scroll" id="mine"></div></div>
   <div class="tabs">
-    <div class="tab on"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/></svg>族谱</div>
-    <div class="tab" data-soon="家族动态：谁补了信息、谁认领了、生日忌日提醒"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>动态</div>
-    <div class="tab" data-soon="我的：我加入的几本族谱、待我确认的修改"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>我的</div>
+    <div class="tab on" data-tab="tree"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/></svg>族谱</div>
+    <div class="tab" data-tab="feed"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>动态</div>
+    <div class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>我的</div>
   </div>
   <div class="mask" id="mask"></div>
   <div class="sheet" id="sheet"></div>
   <div class="toast" id="toast"></div>
-</div>
-
-<script>
+</div>`;
 // ---------- 示例数据（虚构） ----------
 const P = [
   {id:'p1', name:'张德厚', g:'m', b:1902, d:1971, gen:1, spouse:'s1', call:'太爷爷', rank:'长子', place:'山东潍县'},
@@ -284,7 +159,9 @@ function avatarArt(p) { // 40×40，外面裁成圆
 }
 // 已故的人：褪色成老照片
 const AV_DEFS = `<clipPath id="avClip"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avOld"><feColorMatrix type="saturate" values="0.12"/></filter>`;
-const avatarSVG = p => `<svg viewBox="0 0 40 40"><defs>${AV_DEFS}</defs><g clip-path="url(#avClip)"${p.d ? ' filter="url(#avOld)"' : ''}>${avatarArt(p)}</g></svg>`;
+let avN = 0;
+const avatarSVG = p => { const k = ++avN;
+  return `<svg viewBox="0 0 40 40"><defs><clipPath id="avc${k}"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avo${k}"><feColorMatrix type="saturate" values="0.12"/></filter></defs><g clip-path="url(#avc${k})"${p.d ? ` filter="url(#avo${k})"` : ''}>${avatarArt(p)}</g></svg>`; };
 
 // ---------- 通用：按支系排布// ---------- 通用：按支系排布 ----------
 function layoutTree(opt) {
@@ -639,14 +516,151 @@ $('#sheet').addEventListener('click', e => {
     if (cur === 'C') { C.render(); C.fit(true); } else A.redraw();
     openSettings(); return; }
   if (e.target.closest('[data-done]')) { closeSheet(); return; }
+  const m = e.target.closest('.mini[data-t]'); if (m) return toast('demo：' + m.dataset.t);
   const b = e.target.closest('.btn'); if (!b) return;
-  if (b.dataset.focus) { const id = b.dataset.focus; closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', id, true); return; }
+  if (b.dataset.focus) { const id = b.dataset.focus; closeSheet(); if (cur !== 'A' || tab !== 'tree') go('A'); A.setMode('focus', id, true); return; }
   toast('demo：' + b.dataset.t);
 });
 let tt; function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 
+// ---------- 动态 / 我的（示例数据，时间按 2026-12-20 写） ----------
+const ZIBEI_POEM = '德永建志宏家传忠孝远'; // 字辈诗：前五个字已经用到第五世
+const pending = [{ by: 'p9', field: '出生年份', from: '1985', to: '1986' }]; // 待我确认的修改
+const REMIND = [
+  { id: 'p1', kind: '忌日', date: '12 月 23 日', left: 3 },
+  { id: 'p15', kind: '10 岁生日', date: '12 月 28 日', left: 8 },
+  { id: 's10', kind: '生日', date: '1 月 9 日', left: 20 },
+];
+const FEED = [
+  { day: '今天', items: [
+    { by: 'p9', time: '10:24', text: '认领了自己', seal: true },
+    { by: 's6', time: '09:10', text: t => `给${t('p2')}补了生平`, quote: '1928 年生于山东潍县，年轻时在青岛码头做工，1956 年回乡务农，带大了三个孩子……' },
+  ] },
+  { day: '昨天', items: [
+    { by: 'p6', time: '20:31', text: t => `给${t('p1')}上传了 3 张老照片`, photos: 3 },
+    { by: ME, time: '15:02', text: t => `邀请${t('p5')}认领`, note: '等他点开分享卡片确认' },
+  ] },
+  { day: '12 月 17 日', items: [
+    { by: 's10', time: '21:15', text: t => `修改了${t('p15')}的出生日期`, diff: ['2016-03-02', '2016-12-28'] },
+    { by: 'p9', time: '11:40', text: t => `新增了${t('p13')}` },
+  ] },
+  { day: '12 月 16 日', items: [
+    { by: ME, time: '19:08', text: '创建了张氏族谱 · 清河堂' },
+  ] },
+];
+const HISTORY = [
+  { day: '12-17', by: 's10', who: 'p15', what: '出生日期', from: '2016-03-02', to: '2016-12-28' },
+  { day: '12-15', by: 'p9', who: 'p8', what: '籍贯', from: '山东潍坊', to: '山东青岛' },
+  { day: '12-14', by: 's6', who: 'p2', what: '生平', from: '（空）', to: '1928 年生于山东潍县……' },
+];
+const fav = (id, size) => `<span class="fav" data-pid="${id}" style="width:${size}px;height:${size}px">${avatarSVG(byId[id])}</span>`;
+const who = id => id === ME ? `<b data-pid="${id}">你</b>` : `<span class="rel">${byId[id].call}</span><b data-pid="${id}">${byId[id].name}</b>`;
+// 老照片缩略图：泛黄底色上两个人影
+const oldPhoto = i => `<svg viewBox="0 0 56 44" class="ph"><rect width="56" height="44" rx="3" fill="${['#cbb38c', '#bfa57d', '#d2bd98'][i]}"/><rect x="3" y="3" width="50" height="38" fill="none" stroke="#f3e9d6" stroke-width="1.4"/>
+  ${(i === 1 ? [28] : [20, 36]).map((x, j) => `<circle cx="${x}" cy="${17 - j}" r="4.2" fill="#6b5640" opacity=".75"/><path d="M${x - 7},41 Q${x - 7},25 ${x},25 Q${x + 7},25 ${x + 7},41Z" fill="#6b5640" opacity=".75"/>`).join('')}</svg>`;
+const ICON = {
+  pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 16.5h6"/>',
+  img: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  invite: '<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 20c1-3.6 3.4-5.5 6.5-5.5 1.5 0 2.8.4 3.9 1.2M18 13v6M15 16h6"/>',
+  zibei: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M12 9v8M9 13h6"/>',
+  move: '<circle cx="6" cy="17" r="2"/><circle cx="18" cy="7" r="2"/><path d="M8 17h4a3 3 0 0 0 3-3v-2a3 3 0 0 1 3-3"/>',
+  hist: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  bell: '<path d="M6.5 16V11a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z"/><path d="M10 20.5h4"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" class="ico">${ICON[k]}</svg>`;
+let remindOn = false;
+
+function renderFeed() {
+  const t = id => who(id);
+  const items = FEED.map(g => `<div class="day">${g.day}</div>` + g.items.map(it => `<div class="fi">${fav(it.by, 36)}<div class="fb">
+      <div class="ft">${who(it.by)}${typeof it.text === 'function' ? it.text(t) : it.text}${it.seal ? '<i class="seal-s serif">认</i>' : ''}</div>
+      ${it.quote ? `<div class="fq serif">${it.quote}</div>` : ''}
+      ${it.photos ? `<div class="fp">${[0, 1, 2].map(oldPhoto).join('')}</div>` : ''}
+      ${it.diff ? `<div class="fd"><s>${it.diff[0]}</s> → <b>${it.diff[1]}</b><span class="lk" data-open="history">修改记录</span></div>` : ''}
+      ${it.note ? `<div class="fn">${it.note}</div>` : ''}
+      <div class="fm">${it.time}</div></div></div>`).join('')).join('');
+  $('#feed').innerHTML = `
+    <div class="card"><div class="ch serif">近期提醒</div>${REMIND.map(r => `<div class="rm">${fav(r.id, 34)}<div class="rb"><div>${who(r.id)} <span class="kind">${r.kind}</span></div><span>${r.date} · 还有 ${r.left} 天</span></div><span class="mini" data-remind="1">${remindOn ? '已订阅' : '提醒我'}</span></div>`).join('')}</div>
+    ${pending.length ? `<div class="notice" data-tab="me">${who(pending[0].by)}改了你的${pending[0].field}，等你确认<em>›</em></div>` : ''}
+    <div class="card feedlist">${items}</div>
+    <div class="end">— 张氏族谱 12 月 16 日创建 —</div>`;
+}
+function renderMe() {
+  const me = byId[ME];
+  const unclaimed = P.filter(p => !p.d && !p.claimed).length;
+  const row = (k, t, d, attr) => `<div class="mr" ${attr}>${icon(k)}<div><b>${t}</b><span>${d}</span></div><em>›</em></div>`;
+  $('#mine').innerHTML = `
+    <div class="card prof">${fav(ME, 58)}<div class="pb"><div class="pn serif">${me.name}<i class="seal-s serif">认</i></div>
+      <span>张氏族谱 · 第${GEN[me.gen - 1]}世 · ${ZIBEI[me.gen - 1]}字辈 · ${me.rank}</span><span>${mask(me.phone)}</span></div>
+      <span class="mini" data-t="编辑自己的信息，直接生效">编辑</span></div>
+    <div class="card"><div class="ch serif">待我确认${pending.length ? `<i class="badge">${pending.length}</i>` : ''}</div>
+      ${pending.length ? pending.map((c, i) => `<div class="pc">${fav(c.by, 34)}<div class="rb"><div>${who(c.by)}修改了你的${c.field}</div><span><s>${c.from}</s> → <b>${c.to}</b></span></div></div>
+        <div class="pbtn"><span class="btn" data-no="${i}">不同意</span><span class="btn pri" data-ok="${i}">同意</span></div>`).join('')
+      : '<div class="empty">没有等你确认的修改。别人改了你的信息，会先到这里，你同意了才生效。</div>'}</div>
+    <div class="card"><div class="ch serif">我的族谱</div>
+      <div class="tr"><i class="tm serif">张</i><div><b>张氏族谱 · 清河堂</b><span>25 人 · 你在第四世</span></div><em class="cur">当前</em></div>
+      <div class="tr" data-t="切换到许氏族谱（妻子许静家），在那棵树里你是「许静的配偶」"><i class="tm serif" style="background:#55707d">许</i><div><b>许氏族谱</b><span>18 人 · 你是许静的配偶</span></div><em>切换</em></div>
+      <div class="tr add" data-t="新建一本族谱，或者扫家人发来的邀请卡片加入">＋ 新建或加入族谱</div></div>
+    <div class="card"><div class="ch serif">导出与分享</div>
+      ${row('pdf', '导出吊线图 PDF', '按吊线图当前的显示设置，五世一页，可直接打印', 'data-t="生成 PDF：张氏世系图，五世一页，页脚注明接第几页"')}
+      ${row('img', '生成长图', '整棵树拼成一张图，发到家族群', 'data-t="生成长图：25 人全族树，可保存或转发到群里"')}
+      ${row('invite', '邀请家人认领', `还有 ${unclaimed} 位在世的家人没认领`, 'data-t="生成分享卡片：「张志远邀请你加入张氏族谱」，不带任何隐私信息"')}</div>
+    <div class="card"><div class="ch serif">族谱资料</div>
+      ${row('zibei', '字辈表', ZIBEI_POEM.slice(0, 5) + ' ' + ZIBEI_POEM.slice(5), 'data-open="zibei"')}
+      ${row('move', '迁徙记录', '1949 年 由山东潍县迁到青岛 · 共 2 条', 'data-t="迁徙记录：1949 年张永福一支从山东潍县迁到青岛；1983 年张建华一家迁到济南"')}
+      ${row('hist', '修改记录', '谁改了什么都留着，随时能回退', 'data-open="history"')}</div>
+    <div class="card"><div class="ch serif">设置</div>
+      <div class="mr">${icon('bell')}<div><b>生日 / 忌日提醒</b><span>提前 3 天，用微信服务通知提醒你</span></div><span class="sw2${remindOn ? ' on' : ''}" data-remind="1"></span></div>
+      ${row('lock', '隐私', '手机号打码显示 · 申请把我从族谱里移除', 'data-t="隐私：别人只能看到打码的手机号；你可以随时申请把自己从族谱里移除"')}</div>
+    <div class="end">族谱 · 预览版</div>`;
+}
+function openZibei() {
+  const meGen = byId[ME].gen;
+  $('#sheet').innerHTML = `<div class="grab"></div><div class="set-t serif">字辈表<small>一代一个字，新录入的人自动带出</small></div>
+    <div class="zb">${[...ZIBEI_POEM].map((c, i) => `<div class="${i < 5 ? 'used' : ''}${i + 1 === meGen ? ' me' : ''}"><b class="serif">${c}</b><span>第${'一二三四五六七八九十'[i]}世${i + 1 === meGen ? ' · 你' : ''}</span></div>`).join('')}</div>
+    <div class="zb-note">已用到第五世「宏」字辈；后面五个字留给以后的子孙。</div>
+    <div class="sh-btns"><div class="btn" data-t="编辑字辈表：改了之后，还没手改过字辈的人会跟着更新">编辑字辈表</div><div class="btn pri" data-done="1">完成</div></div>`;
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+function openHistory() {
+  $('#sheet').innerHTML = `<div class="grab"></div><div class="set-t serif">修改记录<small>人人能改，所以每一笔都留着</small></div>
+    ${HISTORY.map(h => `<div class="hr"><div class="hd">${h.day}</div><div class="rb"><div>${who(h.by)}改了${who(h.who)}的${h.what}</div><span><s>${h.from}</s> → ${h.to}</span></div>
+      <span class="mini" data-t="回退后${byId[h.who].name}的${h.what}恢复成「${h.from}」，并通知${byId[h.by].name}">回退</span></div>`).join('')}
+    <div class="sh-btns"><div class="btn pri" data-done="1">完成</div></div>`;
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+// 动态、我的两页里的点击：点人看详情、打开字辈表 / 修改记录、确认修改、订阅提醒
+['#feed', '#mine'].forEach(sel => $(sel).addEventListener('click', e => {
+  const el = e.target.closest('[data-pid],[data-tab],[data-open],[data-ok],[data-no],[data-remind],[data-t]'); if (!el) return;
+  const d = el.dataset;
+  if (d.pid) return openSheet(d.pid);
+  if (d.tab) return setTab(d.tab);
+  if (d.open === 'zibei') return openZibei();
+  if (d.open === 'history') return openHistory();
+  if (d.ok !== undefined || d.no !== undefined) {
+    const c = pending.splice(+(d.ok ?? d.no), 1)[0];
+    toast(d.ok !== undefined ? `已同意：你的${c.field}改成 ${c.to}` : `已拒绝：${c.field}保持 ${c.from}，会告诉${byId[c.by].name}`);
+    return renderMe();
+  }
+  if (d.remind) { remindOn = !remindOn; toast(remindOn ? '已订阅：生日、忌日提前 3 天提醒你' : '已关闭生日 / 忌日提醒'); return tab === 'feed' ? renderFeed() : renderMe(); }
+  if (d.t) toast('demo：' + d.t);
+}));
+
 // ---------- 切换 ----------
-let cur = null;
+let cur = null, tab = 'tree';
+const TITLE = { tree: '张氏族谱', feed: '家族动态', me: '我的' };
+function setTab(t) {
+  tab = t; closeSheet();
+  [['tree', '#pgTree'], ['feed', '#pgFeed'], ['me', '#pgMe']].forEach(([k, sel]) => $(sel).classList.toggle('on', k === t));
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === t));
+  $('.nav .t').textContent = TITLE[t];
+  $('.seal-logo').style.display = t === 'me' ? 'none' : ''; // 「我的」跨好几本族谱，不挂张家的印
+  $('#art').style.display = t === 'tree' && cur !== 'C' ? '' : 'none'; // 远山只在家族树
+  if (t === 'feed') renderFeed();
+  if (t === 'me') renderMe();
+  mark(t === 'tree' ? cur : t);
+}
 // 堂号下面一整行：我的直系 / 全族 / 吊线图（都带人数）
 function updateNav() {
   const inA = cur === 'A', m = A.mode, nAll = A.count(null);
@@ -656,10 +670,12 @@ function updateNav() {
     + `<i data-t="C" class="${cur === 'C' ? 'on' : ''}">吊线图</i>`;
 }
 function go(v) {
-  if (v === 'sheet') { if (!cur) go('A'); openSheet('p5'); mark('sheet'); return; }
+  if (v === 'feed' || v === 'me') return setTab(v);
+  if (v === 'sheet') { if (cur !== 'A' || tab !== 'tree') go('A'); openSheet('p5'); mark('sheet'); return; }
   if (v === 'Cset' || v === 'Aset') { go(v[0]); openSettings(); mark(v); return; }
-  if (v === 'focusMe' || v === 'focusP5') { closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', v === 'focusMe' ? ME : 'p5', true); mark(v); return; }
+  if (v === 'focusMe' || v === 'focusP5') { closeSheet(); if (cur !== 'A' || tab !== 'tree') go('A'); A.setMode('focus', v === 'focusMe' ? ME : 'p5', true); mark(v); return; }
   closeSheet(); cur = v;
+  if (tab !== 'tree') setTab('tree');
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v' + v));
   $('#phone').classList.toggle('cur-A', v === 'A'); $('#phone').classList.toggle('cur-C', v === 'C');
   mark(v);
@@ -680,12 +696,9 @@ $('#tab3').addEventListener('click', e => {
   if (i.dataset.t === 'focus' && A.mode !== 'focus') A.setMode('focus', ME, true);
 });
 $('#btnSet').addEventListener('click', openSettings);
-document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => toast('demo：' + el.dataset.soon)));
+document.querySelectorAll('.tab').forEach(el => el.addEventListener('click', () => setTab(el.dataset.tab)));
 $('#btnMe').addEventListener('click', () => { if (cur === 'A') A.me(true); else C.me(true); });
 $('#btnFit').addEventListener('click', () => { if (cur === 'A') A.fit(true); else C.fit(true); });
 $('#phone').style.setProperty('--paperImg', `url("${PAPER_DATA}")`); drawArt();
 updateNav(); // 先把顶部标签行画出来，舞台高度才是最终的，第一次取景才不会算错
 go('A');
-</script>
-</body>
-</html>

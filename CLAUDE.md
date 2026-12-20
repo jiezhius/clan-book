@@ -7,14 +7,18 @@
 ## 先读这些
 
 - **需求**：[docs/requirements.md](docs/requirements.md)。所有已定的需求、待定项、时间线和决策记录都在这里，改需求先改它
-- **世系图 demo**：[prototypes/lineage-demo.html](prototypes/lineage-demo.html)。直接用浏览器打开，视觉风格已选定 A 宣纸
+- **demo**：手机预览的界面和交互在 [prototypes/app.js](prototypes/app.js) + [prototypes/app.css](prototypes/app.css)，两个页面共用：
+  - [index.html](index.html)：给别人看的展示页（一段介绍 + 可点的手机预览），GitHub Pages 首页就是它
+  - [prototypes/review.html](prototypes/review.html)：给我验收的页面，左侧是每轮改了什么、点一下跳到对应场景
+  - 页面引用了本地 js，直接双击打开不一定能跑；本地看用 `python3 -m http.server --bind 127.0.0.1` 起个服务
 - **通用经验**：用户级 `minigame-shipping` skill（真身在私有仓库 `~/space/AI/claude/claude-kit`）。微信开发者工具、上传提审、合规、工程骨架这些换项目也成立的打法都在那里；这个仓库只放族谱自己的事
 
 ## 目录
 
 ```
+index.html    展示页（GitHub Pages 首页）
 docs/         需求文档、调研报告这类成品文档
-prototypes/   需求阶段的可点 demo（不参与正式代码）
+prototypes/   需求阶段的可点 demo（不参与正式代码）：app.js / app.css 共用，review.html 是验收页
 ```
 
 正式代码的目录结构等技术方案定了再补到这里。

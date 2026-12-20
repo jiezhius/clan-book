@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>族谱 · 小程序预览</title>
+<link rel="stylesheet" href="prototypes/app.css">
+<style>
+/* 展示页：左边一段介绍，右边是可以点的手机预览；手机上打开只显示预览本身 */
+body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
+.wrap{margin:auto;display:flex;align-items:center;gap:56px}
+.intro{width:300px;color:#3a322b}
+.intro .mark{width:44px;height:44px;border-radius:6px;background:#a33a2c;color:#f6efe2;font-size:26px;line-height:44px;text-align:center;margin-bottom:18px}
+.intro h1{font-size:40px;font-weight:600;letter-spacing:10px;margin-bottom:6px}
+.intro .tag{font-size:15px;color:#a33a2c;letter-spacing:2px;margin-bottom:22px}
+.intro p{font-size:14px;line-height:1.9;color:#5c5248;margin-bottom:18px}
+.intro ul{list-style:none;border-top:1px solid #d8cdb9}
+.intro li{font-size:13.5px;line-height:1.6;padding:9px 0;border-bottom:1px solid #d8cdb9;color:#4a4038}
+.intro li b{color:#a33a2c;font-weight:600}
+.intro .foot{font-size:12px;color:#8b8072;margin-top:18px}
+/* 窗口不够并排时：介绍放到预览上面 */
+@media (max-width:800px){
+  .wrap{flex-direction:column;gap:28px}
+  .intro{width:375px}
+}
+@media (max-width:660px){
+  body{padding:0}
+  .wrap{margin:0;width:100%}
+  .intro{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <div class="mark serif">谱</div>
+    <h1 class="serif">族谱</h1>
+    <div class="tag serif">全家一起修的电子族谱</div>
+    <p>一个微信小程序。家里人各自补上自己知道的那一支，谁是谁、该怎么称呼，在一棵树上看得清清楚楚；需要时还能导出成传统的吊线图，打印出来。</p>
+    <p>手机预览可以直接点。示例是虚构的张家五代 25 人，"我"是第四世张志远。</p>
+    <ul>
+      <li>顶部切换 <b>我的直系</b> / <b>全族</b> / <b>吊线图</b></li>
+      <li>点任何一个人，看<b>详情</b></li>
+      <li>右上角<b>设置</b>：选择显示哪些内容</li>
+      <li>底部的<b>动态</b>、<b>我的</b>：家里谁补了什么、待你确认的修改、导出打印</li>
+      <li>拖动查看，双指或滚轮<b>缩放</b></li>
+    </ul>
+    <div class="foot">预览版，界面还在打磨中</div>
+  </div>
+  <div id="app"></div>
+</div>
+<script src="prototypes/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>族谱 · demo 验收页</title>
+<link rel="stylesheet" href="app.css">
+<style>
+body{background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
+/* 左侧验收清单 */
+.panel{width:220px;flex:none;font-size:13px;line-height:1.6}
+.panel h1{font-size:16px;margin-bottom:2px}
+.panel .sub{color:#7a6f63;margin-bottom:6px}
+.panel h2{font-size:13px;color:#a8382b;margin:12px 0 6px}
+.item{background:#fff;border-radius:8px;padding:8px 11px;margin-bottom:7px;cursor:pointer;border:1.5px solid transparent}
+.item.on{border-color:#a8382b}
+.item b{display:block;font-size:14px;margin-bottom:1px}
+.item span{color:#7a6f63}
+@media (max-width:660px){
+  body{flex-direction:column;align-items:center;padding:0;gap:0}
+  .panel{width:100%;padding:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>demo 验收页</h1>
+  <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
+  <h2>★ 第九版（本轮改动）</h2>
+  <div class="item" data-go="feed"><b>底栏「动态」</b><span>近期生日 / 忌日（可订阅提醒）、待你确认的修改提醒、按天排的家族动态：谁认领了、补了生平、传了老照片、改了什么。点头像或名字看详情。</span></div>
+  <div class="item" data-go="me"><b>底栏「我的」</b><span>我的资料、待我确认（同意 / 不同意）、我加入的几本族谱（张家 / 许家切换）、导出 PDF 和长图、邀请认领、字辈表、迁徙、修改记录（可回退）、提醒和隐私。</span></div>
+  <h2>点着看的场景</h2>
+  <div class="item" data-go="focusMe"><b>我的直系</b><span>只留祖辈、父母、兄弟姐妹、子孙，旁系不显示；名字下面换成称呼。</span></div>
+  <div class="item" data-go="focusP5"><b>大伯张建国的直系</b><span>他的卡片描虚线框。</span></div>
+  <div class="item" data-go="C"><b>传统吊线图</b><span>竖排姓名、长子在右。</span></div>
+  <div class="item" data-go="sheet"><b>详情卡</b><span>未认领的在世者：有「邀请认领」，手机号打码。</span></div>
+</div>
+
+<div id="app"></div>
+<script src="app.js"></script>
+</body>
+</html>
