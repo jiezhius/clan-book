@@ -142,9 +142,9 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
   <h2>★ 第六版（本轮改动）</h2>
   <div class="sub">① 全族 / 直系怎么切换：三个候选，点一个换一种。</div>
-  <div class="item" data-nav="tab3"><b>A 顶部三个大标签（推荐）</b><span>「全族 25人 · 我的直系 11人 · 吊线图」并排铺满一行，放在堂号下面。一眼看到有三种看法，人数说明切过去看到的人不一样。</span></div>
-  <div class="item" data-nav="fab"><b>B 底部大按钮</b><span>树下方一颗朱红按钮「只看我的直系 11人」，点了变成「看全族 25人」。顶部仍是家族树 / 吊线图。</span></div>
-  <div class="item" data-nav="banner"><b>C 默认直系 + 提示条（改前提）</b><span>一打开先看自己的直系（大多数人最关心这十来个人），顶部提示条写明"另 14 人收起"，一键看全族。</span></div>
+  <div class="item" data-nav="tab3"><b>A 顶部三个大标签（12-20 选定）</b><span>「全族 25人 · 我的直系 11人 · 吊线图」并排铺满一行，放在堂号下面。<b style="display:inline;font-size:13px;color:#a8382b">一打开默认选中「我的直系」</b>，点「全族」看全部。</span></div>
+  <div class="item" data-nav="fab"><b>B 底部大按钮（未采用）</b><span>树下方一颗朱红按钮「只看我的直系 11人」，点了变成「看全族 25人」。顶部仍是家族树 / 吊线图。</span></div>
+  <div class="item" data-nav="banner"><b>C 默认直系 + 提示条（未采用）</b><span>一打开先看自己的直系（大多数人最关心这十来个人），顶部提示条写明"另 14 人收起"，一键看全族。</span></div>
   <div class="sub">② 吊线图加了设置。</div>
   <div class="item" data-go="Cset"><b>吊线图「显示设置」</b><span>左上角按钮打开：本族女儿、配偶、生卒年、世代标尺四个开关，繁体 / 简体，长子在右 / 在左。改了马上生效。</span></div>
   <div class="sub">上一版的淡墨远山、回纹版框照旧。</div>
@@ -730,7 +730,8 @@ function setNav(k) {
   ['tab3', 'fab', 'banner'].forEach(x => ph.classList.toggle('nav-' + x, x === k));
   document.querySelectorAll('[data-nav]').forEach(el => el.classList.toggle('on', el.dataset.nav === k));
   closeSheet(); if (cur !== 'A') go('A');
-  if (k === 'banner') A.setMode('focus', ME, true); else showInfo();
+  // A（已选定）和 C 一打开都是「我的直系」；B 保持全族
+  if (k === 'fab') A.setMode('all', null, true, A.focusId); else A.setMode('focus', ME, true);
 }
 function go(v) {
   if (v === 'sheet') { if (!cur) go('A'); openSheet('p5'); mark('sheet'); return; }
@@ -778,7 +779,7 @@ document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click
 document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => toast('demo：' + el.dataset.soon)));
 $('#btnMe').addEventListener('click', () => { if (cur === 'A') A.me(true); else C.me(true); });
 $('#btnFit').addEventListener('click', () => { if (cur === 'A') A.fit(true); else C.fit(true); });
-$('#phone').classList.add('nav-tab3'); go('A'); setTheme('xuan'); setNav('tab3');
+$('#phone').classList.add('nav-tab3'); go('A'); setTheme('xuan'); setNav('tab3'); A.setMode('focus', ME, false);
 </script>
 </body>
 </html>
