@@ -73,6 +73,40 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .phone.hui .head::after{bottom:-4px}
 .phone.hui .tabs{position:relative;border-top-color:transparent}
 .phone.hui .tabs::before{top:-4px}
+/* 全族 / 直系切换：三个候选（nav-tab3 顶部三标签 / nav-fab 底部大按钮 / nav-banner 默认直系 + 提示条） */
+.head{flex-wrap:wrap}
+.tab3{flex-basis:100%;display:none;margin-top:8px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
+.tab3 i{flex:1;font-style:normal;text-align:center;padding:7px 0;font-size:13.5px;color:var(--ink);cursor:pointer;border-left:1px solid var(--bd);white-space:nowrap}
+.tab3 i:first-child{border-left:none}
+.tab3 i small{font-size:11px;color:var(--ink2);margin-left:3px}
+.tab3 i.on{background:var(--accent);color:#fff;font-weight:600}
+.tab3 i.on small{color:rgba(255,255,255,.82);font-weight:400}
+.phone.nav-tab3 .tab3{display:flex}
+.phone.nav-tab3 #segView{display:none}
+.fab{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:20px;background:var(--accent);border:1.5px solid var(--accent);color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(60,30,20,.16)}
+.fab.back{background:var(--card);color:var(--accent)}
+.fab small{font-weight:400;font-size:12px;opacity:.85}
+.fab svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phone.nav-fab.cur-A .fab{display:flex}
+.banner{flex:none;display:none;align-items:center;gap:8px;margin:8px 12px 0;padding:5px 5px 5px 12px;border-radius:10px;background:rgba(163,58,44,.07);border:1px solid rgba(163,58,44,.22);font-size:12.5px;color:var(--ink);position:relative;z-index:1}
+.banner b{color:var(--accent);font-weight:600}
+.banner #bnTxt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn-btn{flex:none;padding:5px 12px;border-radius:14px;background:var(--accent);color:#fff;font-size:12px;cursor:pointer;white-space:nowrap}
+.phone.nav-banner.cur-A .banner{display:flex}
+/* 吊线图「显示设置」 */
+.pill{display:none;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.pill svg{width:15px;height:15px;stroke:var(--ink);fill:var(--card);stroke-width:1.5;stroke-linecap:round}
+.phone.cur-C #btnSet{display:flex}
+.set-t{font-size:16px;font-weight:600;margin-bottom:4px}
+.set-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.set-row>div{flex:1;min-width:0}
+.set-row b{display:block;font-size:14px;font-weight:500}
+.set-row span{font-size:11.5px;color:var(--ink2)}
+.sw2{width:44px;height:26px;border-radius:13px;background:#d8cdbb;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw2::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw2.on{background:var(--accent)}
+.sw2.on::after{transform:translateX(18px)}
+.set-row .seg i{padding:4px 10px}
 /* 详情卡 */
 .av{border-radius:50%;text-align:center}
 .mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
@@ -106,10 +140,14 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 <div class="panel">
   <h1>世系图样式 demo</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 第五版（本轮改动）</h2>
-  <div class="item" data-go="A"><b>① 家族树：淡墨远山铺满</b><span>远山铺满整个页面：从顶部标题后面一直叠到底栏，左侧"几世 · 字辈"栏也改成半透明，山透过来。越往上越远越淡；拖动树时山不动。</span></div>
-  <div class="item" data-go="C"><b>② 吊线图：回纹版框</b><span>外线 + 一圈回纹 + 内线，四角压"回"字方块，像谱书的一页。以后导出 PDF 就是这个版框。</span></div>
-  <div class="sub">宣纸纹理、朱红印章照旧。朱丝栏没用上，代码留着。</div>
+  <h2>★ 第六版（本轮改动）</h2>
+  <div class="sub">① 全族 / 直系怎么切换：三个候选，点一个换一种。</div>
+  <div class="item" data-nav="tab3"><b>A 顶部三个大标签（推荐）</b><span>「全族 25人 · 我的直系 11人 · 吊线图」并排铺满一行，放在堂号下面。一眼看到有三种看法，人数说明切过去看到的人不一样。</span></div>
+  <div class="item" data-nav="fab"><b>B 底部大按钮</b><span>树下方一颗朱红按钮「只看我的直系 11人」，点了变成「看全族 25人」。顶部仍是家族树 / 吊线图。</span></div>
+  <div class="item" data-nav="banner"><b>C 默认直系 + 提示条（改前提）</b><span>一打开先看自己的直系（大多数人最关心这十来个人），顶部提示条写明"另 14 人收起"，一键看全族。</span></div>
+  <div class="sub">② 吊线图加了设置。</div>
+  <div class="item" data-go="Cset"><b>吊线图「显示设置」</b><span>左上角按钮打开：本族女儿、配偶、生卒年、世代标尺四个开关，繁体 / 简体，长子在右 / 在左。改了马上生效。</span></div>
+  <div class="sub">上一版的淡墨远山、回纹版框照旧。</div>
   <h2>点着看的场景</h2>
   <div class="item" data-go="focusMe"><b>我的直系</b><span>旁系收成虚线框，名字下面换成称呼。</span></div>
   <div class="item" data-go="focusP5"><b>大伯张建国的直系</b><span>他的卡片描虚线框。</span></div>
@@ -130,16 +168,18 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
     <div class="hall"><b class="serif">清河堂</b><br>五世 · 25 人 · 已认领 5 人</div>
     <span class="sp"></span>
     <span class="seg" id="segView"><i data-v="A" class="on">家族树</i><i data-v="C">吊线图</i></span>
+    <div class="tab3" id="tab3"></div>
   </div>
+  <div class="banner" id="banner"><span id="bnTxt"></span><span class="bn-btn" id="bnBtn"></span></div>
   <div class="stage">
     <div class="tools">
-      <span class="seg" id="seg"><i data-m="all" class="on">全族</i><i data-m="focus">直系</i></span>
+      <span class="pill" id="btnSet"><svg viewBox="0 0 16 16"><path d="M1.5 4h13M1.5 8h13M1.5 12h13"/><circle cx="5" cy="4" r="1.7"/><circle cx="11" cy="8" r="1.7"/><circle cx="7" cy="12" r="1.7"/></svg>显示设置</span>
       <span class="tag" id="subInfo" style="display:none"></span>
       <span class="sp"></span>
       <span class="ibtn" id="btnMe" title="回到我"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/><path d="M8 0.5v2M8 13.5v2M0.5 8h2M13.5 8h2"/></svg></span>
       <span class="ibtn" id="btnFit" title="全览"><svg viewBox="0 0 16 16"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></span>
     </div>
-    <div class="view" id="vA"><svg class="pz" id="svgA"><defs><clipPath id="treeClip"><rect id="treeClipR" x="38" y="-99999" width="199999" height="199999"/></clipPath></defs><g clip-path="url(#treeClip)"><g id="gA" class="instant"></g></g></svg><div class="hint">拖动查看 · 双指缩放 · 点人看详情</div></div>
+    <div class="view" id="vA"><svg class="pz" id="svgA"><defs><clipPath id="treeClip"><rect id="treeClipR" x="38" y="-99999" width="199999" height="199999"/></clipPath></defs><g clip-path="url(#treeClip)"><g id="gA" class="instant"></g></g></svg><div class="hint">拖动查看 · 双指缩放 · 点人看详情</div><div class="fab" id="fab"></div></div>
     <div class="view" id="vC"><svg class="pz" id="svgC"><g id="gC"></g></svg><div class="hint">拖动查看 · 双指缩放 · 点名字看详情</div></div>
   </div>
   <div class="tabs">
@@ -518,40 +558,56 @@ const A = (() => {
     const fp = focusId && byId[focusId];
     info = m === 'focus' ? (fp.me ? '我的直系' : `${fp.name}的直系`) : '';
     showInfo();
-    document.querySelectorAll('#seg i').forEach(i => i.classList.toggle('on', i.dataset.m === m));
   }
   render();
   return {
-    setMode, get mode() { return mode; }, get focusId() { return focusId; }, get info() { return info; }, get lastFocus() { return lastFocus; },
+    setMode, get mode() { return mode; },
+    count(fid) { const R = compute(fid); let n = 0; Object.keys(R.L.pos).forEach(id => { const p = byId[id]; if (p) n += partnerOf(p) ? 2 : 1; }); return n; }, get focusId() { return focusId; }, get info() { return info; }, get lastFocus() { return lastFocus; },
     retheme() { FULL = compute(null); render(); setMode(mode, focusId, false, null, true); },
     me(anim) { if (mode === 'focus') return setMode('focus', ME, anim);
-      const o = FULL.L.pos[ME]; pz.centerOn(o.x + CW / 2, o.y + CH / 2, 0.85, anim); },
+      // 稍微往下放一点，免得最上一代卡片被右上角的两个按钮压住
+      const o = FULL.L.pos[ME]; pz.centerOn(o.x + CW / 2, o.y + CH / 2 - 26, 0.85, anim); },
     fit(anim) { const vs = pz.size(), b = bounds;
       const s = pz.clamp(Math.min(vs.w / (b.x1 - b.x0 + 10), vs.h / (b.y1 - b.y0 + 20)));
       pz.centerOn((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, s, anim); },
   };
 })();
 
-// ---------- 传统吊线图 ----------
+// ---------- 传统吊线图（可在「显示设置」里配置） ----------
+const CS = { female: true, spouse: true, years: false, gen: true, trad: true, order: 'right' };
+const TR = { 张:'張', 禄:'祿', 国:'國', 军:'軍', 华:'華', 强:'強', 远:'遠', 红:'紅', 陈:'陳', 刘:'劉', 赵:'趙', 栋:'棟', 孙:'孫', 涛:'濤', 吴:'吳', 许:'許', 适:'適', 图:'圖', 兰:'蘭', 贞:'貞', 静:'靜', 丽:'麗' };
+const tr = s => CS.trad ? [...s].map(c => TR[c] || c).join('') : s;
+const cnYear = y => [...String(y)].map(d => '〇一二三四五六七八九'[d]).join('');
 const C = (() => {
-  const UW = 34, RH = 156, TOP = 110, LEFT = 34;
-  const L = layoutTree({ unitW: () => UW, gap: 16, rowH: RH, top: TOP, left: LEFT, reverse: true });
-  const { pos } = L;
-  const W = L.width + 52, H = TOP + 5 * RH + 10;
+  const UW = 34, TOP = 110, LEFT = 34;
+  let L, pos, W, H, RH;
+  function layout() {
+    // 行高随显示项变：配偶、生卒年都竖排在名字下面
+    RH = 120 + (CS.spouse ? 36 : 0) + (CS.years ? 72 : 0);
+    L = layoutTree({ unitW: () => UW, gap: 16, rowH: RH, top: TOP, left: LEFT, reverse: CS.order === 'right',
+      kids: p => fullKids(p).filter(k => CS.female || k.g === 'm') });
+    pos = L.pos; W = L.width + 52; H = TOP + 5 * RH + 10;
+  }
   const vtext = (s, x, y, size, fill, weight) => [...s].map((ch, i) =>
     `<text x="${x}" y="${y + i * size * 1.12}" text-anchor="middle" font-size="${size}" fill="${fill}" font-weight="${weight || 400}" class="serif">${ch}</text>`).join('');
   const pz = panZoom($('#svgC'), $('#gC'), id => openSheet(id));
   function render() {
+    layout();
     let body = '', lines = '';
-    P.filter(isBlood).forEach(p => {
+    Object.keys(pos).map(id => byId[id]).forEach(p => {
       const o = pos[p.id], sp = partnerOf(p), x = o.cx, y0 = o.y + 18;
       const nameH = p.name.length * 20 * 1.12;
-      body += vtext(p.name, x, y0, 20, p.me ? T.accent : T.cInk, 600);
+      body += vtext(tr(p.name), x, y0, 20, p.me ? T.accent : T.cInk, 600);
       let bottom = y0 + nameH - 14;
-      if (sp) {
-        const t = p.g === 'm' ? '配' + sp.name[0] + '氏' : '适' + sp.name;
+      if (sp && CS.spouse) {
+        const t = tr(p.g === 'm' ? '配' + sp.name[0] + '氏' : '适' + sp.name);
         body += vtext(t, x, bottom + 18, 12, T.cSub);
         bottom += 18 + t.length * 12 * 1.12 - 8;
+      }
+      if (CS.years) { // 双行小注：右行生年，左行卒年，汉字数字
+        body += vtext('生' + cnYear(p.b), p.d ? x + 5.5 : x, bottom + 16, 9.5, T.cSub); // 在世的只有一行，居中
+        if (p.d) body += vtext('卒' + cnYear(p.d), x - 5.5, bottom + 16, 9.5, T.cSub);
+        bottom += 16 + 5 * 9.5 * 1.12 - 6;
       }
       body += `<rect class="node" data-id="${p.id}" x="${x - UW / 2}" y="${o.y}" width="${UW}" height="${bottom - o.y + 6}" fill="transparent" style="cursor:pointer"/>`;
       const ks = L.kids(p);
@@ -561,7 +617,6 @@ const C = (() => {
         ks.forEach(k => { lines += `M${pos[k.id].cx},${by}V${pos[k.id].y + 2}`; });
       }
     });
-    // 版心：外粗内细双框，题签竖排在右上，像谱书的一页
     // 版框：外线 + 一圈回纹 + 内线，四角压一个"回"字方块（导出 PDF 时就是这个样子）
     const hc = T.zibei;
     const band = (tf, len) => `<g transform="${tf}"><rect width="${len}" height="8" fill="url(#huiC)"/></g>`;
@@ -572,9 +627,9 @@ const C = (() => {
       ${band(`translate(5,${H - 16}) rotate(-90)`, H - 32)}${band(`translate(${W - 5},16) rotate(90)`, H - 32)}
       ${corner(3, 3)}${corner(W - 15, 3)}${corner(3, H - 15)}${corner(W - 15, H - 15)}</g>
       <rect x="17" y="17" width="${W - 34}" height="${H - 34}" fill="none" stroke="${hc}" stroke-width=".6"/>
-      <text x="${W / 2}" y="54" text-anchor="middle" font-size="20" fill="${T.cTitle}" font-weight="600" class="serif" letter-spacing="6">張氏世系圖</text>
+      <text x="${W / 2}" y="54" text-anchor="middle" font-size="20" fill="${T.cTitle}" font-weight="600" class="serif" letter-spacing="6">${tr('张氏世系图')}</text>
       <text x="${W / 2}" y="76" text-anchor="middle" font-size="11" fill="${T.cSub}" class="serif" letter-spacing="3">清河堂 · 自始祖德厚公起</text>`;
-    for (let i = 0; i < 5; i++) {
+    if (CS.gen) for (let i = 0; i < 5; i++) {
       const y = TOP + i * RH;
       deco += `<line x1="17" x2="${W - 17}" y1="${y - 10}" y2="${y - 10}" stroke="${T.rule}" stroke-width=".8"/>`;
       deco += vtext(GEN[i] + '世', W - 30, y + 16, 12, T.zibei);
@@ -588,6 +643,20 @@ const C = (() => {
     fit(anim) { const vs = pz.size(); pz.centerOn(W / 2, H / 2, pz.clamp(Math.min(vs.w / (W + 16), vs.h / (H + 16))), anim); },
   };
 })();
+function openSettings() {
+  const sw = k => `<span class="sw2${CS[k] ? ' on' : ''}" data-set="${k}"></span>`;
+  const seg = (k, opts) => `<span class="seg">${opts.map(([v, t]) => `<i data-set="${k}" data-v="${v}" class="${String(CS[k]) === v ? 'on' : ''}">${t}</i>`).join('')}</span>`;
+  const row = (t, d, ctl) => `<div class="set-row"><div><b>${t}</b><span>${d}</span></div>${ctl}</div>`;
+  $('#sheet').innerHTML = `<div class="grab"></div><div class="set-t serif">吊线图显示设置</div>
+    ${row('本族女儿', '姑奶奶、姑姑、妹妹、女儿等；关掉只看男丁一脉', sw('female'))}
+    ${row('配偶', '名字下面的「配李氏」「适赵国栋」', sw('spouse'))}
+    ${row('生卒年', '名字下面双行小字：生一九〇二 · 卒一九七一', sw('years'))}
+    ${row('世代标尺', '右侧的「一世、二世……」和分隔横线', sw('gen'))}
+    ${row('字体', '繁体更像老谱', seg('trad', [['true', '繁体'], ['false', '简体']]))}
+    ${row('排行方向', '老谱从右往左读，长子在最右', seg('order', [['right', '长子在右'], ['left', '长子在左']]))}
+    <div class="sh-btns"><div class="btn pri" data-done="1">完成</div></div>`;
+  $('#mask').classList.add('on'); $('#sheet').classList.add('on');
+}
 
 // ---------- 详情卡 ----------
 function openSheet(id) {
@@ -617,6 +686,11 @@ function openSheet(id) {
 function closeSheet() { $('#mask').classList.remove('on'); $('#sheet').classList.remove('on'); }
 $('#mask').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', e => {
+  const c = e.target.closest('[data-set]');
+  if (c) { const k = c.dataset.set, v = c.dataset.v;
+    CS[k] = v === undefined ? !CS[k] : (v === 'true' ? true : v === 'false' ? false : v);
+    C.render(); C.fit(true); openSettings(); return; }
+  if (e.target.closest('[data-done]')) { closeSheet(); return; }
   const b = e.target.closest('.btn'); if (!b) return;
   if (b.dataset.focus) { const id = b.dataset.focus; closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', id, true); return; }
   toast('demo：' + b.dataset.t);
@@ -626,16 +700,46 @@ let tt; function toast(s) { const t = $('#toast'); t.textContent = s; t.classLis
 // ---------- 切换 ----------
 let cur = null;
 function showInfo() {
-  const el = $('#subInfo'), txt = cur === 'A' ? A.info : '';
+  const el = $('#subInfo'), txt = cur === 'A' && navKey === 'fab' ? A.info : '';
   el.textContent = txt; el.style.display = txt ? '' : 'none';
+  updateNav();
+}
+// 全族 / 直系的入口：三个候选共用一份状态，只是摆放方式不同
+let navKey = 'tab3';
+const ICON_ME = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg>';
+const ICON_ALL = '<svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.8"/><circle cx="3" cy="13" r="1.8"/><circle cx="8" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><path d="M8 5v6M3 11V8.5h10V11"/></svg>';
+function updateNav() {
+  const inA = cur === 'A', m = A.mode, nAll = P.length;
+  const fp = bloodOf(byId[m === 'focus' ? A.focusId : ME]), nF = A.count(fp.id);
+  const who = fp.me ? '我' : fp.call;
+  $('#tab3').innerHTML = `<i data-t="all" class="${inA && m === 'all' ? 'on' : ''}">全族<small>${nAll}人</small></i>`
+    + `<i data-t="focus" class="${inA && m === 'focus' ? 'on' : ''}">${who}的直系<small>${nF}人</small></i>`
+    + `<i data-t="C" class="${cur === 'C' ? 'on' : ''}">吊线图</i>`;
+  const fab = $('#fab');
+  fab.classList.toggle('back', m === 'focus');
+  fab.innerHTML = m === 'all' ? `${ICON_ME}只看我的直系<small>${nF}人</small>` : `${ICON_ALL}看全族<small>${nAll}人</small>`;
+  $('#bnTxt').innerHTML = m === 'focus' ? `只显示${fp.me ? '你' : fp.call}的直系 <b>${nF}</b> 人 · 另 <b>${nAll - nF}</b> 人收起` : `正在看全族 <b>${nAll}</b> 人`;
+  $('#bnBtn').textContent = m === 'focus' ? '看全族' : '只看我的直系';
+}
+function toggleAll() {
+  if (cur !== 'A') go('A');
+  if (A.mode === 'all') A.setMode('focus', ME, true); else A.setMode('all', null, true, A.focusId);
+}
+function setNav(k) {
+  navKey = k; const ph = $('#phone');
+  ['tab3', 'fab', 'banner'].forEach(x => ph.classList.toggle('nav-' + x, x === k));
+  document.querySelectorAll('[data-nav]').forEach(el => el.classList.toggle('on', el.dataset.nav === k));
+  closeSheet(); if (cur !== 'A') go('A');
+  if (k === 'banner') A.setMode('focus', ME, true); else showInfo();
 }
 function go(v) {
   if (v === 'sheet') { if (!cur) go('A'); openSheet('p5'); mark('sheet'); return; }
+  if (v === 'Cset') { go('C'); openSettings(); mark('Cset'); return; }
   if (v === 'focusMe' || v === 'focusP5') { closeSheet(); if (cur !== 'A') go('A'); A.setMode('focus', v === 'focusMe' ? ME : 'p5', true); mark(v); return; }
   closeSheet(); cur = v;
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v' + v));
   document.querySelectorAll('#segView i').forEach(el => el.classList.toggle('on', el.dataset.v === v));
-  $('#seg').style.display = v === 'A' ? '' : 'none';
+  $('#phone').classList.toggle('cur-A', v === 'A'); $('#phone').classList.toggle('cur-C', v === 'C');
   mark(v);
   if (v === 'A' && !A.inited) { A.setMode('all', null, false); A.me(false); A.inited = true; }
   if (v === 'C' && !C.inited) { C.fit(false); C.inited = true; }
@@ -660,14 +764,21 @@ document.querySelectorAll('[data-theme]').forEach(el => el.addEventListener('cli
 window.addEventListener('resize', () => setArt(artKey));
 document.querySelectorAll('[data-art]').forEach(el => el.addEventListener('click', () => { if (cur !== 'A') go('A'); setArt(el.dataset.art); }));
 document.querySelectorAll('#segView i').forEach(el => el.addEventListener('click', () => go(el.dataset.v)));
-document.querySelectorAll('#seg i').forEach(el => el.addEventListener('click', () => {
-  if (el.dataset.m === 'focus') A.setMode('focus', A.lastFocus || ME, true);
-  else A.setMode('all', null, true, A.focusId);
-}));
+$('#tab3').addEventListener('click', e => {
+  const i = e.target.closest('i'); if (!i) return;
+  if (i.dataset.t === 'C') return go('C');
+  if (cur !== 'A') go('A');
+  if (i.dataset.t === 'all' && A.mode !== 'all') A.setMode('all', null, true, A.focusId);
+  if (i.dataset.t === 'focus' && A.mode !== 'focus') A.setMode('focus', ME, true);
+});
+$('#fab').addEventListener('click', toggleAll);
+$('#bnBtn').addEventListener('click', toggleAll);
+$('#btnSet').addEventListener('click', openSettings);
+document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => setNav(el.dataset.nav)));
 document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', () => toast('demo：' + el.dataset.soon)));
 $('#btnMe').addEventListener('click', () => { if (cur === 'A') A.me(true); else C.me(true); });
 $('#btnFit').addEventListener('click', () => { if (cur === 'A') A.fit(true); else C.fit(true); });
-go('A'); setTheme('xuan');
+$('#phone').classList.add('nav-tab3'); go('A'); setTheme('xuan'); setNav('tab3');
 </script>
 </body>
 </html>
