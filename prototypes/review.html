@@ -6,7 +6,7 @@
 <title>族谱 · demo 验收页</title>
 <link rel="stylesheet" href="app.css">
 <style>
-body{background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
+body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
 /* 左侧验收清单 */
 .panel{width:220px;flex:none;font-size:13px;line-height:1.6}
 .panel h1{font-size:16px;margin-bottom:2px}
@@ -16,9 +16,13 @@ body{background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items
 .item.on{border-color:#a8382b}
 .item b{display:block;font-size:14px;margin-bottom:1px}
 .item span{color:#7a6f63}
+.phone{position:sticky;top:20px} /* 清单比手机长，往下翻时手机留在原位 */
+.back,.back[hidden]{display:none}
 @media (max-width:660px){
   body{flex-direction:column;align-items:center;padding:0;gap:0}
   .panel{width:100%;padding:12px}
+  .phone{position:relative;top:0}
+  .back:not([hidden]){display:block;position:fixed;left:8px;top:10px;z-index:20;padding:5px 10px;border-radius:14px;background:rgba(43,37,32,.82);color:#fff;font-size:13px;cursor:pointer}
 }
 </style>
 </head>
@@ -27,17 +31,74 @@ body{background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 第九版（本轮改动）</h2>
-  <div class="item" data-go="feed"><b>底栏「动态」</b><span>近期生日 / 忌日（可订阅提醒）、待你确认的修改提醒、按天排的家族动态：谁认领了、补了生平、传了老照片、改了什么。点头像或名字看详情。</span></div>
-  <div class="item" data-go="me"><b>底栏「我的」</b><span>我的资料、待我确认（同意 / 不同意）、我加入的几本族谱（张家 / 许家切换）、导出 PDF 和长图、邀请认领、字辈表、迁徙、修改记录（可回退）、提醒和隐私。</span></div>
-  <h2>点着看的场景</h2>
-  <div class="item" data-go="focusMe"><b>我的直系</b><span>只留祖辈、父母、兄弟姐妹、子孙，旁系不显示；名字下面换成称呼。</span></div>
-  <div class="item" data-go="focusP5"><b>大伯张建国的直系</b><span>他的卡片描虚线框。</span></div>
-  <div class="item" data-go="C"><b>传统吊线图</b><span>竖排姓名、长子在右。</span></div>
-  <div class="item" data-go="sheet"><b>详情卡</b><span>未认领的在世者：有「邀请认领」，手机号打码。</span></div>
+  <h2>★ 第二十四版（本轮改动）</h2>
+  <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边和左边的 ＋ 就收掉。</span></div>
+  <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
+  <h2>第二十三版</h2>
+  <div class="item" data-go="tabMe"><b>自己的谱：标签叫「直系」</b><span>原来是「我的直系」。</span></div>
+  <div class="item" data-go="xu"><b>妻子家的谱：标签叫「妻子直系」</b><span>原来是「妻子的直系」。看别人的也一样，比如「大伯直系」。</span></div>
+  <h2>第二十二版</h2>
+  <div class="item" data-go="first"><b>第一个人：四边都有 ＋</b><span>每边只管一件事：上面父母，左边兄弟姐妹，右边配偶，下面子女。</span></div>
+  <div class="item" data-go="firstUp"><b>加了父亲：上边、左边的 ＋ 收掉</b><span>兄弟姐妹以后从父亲下边的 ＋ 加，母亲点父亲右边的 ＋ 加。</span></div>
+  <div class="item" data-go="wifeNo"><b>妻子的上边、右边没有 ＋</b><span>看妈妈王秀兰、妻子许静，四周都是空的。夫妻只有下边正中间一个，加孩子。</span></div>
+  <div class="item" data-go="kidsNo"><b>一儿一女，中间没有 ＋</b><span>儿子右边、女儿左边都没有。女儿右边那个是加丈夫的。</span></div>
+  <div class="item" data-go="mateCard"><b>夹在中间的人，点开加配偶</b><span>儿子右边没有 ＋ 了，点他本人，详情卡「配偶」一栏可以添加妻子。</span></div>
+  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼」，默认最小；填了出生年份会自动选好。</span></div>
+  <div class="item" data-go="firstLeft"><b>还没有父亲，也能先加兄弟姐妹</b><span>加完后，上面自动给父亲留一张「待补」的卡片，点它就能补名字。</span></div>
+  <div class="item" data-go="me"><b>「我的」里也能切换族谱</b><span>「张氏族谱」右边有同样的小箭头，切完还在「我的」。动态页的标题也一样。</span></div>
+  <h2>第二十一版</h2>
+  <div class="item" data-go="books"><b>点最上面的谱名，切换族谱</b><span>「张氏族谱」右边有个很淡的小箭头，点名字或箭头都会弹框，可以选另一本，也可以新建。切过去还停在原来看的标签。</span></div>
+  <div class="item" data-go="todo"><b>「待我确认」放到动态最上面</b><span>「同意 / 不同意」直接在这里点。还有没处理的，底部「动态」上有个红色数字。</span></div>
+  <h2>第二十版</h2>
+  <div class="item" data-go="nearC"><b>吊线图里点定位，不再切走</b><span>留在吊线图里，直接放大到父母、我、兄弟姐妹和子女。再点旁边的「全览」，缩回整张图。</span></div>
+  <h2>第十九版</h2>
+  <div class="item" data-go="hall"><b>堂号可以自己填</b><span>在「我的 → 字辈和记录」最上面一行，选填。保存后，首页左上角和吊线图标题下面一起变；清空就显示「张氏」。</span></div>
+  <div class="item" data-go="Aset"><b>关掉认领标记，人数也隐藏</b><span>点一下「认领标记」的开关，卡片上的「认」字和左上角的「已认领 5 人」一起消失，再点回来。</span></div>
+  <h2>第十八版</h2>
+  <div class="item" data-go="head"><b>首页顶上三处</b><span>「已认领 5 人」放进括号，字小一点、淡一点；「设置」挪到最右边；拍照键的底色和另外三个一样。</span></div>
+  <h2>第十七版</h2>
+  <div class="item" data-go="near"><b>定位键：放大到三代</b><span>镜头对准父母、我和配偶、子女，兄弟姐妹也在里面。别人都还在，往上拖就能看到爷爷、太爷爷。</span></div>
+  <div class="item" data-go="meCam"><b>「我的」去掉老谱拍照</b><span>首页右上角的相机就是它，不用放两处。</span></div>
+  <h2>第十六版</h2>
+  <div class="item" data-go="added"><b>「已添加」提示往下挪</b><span>落在三个标签的下面，不再遮住标签。真去加一个人，画面会让开，也不会盖住刚加的人。</span></div>
+  <h2>第十五版</h2>
+  <div class="item" data-go="camKey"><b>拍照键只留图标</b><span>和旁边三个一样大。点开还是老谱拍照。</span></div>
+  <h2>第十四版</h2>
+  <div class="item" data-go="hideDau"><b>女儿和女婿，下边没有 ＋</b><span>中间是姑姑张建芳一家，孩子记在夫家的谱里。</span></div>
+  <h2>第十三版</h2>
+  <div class="item" data-go="add"><b>＋ 固定显示</b><span>能加人的那边才有，很小很淡，一直显示，按下去才变红。点人直接看详情。</span></div>
+  <div class="item" data-go="addDown"><b>点下边</b><span>加儿子、女儿。</span></div>
+  <div class="item" data-go="addUp"><b>点上边</b><span>加父亲或母亲。这里点的是始祖，加完后面每一世顺延。</span></div>
+  <div class="item" data-go="cam"><b>点开拍照键</b><span>点右上角的相机，就是老谱拍照。三个标签页都有。</span></div>
+  <div class="item" data-go="empty"><b>从零开始建谱</b><span>先加自己，马上就是一棵树，点四边的 ＋ 往外长。建好的谱，点最上面的谱名能切换。</span></div>
+  <div class="item" data-go="pages"><b>对着老谱录入</b><span>选一页点「对着它录入」，回到树上，这页一直挂在下面，边看边加。</span></div>
+  <h2>第十版（还没验收的）</h2>
+  <div class="item" data-go="dead"><b>已故的人详情卡</b><span>多了「墓地」一行，立碑修墓只在最下面一行。</span></div>
+  <div class="item" data-go="grave"><b>墓地</b><span>地图、怎么走、坐向罗盘、现场照片。只记坐向，不写吉凶。</span></div>
+  <div class="item" data-go="graveNew"><b>记录墓地</b><span>在地图上点一下就选好位置。</span></div>
+  <div class="item" data-go="serve"><b>立碑修墓登记</b><span>只登记，信息交给商家去联系。不勾同意交不了。</span></div>
+  <div class="item" data-go="sheet"><b>详情卡：出生日期、拨号</b><span>大伯：出生日期直接显示，手机号打码、可以拨号。</span></div>
+  <div class="item" data-go="priv"><b>详情卡：本人没公开</b><span>堂哥关掉了公开，出生日期不显示，也不能拨号。</span></div>
+  <div class="item" data-go="privacy"><b>隐私开关</b><span>自己决定族人能不能看出生日期、打电话。</span></div>
+  <div class="item" data-go="feed"><b>动态打码</b><span>别人的出生日期一律打码，生日提醒不写日期和岁数。</span></div>
+  <div class="item" data-go="export"><b>导出 / 打印</b><span>高清图、打印文件免费；也可以帮忙印好寄到家。</span></div>
+  <div class="item" data-go="print"><b>代打印</b><span>选材质 → 填地址 → 付款，三步。价格待定。</span></div>
+  <div class="item" data-go="tip"><b>打赏</b><span>固定金额，也能自己填。</span></div>
+  <div class="item" data-go="feedback"><b>意见反馈</b><span>一个输入框，可附截图；也能直接找客服。</span></div>
+  <h2>以前的场景</h2>
+  <div class="item" data-go="focusMe"><b>直系</b><span>默认打开的样子。</span></div>
+  <div class="item" data-go="C"><b>吊线图</b><span>最下面一条的右边是「导出 / 打印」。</span></div>
 </div>
 
 <div id="app"></div>
+<div class="back" hidden>↑ 清单</div>
 <script src="app.js"></script>
+<script>
+// 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来
+const phone = document.getElementById('phone'), back = document.querySelector('.back');
+document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => { if (innerWidth <= 660) phone.scrollIntoView(); }));
+back.addEventListener('click', () => scrollTo(0, 0));
+addEventListener('scroll', () => { back.hidden = phone.getBoundingClientRect().top > 100; });
+</script>
 </body>
 </html>
