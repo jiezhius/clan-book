@@ -1,0 +1,185 @@
+/* 导出和打印：做一本书的页面，和书里每一页的版式 */
+.goback{display:none;position:absolute;left:4px;top:3px;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer}
+.goback svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.full .goback{display:flex}
+.full .tabs{display:none}
+/* 三步 */
+.steps{flex:none;display:flex;padding:0 14px 8px;border-bottom:1px solid var(--hair)}
+.steps span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;font-size:15px;color:var(--ink2);cursor:pointer}
+.steps i{width:20px;height:20px;border-radius:50%;border:1px solid var(--ink2);font-style:normal;font-size:12.5px;line-height:18px;text-align:center}
+.steps .on{color:var(--accent);font-weight:600}
+.steps .on i{background:var(--accent);border-color:var(--accent);color:#fff}
+.bfoot{flex:none;padding:0 14px 14px;border-top:1px solid var(--hair)}
+.bfoot .sh-btns{margin-top:10px}
+/* 选内容 */
+.br{display:flex;align-items:center;gap:12px;min-height:58px;padding:7px 0;border-top:1px solid var(--hair)}
+.br>div{flex:1;min-width:0}
+.br>div[data-act]{cursor:pointer}
+.br b{display:block;font-size:16px;font-weight:500}
+.br>div span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.4}
+.br u{flex:none;text-decoration:none;font-size:15px;color:var(--accent);padding:10px 2px;cursor:pointer;white-space:nowrap}
+/* 选样式 */
+.sty{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 12px 4px}
+.sty>div{border:1px solid var(--bd);border-radius:12px;padding:10px;background:rgba(255,251,243,.82);cursor:pointer;text-align:center}
+.sty>div.on{border:2px solid var(--accent);padding:9px}
+.sty b{display:block;font-size:16.5px;font-weight:600;margin-top:8px}
+.sty>div>span{display:block;font-size:13px;color:var(--ink2);line-height:1.5}
+.two{position:relative;height:158px}
+.th{position:relative;width:98px;aspect-ratio:37/52;overflow:hidden;background:#fff;box-shadow:0 1px 5px rgba(60,40,20,.35);border-radius:2px}
+.th .bk{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.two .th{position:absolute;right:0;top:18px}
+.two .th+.th{right:auto;left:0;top:0}
+/* 翻页看 */
+.bstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(120,100,75,.13);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.bstage.zoom{display:block;overflow:auto;touch-action:auto;cursor:grab}
+.bfit{position:relative;flex:none;overflow:hidden;border-radius:2px;box-shadow:0 2px 12px rgba(60,40,20,.35)}
+.bfit .bk{position:absolute;left:0;top:0;transform-origin:0 0}
+.sp{position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.sp.l{left:0;background:linear-gradient(90deg,rgba(60,40,20,.2),rgba(60,40,20,0))}
+.sp.r{right:0;background:linear-gradient(270deg,rgba(60,40,20,.2),rgba(60,40,20,0))}
+.inR{animation:inR .24s ease-out}.inL{animation:inL .24s ease-out}
+@keyframes inR{from{transform:translateX(46px);opacity:.2}}
+@keyframes inL{from{transform:translateX(-46px);opacity:.2}}
+.bbar{flex:none;height:50px;display:flex;align-items:center;gap:6px;padding:0 10px}
+.bbar u,.bbar span{text-decoration:none;font-size:15px;line-height:36px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.bbar u{color:var(--accent)}
+.bbar span{border:1px solid var(--bd);border-radius:18px;background:var(--card);padding:0 13px}
+.bbar span.no{opacity:.35}
+.bbar em{flex:1;text-align:center;font-style:normal;font-size:14px;color:var(--ink2);white-space:nowrap}
+.tocs{margin-top:8px}
+.tocs>div{display:flex;align-items:center;min-height:46px;border-top:1px solid var(--hair);font-size:16px;cursor:pointer}
+.tocs b{flex:1;font-weight:500}.tocs span{font-size:14px;color:var(--ink2)}
+/* 导出和打印的第一屏 */
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.two2>div{border:1px solid var(--bd);border-radius:12px;padding:12px 10px;background:#fff;text-align:center;cursor:pointer}
+.two2 .pic{height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.two2 .pic .th{width:104px}
+.two2 .pic>svg{max-width:100%;height:146px;background:#f4eee2;box-shadow:0 1px 5px rgba(60,40,20,.35)}
+.two2 b{display:block;font-size:18px;font-weight:600}
+.two2 span{display:block;font-size:13.5px;line-height:1.5;color:var(--ink2);margin:4px 0 8px}
+.two2 em{font-style:normal;font-size:13px;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:1px 9px}
+.ord{display:flex;align-items:center;gap:16px;margin-top:14px}
+.ord .th{width:86px;flex:none}
+.ord>div:last-child b{display:block;font-size:18px}.ord>div:last-child span{display:block;font-size:14.5px;color:var(--ink2);margin-top:4px}
+.ph2 svg,.ph2 img{aspect-ratio:4/3}.pgs.ph2 .padd{aspect-ratio:4/3}
+.pgs.ph2{grid-template-columns:1fr 1fr}
+
+/* ---------- 书里的一页：16 开，固定按 370×520 排，看的时候整页缩放 ---------- */
+.bk{--fs:14px;--lh:26px;--rd:#a33a2c;position:relative;width:370px;height:520px;overflow:hidden;color:#2b2520;font-size:var(--fs);line-height:var(--lh);font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;text-align:left;cursor:inherit}
+.bk.big{--fs:18px;--lh:33px}
+.bk.tight{--lh:23.6px}
+.bk.big.tight{--lh:30px}
+.bk.ghost{position:absolute;left:-2000px;top:0;visibility:hidden}
+.bk *{box-sizing:border-box}
+.bk .bd{position:absolute;left:36px;right:36px;top:60px;bottom:52px;overflow:hidden}
+.bk h2{font-size:1.5em;line-height:1.3;font-weight:600;text-align:center;letter-spacing:.2em;margin-bottom:.8em}
+.bk h3{font-size:1.1em;line-height:inherit;font-weight:600;color:var(--rd);margin:.3em 0 .2em}
+.bk h4{font-size:1.15em;line-height:inherit;font-weight:600}
+.bk p{text-indent:2em;text-align:justify;white-space:pre-wrap}
+.bk p.more,.bk p.l1,.bk p.motto,.bk p.sign{text-indent:0}
+.bk p.li{text-indent:0;padding-left:2em;text-indent:-2em}
+.bk p.li.more{text-indent:0}
+.bk p.sign{text-align:right;margin-top:var(--lh)}
+.bk p.motto{text-align:center;font-size:1.2em;line-height:2.2;letter-spacing:.12em}
+.bk .rh{position:absolute;left:36px;right:36px;top:28px;display:flex;justify-content:space-between;font-size:11px;line-height:16px;color:#8b8072}
+.bk .fo{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;line-height:16px;color:#6f655a}
+.bk.even .rh{flex-direction:row-reverse}
+.bk .cv>svg,.bk.cv>svg{display:block;width:100%;height:100%}
+/* 独占一页的：图、照片、字辈、空白页 */
+.bk .flat{display:flex;flex-direction:column;align-items:center}
+.bk .flat h2,.bk .tc h2{flex:none;font-size:21px}
+.bk .flat h2{margin-bottom:.5em}
+.bk .flat small{flex:none;font-size:12px;line-height:20px;color:#6f655a}
+.bk .ct{flex:1;min-height:0;width:100%}
+.bk figure{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bk figure svg,.bk figure img{max-width:100%;min-height:0;flex:0 1 auto;height:78%;border:5px solid #fff;box-shadow:0 1px 5px rgba(60,40,20,.35);object-fit:contain}
+.bk figcaption{flex:none;font-size:.93em;margin-top:4px}
+.bk .op{flex:1;min-height:0}.bk .op svg,.bk .op img{height:100%;max-width:100%;object-fit:contain;display:block}
+.bk .zg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:center;width:100%}
+.bk .zg div{border:1px solid currentColor;text-align:center;padding:8px 0;color:var(--rd)}
+.bk .zg .un{color:#a89c8c}
+.bk .zg b{display:block;font-size:26px;line-height:34px;font-weight:600}.bk .zg span{display:block;font-size:12px;line-height:16px}
+.bk .map{margin:0;flex:none;border-radius:0}
+.bk .gi{width:100%;margin-top:10px;font-size:15px;line-height:25px}.bk .gi span{display:block}
+.bk .xy{flex:1;width:100%;display:flex;flex-direction:column;justify-content:space-between}
+.bk .xy p{flex:1;min-height:0;display:flex;align-items:flex-end;border-bottom:1px solid rgba(80,60,40,.35);text-indent:0;line-height:22px;font-size:12.5px;color:#6f655a}
+.bk .xy hr{border:none;height:6px}
+.bk .tp{margin:auto;text-align:center}
+.bk .tp b{display:block;font-size:34px;line-height:1.4;letter-spacing:.2em;font-weight:600}
+.bk .tp span{display:block;margin-top:18px;font-size:16px;letter-spacing:.3em;color:var(--rd)}
+.bk .tp em{display:block;font-style:normal;margin-top:140px;font-size:14px;letter-spacing:.1em}
+/* 目录 */
+.bk .bd.tc{display:flex;flex-direction:column}
+.bk .toc{flex:1;min-height:0;display:flex;flex-direction:column}
+.bk .toc>div{flex:0 1 27px;min-height:0;display:flex;align-items:baseline;line-height:23px;font-size:15px;cursor:pointer}
+.bk .toc b{font-weight:400}.bk .toc i{flex:1;border-bottom:1px dotted #a89c8c;margin:0 8px;transform:translateY(-4px)}
+/* 小传：头像 + 几行 */
+.bk .pc1{display:flex;gap:12px;padding:6px 0 4px}
+.bk .pc1 i{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;margin-top:3px}
+.bk .pc1 svg{display:block;width:100%;height:100%}
+.bk .pc1 b{display:block;font-size:1.15em;line-height:1.5}
+.bk .pc1 span{display:block;font-size:.93em;line-height:1.6;color:#4a4038}
+/* 预览水印 */
+.bk .wm{position:absolute;inset:-60px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;transform:rotate(-24deg);pointer-events:none;writing-mode:horizontal-tb}
+.bk .wm span{font-size:22px;letter-spacing:6px;color:rgba(120,100,80,.13);white-space:nowrap;font-family:-apple-system,"PingFang SC",sans-serif}
+.bk.cv .wm span{color:rgba(255,255,255,.12)}
+.bk.shan.cv .wm span,.bk.xiang.cv .wm span{color:rgba(120,100,80,.14)}
+
+/* 一、古籍线装：竖排，双线版框，书口印书名和页码，一行一道界行 */
+.bk.gu{--fs:15px;--lh:28px;background:#efe4cb;color:#1f1a16}
+.bk.gu.big{--fs:20px;--lh:35px}
+.bk.gu.tight{--lh:25.45px}
+.bk.gu.big.tight{--lh:31.1px}
+.gu.big p.motto{line-height:var(--lh)!important}
+.gu .fr{position:absolute;left:24px;right:24px;top:36px;bottom:36px;border:2.5px solid #3a2f26}
+.gu .fr::after{content:'';position:absolute;inset:2px;border:.8px solid #3a2f26}
+.gu .gs{position:absolute;top:41px;bottom:41px;left:30px;width:24px;border-right:.8px solid #3a2f26;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:12px;line-height:24px;letter-spacing:.1em}
+.gu.even .gs{left:auto;right:30px;border-right:none;border-left:.8px solid #3a2f26}
+.gu .gs b{font-weight:600}.gu .gs em{font-style:normal;min-height:12px}
+.gu .gs i{width:22px;height:16px;background:#3a2f26;clip-path:polygon(0 0,100% 0,100% 100%,50% 45%,0 100%)}
+.bk.gu .bd{left:57px;right:auto;width:280px;top:46px;bottom:46px;writing-mode:vertical-rl;background:repeating-linear-gradient(to left,transparent 0 calc(var(--lh) - .8px),rgba(120,80,50,.45) calc(var(--lh) - .8px) var(--lh))}
+.bk.gu.even .bd{left:33px}
+.bk.gu.half .bd{left:45px}
+.gu .bd.flat{writing-mode:horizontal-tb;background:none;padding:8px 4px}
+.gu h2{margin:0!important;line-height:calc(var(--lh)*2);font-size:23px;text-align:left;padding-top:20px}
+.gu .flat h2{padding:0;line-height:32px;text-align:center}
+.gu h3{margin:0;font-size:1em}.gu h4{font-size:1.2em}
+.gu p.motto{line-height:calc(var(--lh)*2);text-align:left;padding-top:3em;font-size:1.35em}
+.gu p.sign{margin:0;text-align:right}
+.gu p.li{padding:0;text-indent:0}
+.gu .bd.tc{background:none}
+.gu .toc>div{flex:1;min-width:0;max-width:28px;line-height:1;align-items:center;font-size:13px;padding:14px 0}
+.gu .toc i{border:none;border-left:1px dotted #8a7355;margin:8px 0;transform:none}
+.gu .tp{writing-mode:vertical-rl;text-align:left;height:100%;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.gu .tp b{font-size:44px;padding-top:30px}.gu .tp span{margin:0;padding-top:120px}.gu .tp em{margin:0;padding-top:220px}
+.gu .zg b{color:inherit}
+/* 二、朱红锦面：红框金线 */
+.bk.zhu{background:#fdf8ec;--rd:#9c2f22}
+.zhu .fr{position:absolute;inset:18px;border:1.6px solid #9c2f22}
+.zhu .fr::after{content:'';position:absolute;inset:3px;border:.8px solid #d0a04a}
+.zhu h2{color:#9c2f22}
+.zhu h2::after{content:'';display:block;width:64px;height:5px;margin:.35em auto 0;border-top:1.4px solid #d0a04a;border-bottom:1.4px solid #d0a04a}
+.zhu h4::before{content:'';display:inline-block;width:7px;height:7px;background:#9c2f22;transform:rotate(45deg);margin-right:9px;vertical-align:2px}
+.zhu h3{text-align:center;border-bottom:.8px solid #d0a04a;margin-bottom:.4em}
+/* 三、淡墨山水：页脚一抹远山 */
+.bk.shan{background:#f8f5ed var(--bkHill) 0 100%/100% auto no-repeat}
+.shan .fr{position:absolute;inset:0;background:rgba(248,245,237,.8)}
+.shan h2{text-align:left;padding-left:14px;border-left:4px solid var(--rd)}
+.shan h3{border-bottom:1px solid #d8cdb9}
+/* 四、现代相册：黑体，留白大，照片大 */
+.bk.xiang{background:#fff;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;--fs:13.5px;--lh:24px}
+.bk.xiang.big{--fs:17px;--lh:30px}
+.bk.xiang.tight{--lh:21.8px}
+.bk.xiang.big.tight{--lh:27.5px}
+.xiang h2{text-align:left;letter-spacing:.06em;font-size:1.75em}
+.xiang h2::after{content:'';display:block;width:30px;height:3px;background:var(--rd);margin-top:.35em}
+.xiang .flat h2{align-self:flex-start}
+.xiang h3{font-size:1em;color:#fff;background:var(--rd);display:table;padding:0 10px;border-radius:3px}
+.xiang .pc1{gap:14px;padding:8px 0}
+.xiang .pc1 i{width:84px;height:84px;border-radius:6px}
+.xiang figure svg,.xiang figure img{border-width:0;box-shadow:none}
+.xiang .xc{height:100%;display:flex;flex-direction:column;background:#f4f1ec;padding:0 0 0}
+.xiang .xp{height:290px;overflow:hidden}.xiang .xp svg,.xiang .xp img{width:100%;height:100%;object-fit:cover;display:block}
+.xiang .xp svg{transform:scale(1.18)}
+.xiang .xc b{font-size:38px;line-height:1.3;padding:38px 34px 0;letter-spacing:.04em}
+.xiang .xc span{padding:8px 34px 0;font-size:15px;color:#6f655a}.xiang .xc em{margin-top:auto;padding:0 34px 34px;font-style:normal;font-size:13px;color:var(--rd)}

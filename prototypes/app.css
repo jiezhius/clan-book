@@ -26,13 +26,20 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .tools{position:absolute;right:8px;top:6px;display:flex;align-items:center;gap:8px;z-index:2}
 .ibtn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 导出和打印：右下角，和右上角那四个一样大、离边一样远 */
+#btnOut{position:absolute;right:8px;bottom:10px;z-index:2}
+#btnOut::after{content:'';position:absolute;inset:-7px}
+/* 亲戚：浅一些，和本家分得开 */
+.pale .frame{fill-opacity:.4;stroke-opacity:.7}
+.pale .face{opacity:.6}
+.pale text{opacity:.78}
 #gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #gA.instant .node{transition:none}
 #svgA .cl{display:none}
 #svgA.callmode .cl{display:inline}
 #svgA.callmode .yr{display:none}
 .fade{transition:opacity .25s}
-/* 树下面细细一条：平时没有；吊线图时是导出，对着老谱录入时是那一页 */
+/* 树下面细细一条：平时没有；对着老谱录入时是那一页 */
 .strip:empty{display:none!important}
 .strip{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--hair);position:relative;z-index:1}
 .strip span{font-size:14px;color:var(--ink2)}
@@ -93,8 +100,19 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .av svg{display:block;width:100%;height:100%}
 .mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
 .mask.on{opacity:1;pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 18px 20px;max-height:92%;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,.7,.2,1);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 18px 20px;max-height:62%;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,.7,.2,1);z-index:6}
 .sheet.on{transform:none}
+.sheet>*{flex:none}
+/* 中间一段自己滚，标题和按钮不动；下面还有内容时底边渐隐 */
+.sheet>.sbody{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px}
+.sbody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.dn{height:0;position:relative;z-index:1;opacity:0;pointer-events:none;transition:opacity .15s}
+.sbody.more+.dn{opacity:1;pointer-events:auto}
+.dn i{position:absolute;left:50%;bottom:0;width:32px;height:32px;margin-left:-16px;border-radius:50%;border:1px solid var(--bd);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dn svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sbody:has(>textarea){display:flex;flex-direction:column}
+.sbody:has(>textarea)>*{flex:none}
+.sheet .sbody>textarea{flex:0 1 auto;min-height:120px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 12px}
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .sh-head .av{width:56px;height:56px;line-height:56px;font-size:24px;flex:none}
@@ -200,8 +218,6 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .bigrow b{display:block;font-size:17px;font-weight:600}
 .bigrow b i{font-style:normal;font-size:13px;font-weight:400;color:var(--accent);border:1px solid var(--accent);border-radius:9px;padding:0 7px;margin-left:8px;vertical-align:1px}
 .bigrow span{font-size:14px;color:var(--ink2)}
-/* 弹层内容比屏幕长时，最下面一行按钮一直贴在底部 */
-.sheet>.sh-btns:last-child{position:sticky;bottom:-20px;background:var(--card);padding:10px 0 20px;margin:6px 0 -20px;z-index:1}
 /* 新建族谱的第一步 */
 .newbook{padding:26px 18px}
 .first{width:190px;height:150px;margin:34px auto 26px;border:2px dashed var(--accent);border-radius:16px;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,251,243,.7)}
@@ -214,6 +230,22 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .dial .ico{width:18px;height:18px;stroke:#fff}
 .tel .off{font-size:13.5px;color:var(--ink2)}
 .lnk{gap:10px;cursor:pointer}.lnk b{font-size:16px;font-weight:500}.lnk span{flex:1;text-align:right;font-size:14px;color:var(--ink2)}
+/* 文字介绍：先露三行 */
+.bio{padding:11px 0;border-bottom:1px solid var(--hair)}
+.bio em{display:flex;align-items:center;font-style:normal;font-size:13px;color:var(--ink2)}
+.bio small{font-size:12px;color:var(--accent);margin-left:8px}
+.bio u{margin:-8px 0 -8px auto;padding:8px 0 8px 20px;text-decoration:none;font-size:14.5px;color:var(--accent);cursor:pointer}
+.bio p{font-size:16px;line-height:1.65;white-space:pre-wrap;margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.bio.all p{display:block}
+.bio>span{display:block;padding:6px 0 0;font-size:14.5px;color:var(--accent);cursor:pointer}
+.bio.all>span{display:none}
+/* 亲戚：小家庭 / 娘家 */
+.fam{margin-top:12px}
+.fam>em{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);padding-bottom:4px}
+.fam .tr>em{color:#b9ad9c;font-size:20px}
+.fam .tr b.no{color:var(--ink2)}
+.fam .tr.add{padding:12px 0}
+.fam+.set-row{margin-top:6px;border-top:1px solid var(--hair)}
 /* 墓地 */
 .map{display:block;width:100%;border-radius:10px;margin-top:12px}
 #gmap{cursor:crosshair}

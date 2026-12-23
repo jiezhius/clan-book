@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>族谱 · 小程序预览</title>
 <link rel="stylesheet" href="prototypes/app.css">
+<link rel="stylesheet" href="prototypes/book.css">
 <style>
 /* 展示页：左边一段介绍，右边是可以点的手机预览；手机上打开只显示预览本身 */
 body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
@@ -36,7 +37,7 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
     <div class="mark serif">谱</div>
     <h1 class="serif">族谱</h1>
     <div class="tag serif">全家一起修的电子族谱</div>
-    <p>一个微信小程序。家里人各自补上自己知道的那一支，谁是谁、该怎么称呼，在一棵树上看得清清楚楚；需要时还能导出成传统的吊线图，打印出来。</p>
+    <p>一个微信小程序。家里人各自补上自己知道的那一支，谁是谁、该怎么称呼，在一棵树上看得清清楚楚；需要时还能做成一本真正的家谱书，印出来传下去。</p>
     <p>手机预览可以直接点。示例都是虚构的：张家五代 25 人，"我"是第四世张志远；另一本是妻子许静家。</p>
     <ul>
       <li>点最上面的<b>张氏族谱</b>：切换到另一本族谱，或者新建一本</li>
@@ -45,14 +46,17 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
       <li>点小 <b>＋</b> 加家人：上面父母，下面子女，左边兄弟姐妹，右边配偶</li>
       <li>右上角<b>相机</b>：把家里的老谱拍下来存好</li>
       <li>右上角<b>定位</b>：放大到我和上下各一代</li>
-      <li>右上角<b>设置</b>：选择显示哪些内容</li>
-      <li>底部的<b>动态</b>、<b>我的</b>：家里谁补了什么、待你确认的修改、导出打印</li>
+      <li>右上角<b>设置</b>：显示哪些内容、兄弟怎么排、要不要显示姑姑舅舅这些亲戚</li>
+      <li>右下角<b>打印</b>：做成一本书，选内容、选样式、一页页翻着看；也可以存一张挂图</li>
+      <li>底部的<b>动态</b>、<b>我的</b>：家里谁补了什么、待你确认的修改</li>
       <li>拖动查看，双指或滚轮<b>缩放</b></li>
     </ul>
     <div class="foot">预览版，界面还在打磨中</div>
   </div>
   <div id="app"></div>
 </div>
+<script src="prototypes/hant.js"></script>
 <script src="prototypes/app.js"></script>
+<script src="prototypes/book.js"></script>
 </body>
 </html>

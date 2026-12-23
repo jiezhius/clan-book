@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>族谱 · demo 验收页</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="book.css">
 <style>
 body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:20px 16px;min-height:100%}
 /* 左侧验收清单 */
@@ -12,6 +13,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 .panel h1{font-size:16px;margin-bottom:2px}
 .panel .sub{color:#7a6f63;margin-bottom:6px}
 .panel h2{font-size:13px;color:#a8382b;margin:12px 0 6px}
+.panel h3{font-size:13px;margin:10px 0 5px}
 .item{background:#fff;border-radius:8px;padding:8px 11px;margin-bottom:7px;cursor:pointer;border:1.5px solid transparent}
 .item.on{border-color:#a8382b}
 .item b{display:block;font-size:14px;margin-bottom:1px}
@@ -31,7 +33,40 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 第二十四版（本轮改动）</h2>
+  <h2>★ 第二十六版（本轮改动）</h2>
+  <div class="item" data-go="boxSet"><b>设置：弹框变短，里面能滚</b><span>最高占屏幕六成左右。标题和「完成」不动，中间上下滑。点了开关，停在原来的位置。</span></div>
+  <div class="item" data-go="boxCard"><b>详情也一样</b><span>下面还有内容时，底边有个向下的小箭头，点它或往上滑都行。编辑、看直系、邀请认领并成了一行。</span></div>
+  <div class="item" data-go="boxAdd"><b>添加家人</b><span>「添加」一直在底部，不用滑到底。</span></div>
+  <div class="item" data-go="boxMap"><b>其他弹框全都统一</b><span>墓地、娘家、登记、挂图、目录、老照片都是这样。本来就短的不变。</span></div>
+  <h2>第二十五版</h2>
+  <h3>一、兄弟排序</h3>
+  <div class="item" data-go="bro"><b>兄东弟西：四兄弟</b><span>老大居中，老二在他西边，老三在他东边，老四在老二西边。在右上角「设置」里选，默认还是从左到右、从大到小。</span></div>
+  <div class="item" data-go="broC"><b>吊线图里一样排</b><span>三个标签和打印的书，用同一个设置。</span></div>
+  <h3>二、亲戚</h3>
+  <div class="item" data-go="kinOn"><b>打开「亲戚」开关</b><span>姑姑一家、妈妈的娘家，用浅色画在「直系」里，不算进族谱人数。默认关着。</span></div>
+  <div class="item" data-go="kinAunt"><b>录姑姑的小家庭</b><span>点开姑姑 →「她的小家庭」，加丈夫、儿子、女儿。</span></div>
+  <div class="item" data-go="kinMom"><b>录舅舅、姨</b><span>点开妈妈 →「娘家」，加外公外婆、舅舅、姨。</span></div>
+  <div class="item" data-go="kinDeep"><b>想录几层就录几层</b><span>这里是舅舅的儿子王磊，继续加他的妻子、孩子，再往下也一样。</span></div>
+  <h3>三、文字介绍</h3>
+  <div class="item" data-go="bio"><b>介绍不限字数</b><span>很长的先收起来，点「展开全文」看完。</span></div>
+  <div class="item" data-go="bioEdit"><b>写介绍</b><span>想写多长写多长。</span></div>
+  <h3>四、导出和打印</h3>
+  <div class="item" data-go="outKey"><b>入口在右下角</b><span>和右上角的图标一样大。直系、全族、吊线图都有，原来的两个入口去掉了。</span></div>
+  <div class="item" data-go="export"><b>点开：一本书，或一张挂图</b><span>挂图就是原来的吊线图。</span></div>
+  <div class="item" data-go="bk1"><b>做书第一步：选内容</b><span>大部分自动排好。谱序、家训这些自己写，没写就不印。</span></div>
+  <div class="item" data-go="bkWrite"><b>不会写，用范文改</b><span>范文里已经填好自家的姓和始祖。</span></div>
+  <div class="item" data-go="bk2"><b>第二步：选样式</b><span>四种样式，下面还能换成大字版。</span></div>
+  <div class="item" data-go="bkGu"><b>古籍线装</b><span>第三步翻着看。竖排繁体，从右往左翻，点左边或往右滑是下一页。</span></div>
+  <div class="item" data-go="bkZhu"><b>朱红锦面</b><span>横排简体，这里翻到谱序。</span></div>
+  <div class="item" data-go="bkShan"><b>淡墨山水</b><span>这里翻到家人小传，每人带小头像。</span></div>
+  <div class="item" data-go="bkXiang"><b>现代相册</b><span>头像和照片放得更大。</span></div>
+  <div class="item" data-go="bkTu"><b>书里的世系图</b><span>五代一张。点「放大」能看清小字。</span></div>
+  <div class="item" data-go="bkBig"><b>大字版：世系图分页</b><span>一页排不下就接到后面，名字下面注明接第几页。</span></div>
+  <div class="item" data-go="bkBuy"><b>收费一：印成书寄到家</b><span>选几本 → 填地址 → 付款。价格待定。</span></div>
+  <div class="item" data-go="bkPdf"><b>收费二：存整本 PDF</b><span>预览免费，每页有淡水印；付款后去掉。</span></div>
+  <div class="item" data-go="map"><b>一张挂图</b><span>图片和打印文件免费。</span></div>
+  <div class="item" data-go="print"><b>挂图也能帮忙印</b><span>选材质 → 填地址 → 付款。</span></div>
+  <h2>第二十四版</h2>
   <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边和左边的 ＋ 就收掉。</span></div>
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
   <h2>第二十三版</h2>
@@ -81,18 +116,18 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="priv"><b>详情卡：本人没公开</b><span>堂哥关掉了公开，出生日期不显示，也不能拨号。</span></div>
   <div class="item" data-go="privacy"><b>隐私开关</b><span>自己决定族人能不能看出生日期、打电话。</span></div>
   <div class="item" data-go="feed"><b>动态打码</b><span>别人的出生日期一律打码，生日提醒不写日期和岁数。</span></div>
-  <div class="item" data-go="export"><b>导出 / 打印</b><span>高清图、打印文件免费；也可以帮忙印好寄到家。</span></div>
-  <div class="item" data-go="print"><b>代打印</b><span>选材质 → 填地址 → 付款，三步。价格待定。</span></div>
   <div class="item" data-go="tip"><b>打赏</b><span>固定金额，也能自己填。</span></div>
   <div class="item" data-go="feedback"><b>意见反馈</b><span>一个输入框，可附截图；也能直接找客服。</span></div>
   <h2>以前的场景</h2>
   <div class="item" data-go="focusMe"><b>直系</b><span>默认打开的样子。</span></div>
-  <div class="item" data-go="C"><b>吊线图</b><span>最下面一条的右边是「导出 / 打印」。</span></div>
+  <div class="item" data-go="C"><b>吊线图</b><span>传统的竖排世系图。</span></div>
 </div>
 
 <div id="app"></div>
 <div class="back" hidden>↑ 清单</div>
+<script src="hant.js"></script>
 <script src="app.js"></script>
+<script src="book.js"></script>
 <script>
 // 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来
 const phone = document.getElementById('phone'), back = document.querySelector('.back');
