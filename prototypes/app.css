@@ -35,6 +35,10 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .pale text{opacity:.78}
 #gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #gA.instant .node{transition:none}
+/* 缩得很小时（.far）卡片里只留大名字 */
+#svgA .bn{display:none}
+#svgA.far .bn{display:inline}
+#svgA.far .node:not(.plus)>:not(.frame):not(.bn),#svgA.far .bs{display:none}
 #svgA .cl{display:none}
 #svgA.callmode .cl{display:inline}
 #svgA.callmode .yr{display:none}
@@ -198,6 +202,11 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .big-s{font-size:14px;color:var(--ink2);text-align:center;margin-top:4px;line-height:1.5}
 .fld{margin-top:14px}
 .fld label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.nmrow{display:flex;gap:14px}.nmrow .fld:first-child{flex:1;min-width:0}.nmrow label{white-space:nowrap}
+.upf{display:flex;width:48px;height:48px;border-radius:50%;border:1.5px dashed #c9b99c;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:#fff}
+.upf.on{border:none}.upf img{width:100%;height:100%;object-fit:cover}
+.upf svg,.avw i svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.2;stroke-linejoin:round}
+.avw{position:relative;flex:none;cursor:pointer}.avw i{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--paper,#fffaf0);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}.avw i svg{width:13px;height:13px;stroke-width:1.4}
 .fld small{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
 .fld input,.fld select,.sheet textarea{width:100%;height:48px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:none;-webkit-appearance:none;appearance:none}
 .sheet textarea{height:auto;padding:12px;margin-top:14px;resize:none;display:block;line-height:1.5}
@@ -270,13 +279,14 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .ref{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:8px;border-radius:10px;background:rgba(236,228,213,.6);font-size:14px;color:var(--ink2);cursor:pointer}
 .ref svg,.ref img{width:54px;height:72px;object-fit:cover;border-radius:4px;flex:none}
 /* 导出打印、打赏 */
-.prev{margin-top:12px;text-align:center}.prev svg{height:170px;max-width:100%;background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
+.prev{margin-top:12px;text-align:center}.prev svg{height:170px;max-width:100%}
+svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 .mats>div{display:flex;align-items:center;gap:14px;border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-top:10px;background:#fff;cursor:pointer}
 .mats>div.on{border:2px solid var(--accent);padding:9px 13px}
 .mats i{width:60px;display:flex;justify-content:center}
 .mats u{display:block;background:#faf5e9;border:1px solid #a33a2c;outline:3px solid #fff;box-shadow:0 1px 5px rgba(70,50,30,.45)}
 .mats u.cloth{background:repeating-linear-gradient(0deg,rgba(120,90,50,.16) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.16) 0 1px,transparent 1px 3px),#e6d6b4;outline-color:#cdb88d}
-.mats b{display:block;font-size:17px}.mats span{font-size:14px;color:var(--ink2)}
+.mats b{display:block;font-size:17px}.mats em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--accent);border:1px solid var(--accent);border-radius:9px;padding:0 7px;margin-left:8px}.mats span{font-size:14px;color:var(--ink2)}
 .cnt{display:flex;align-items:center;margin-top:14px;font-size:17px}.cnt b{flex:1;font-weight:500}
 .cnt span{width:46px;height:46px;border:1px solid var(--bd);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
 .cnt em{font-style:normal;width:52px;text-align:center;font-size:19px}

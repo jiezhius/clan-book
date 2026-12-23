@@ -18,6 +18,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 .item.on{border-color:#a8382b}
 .item b{display:block;font-size:14px;margin-bottom:1px}
 .item span{color:#7a6f63}
+#avs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:7px}#avs svg{display:block;width:100%}
 .phone{position:sticky;top:20px} /* 清单比手机长，往下翻时手机留在原位 */
 .back,.back[hidden]{display:none}
 @media (max-width:660px){
@@ -33,11 +34,34 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 第二十六版（本轮改动）</h2>
+  <h2>★ 第二十七版（本轮改动）</h2>
+  <h3>一、字发糊</h3>
+  <div class="item" data-go="openC"><b>吊线图：一打开就看得清</b><span>原来整张硬缩进屏幕，小字只剩 7 像素，所以糊。现在按看得清的大小显示，从始祖往下拖。</span></div>
+  <div class="item" data-go="fitC"><b>吊线图点「全览」</b><span>缩小看整张时，只留放大的名字，配偶这些小字先收起来，放大又会出来。</span></div>
+  <div class="item" data-go="fitA"><b>全族点「全览」也一样</b><span>每张卡片只留竖着的大名字。</span></div>
+  <h3>二、直系和头像</h3>
+  <div class="item" data-go="big"><b>直系：默认更大</b><span>左右撑满屏幕，长辈往上拖就能看到。全族不变。</span></div>
+  <div class="item" data-go="boxCard"><b>换了一批默认头像</b><span>按男女和年龄分八类，老一辈穿立领、斜襟。过世的还是灰色。</span><p id="avs"></p></div>
+  <h3>三、添加家人：电话和头像</h3>
+  <div class="item" data-go="addTel"><b>电话可以填，也可以不填</b><span>在表单最下面。选「已故」就不问电话；号码没填对、和别人重了会提醒。</span></div>
+  <div class="item" data-go="addMate"><b>姓名右边点相机，上传头像</b><span>选一张图试试，自动裁成圆的。不传就还是显示名字最后一个字。</span></div>
+  <div class="item" data-go="boxCard"><b>已经在树上的人，点头像也能换</b><span>对方认领过的，要等本人确认。</span></div>
+  <div class="item" data-go="addKin"><b>添加亲戚也一样</b><span>填了电话，亲戚的详情里也能直接拨号。</span></div>
+  <h3>四、导出和打印：纸质 / 布艺</h3>
+  <div class="item" data-go="export"><b>入口按材料分</b><span>纸质：装订成书、大单页。布艺：布挂图。</span></div>
+  <div class="item" data-go="bk2"><b>新样式：蓝布精装</b><span>参考你发的那本家谱做的，放在第一个，默认选它。原来四种还在。</span></div>
+  <div class="item" data-go="bkLanTu"><b>左页：世系图</b><span>名字上标「长子」「次女」；左边一栏写几世和字辈；书口印书名和页码。</span></div>
+  <div class="item" data-go="bkLanRen"><b>右页：图上这些人的小传</b><span>排成一张表。过世的印到几月几日、葬在哪里；在世的只印出生年份。</span></div>
+  <div class="item" data-go="bkGuTu"><b>其他样式也加了排行和字辈栏</b><span>古籍是从右往左翻，所以这一栏在右边。</span></div>
+  <div class="item" data-go="bkWai"><b>可以把女儿的孩子也印上</b><span>你发的那本是印的。这里默认不印，在「选内容」最下面打开。看周晓东、周晓雯。</span></div>
+  <div class="item" data-go="map"><b>大单页</b><span>图片和打印文件免费。</span></div>
+  <div class="item" data-go="print"><b>大单页：选纸的大小</b><span>直接写明名字有多高，人越多，推荐的纸越大。</span></div>
+  <div class="item" data-go="cloth"><b>布挂图</b><span>配木杆和挂绳，选大小、填地址、付款。尺寸是示例，等和印厂定。</span></div>
+  <h2>第二十六版</h2>
   <div class="item" data-go="boxSet"><b>设置：弹框变短，里面能滚</b><span>最高占屏幕六成左右。标题和「完成」不动，中间上下滑。点了开关，停在原来的位置。</span></div>
   <div class="item" data-go="boxCard"><b>详情也一样</b><span>下面还有内容时，底边有个向下的小箭头，点它或往上滑都行。编辑、看直系、邀请认领并成了一行。</span></div>
   <div class="item" data-go="boxAdd"><b>添加家人</b><span>「添加」一直在底部，不用滑到底。</span></div>
-  <div class="item" data-go="boxMap"><b>其他弹框全都统一</b><span>墓地、娘家、登记、挂图、目录、老照片都是这样。本来就短的不变。</span></div>
+  <div class="item" data-go="boxMap"><b>其他弹框全都统一</b><span>墓地、娘家、登记、大单页、目录、老照片都是这样。本来就短的不变。</span></div>
   <h2>第二十五版</h2>
   <h3>一、兄弟排序</h3>
   <div class="item" data-go="bro"><b>兄东弟西：四兄弟</b><span>老大居中，老二在他西边，老三在他东边，老四在老二西边。在右上角「设置」里选，默认还是从左到右、从大到小。</span></div>
@@ -52,20 +76,15 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="bioEdit"><b>写介绍</b><span>想写多长写多长。</span></div>
   <h3>四、导出和打印</h3>
   <div class="item" data-go="outKey"><b>入口在右下角</b><span>和右上角的图标一样大。直系、全族、吊线图都有，原来的两个入口去掉了。</span></div>
-  <div class="item" data-go="export"><b>点开：一本书，或一张挂图</b><span>挂图就是原来的吊线图。</span></div>
   <div class="item" data-go="bk1"><b>做书第一步：选内容</b><span>大部分自动排好。谱序、家训这些自己写，没写就不印。</span></div>
   <div class="item" data-go="bkWrite"><b>不会写，用范文改</b><span>范文里已经填好自家的姓和始祖。</span></div>
-  <div class="item" data-go="bk2"><b>第二步：选样式</b><span>四种样式，下面还能换成大字版。</span></div>
   <div class="item" data-go="bkGu"><b>古籍线装</b><span>第三步翻着看。竖排繁体，从右往左翻，点左边或往右滑是下一页。</span></div>
   <div class="item" data-go="bkZhu"><b>朱红锦面</b><span>横排简体，这里翻到谱序。</span></div>
   <div class="item" data-go="bkShan"><b>淡墨山水</b><span>这里翻到家人小传，每人带小头像。</span></div>
   <div class="item" data-go="bkXiang"><b>现代相册</b><span>头像和照片放得更大。</span></div>
-  <div class="item" data-go="bkTu"><b>书里的世系图</b><span>五代一张。点「放大」能看清小字。</span></div>
   <div class="item" data-go="bkBig"><b>大字版：世系图分页</b><span>一页排不下就接到后面，名字下面注明接第几页。</span></div>
   <div class="item" data-go="bkBuy"><b>收费一：印成书寄到家</b><span>选几本 → 填地址 → 付款。价格待定。</span></div>
   <div class="item" data-go="bkPdf"><b>收费二：存整本 PDF</b><span>预览免费，每页有淡水印；付款后去掉。</span></div>
-  <div class="item" data-go="map"><b>一张挂图</b><span>图片和打印文件免费。</span></div>
-  <div class="item" data-go="print"><b>挂图也能帮忙印</b><span>选材质 → 填地址 → 付款。</span></div>
   <h2>第二十四版</h2>
   <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边和左边的 ＋ 就收掉。</span></div>
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
@@ -132,6 +151,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 // 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来
 const phone = document.getElementById('phone'), back = document.querySelector('.back');
 document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => { if (innerWidth <= 660) phone.scrollIntoView(); }));
+document.getElementById('avs').innerHTML = [['m', 1912], ['m', 1950], ['m', 1978], ['m', 1998], ['m', 2015], ['f', 1914], ['f', 1952], ['f', 1980], ['f', 1996], ['f', 2016]].flatMap(([g, b]) => [1, 4].map(n => avatarSVG({ id: g + b + n, name: '', g, b }))).map((x, i, a) => a[(i % 10) * 2 % 10 + (i % 10 >= 5 ? 1 : 0) + (i >= 10 ? 10 : 0)]).join(''); // 头像一览
 back.addEventListener('click', () => scrollTo(0, 0));
 addEventListener('scroll', () => { back.hidden = phone.getBoundingClientRect().top > 100; });
 </script>
