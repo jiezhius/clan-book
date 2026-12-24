@@ -234,7 +234,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .toast.up{transform:translate(-50%,0);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 14px}
 /* 我的：一行一件事 */
 .mr{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--hair);cursor:pointer}
-.card.one>.mr{border-top:none}
+.card>.mr:first-child{border-top:none}
 .mr b{font-size:16px;font-weight:500}
 .mr span:not(.sw2){flex:1;text-align:right;font-size:13.5px;color:var(--ink2)}
 .mr>em,.lnk em{font-style:normal;color:#b9ad9c;font-size:20px}
@@ -269,11 +269,38 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .bigrow b{display:block;font-size:17px;font-weight:600}
 .bigrow b i{font-style:normal;font-size:13px;font-weight:400;color:var(--accent);border:1px solid var(--accent);border-radius:9px;padding:0 7px;margin-left:8px;vertical-align:1px}
 .bigrow span{font-size:14px;color:var(--ink2)}
-/* 新建族谱的第一步 */
-.newbook{padding:26px 18px}
-.first{width:190px;height:150px;margin:34px auto 26px;border:2px dashed var(--accent);border-radius:16px;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,251,243,.7)}
+/* 新建族谱的第一步：中间是「我」，四边先加谁都行 */
+.newbook{padding:26px 14px}
+.star{display:grid;grid-template-columns:1fr 140px 1fr;align-items:center;margin:14px 0 18px}
+.first{grid-area:2/2;height:136px;border:2px dashed var(--accent);border-radius:16px;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,251,243,.7)}
 .first:active{background:var(--accent);border-style:solid;color:#fff}
-.first em{font-style:normal;font-size:46px;line-height:1.1}.first b{font-size:20px}
+.first em{font-style:normal;font-size:44px;line-height:1.1}.first b{font-size:19px}
+.pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;cursor:pointer;color:var(--ink2)}
+.pl.up{grid-area:1/2;flex-direction:column-reverse}.pl.down{grid-area:3/2}.pl.left{grid-area:2/1}.pl.right{grid-area:2/3}
+.pl i{width:30px;height:30px;border:1px solid var(--bd);border-radius:50%;background:rgba(255,251,243,.7);font-style:normal;font-size:20px;line-height:28px;text-align:center}
+.pl b{font-size:16px;font-weight:500;line-height:1.35;text-align:center;color:var(--ink)}
+.pl:active i{background:var(--accent);border-color:var(--accent);color:#fff}.pl:active b{color:var(--accent)}
+.lend1{margin-top:10px;font-size:16px;line-height:48px;text-align:center;color:var(--accent);cursor:pointer}
+/* 帮别人建、只给看的：收起拍照和打印，底下一条是下一步 */
+.lend #btnCam,.lend #btnOut{display:none}
+.lend #btnTurn{bottom:10px}
+.lend .strip{height:60px}
+.strip .go{margin-left:auto;padding:0 20px;line-height:42px;border-radius:21px;background:var(--accent);color:#fff;font-size:16px;white-space:nowrap}
+.lend .strip span{font-size:15px;color:var(--ink)}
+.strip.tall{height:auto;flex-direction:column;align-items:stretch;gap:0;padding:12px 14px 14px;text-align:center}
+.strip.tall .sh-btns{margin-top:10px}.strip.tall b{font-weight:600}
+.land .strip.tall{flex-direction:row;align-items:center;gap:14px;height:60px;padding:0 14px}
+.land .strip.tall .sh-btns{margin:0 0 0 auto;width:260px}
+.land.full .ttl{padding-left:32px}
+.dots{list-style:none;margin-top:12px}
+.dots li{position:relative;padding:4px 0 4px 16px;font-size:16px;line-height:1.5}
+.dots li::before{content:'';position:absolute;left:3px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.share{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--hair)}
+.share svg{flex:none;width:100px;height:80px;border-radius:5px}
+.share b{display:block;font-size:17px;font-weight:500;line-height:1.45}
+.share span{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;color:var(--ink2)}
+.share .tm{width:17px;height:17px;border-radius:3px;background:var(--accent);color:#f6efe2;font-style:normal;font-size:11px;line-height:17px;text-align:center}
+.tr.add.quiet{color:var(--ink2);font-size:14px}
 /* 详情卡：手机、墓地 */
 .tel,.lnk{display:flex;align-items:center;min-height:56px;border-bottom:1px solid var(--hair);font-size:17px}
 .tel>div{flex:1}.tel em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}

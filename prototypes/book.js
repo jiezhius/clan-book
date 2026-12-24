@@ -23,7 +23,7 @@ const STY = { lan: ['蓝布精装', '横排简体，左页看图、右页看人�
 const FONT = { hei: '黑体', song: '宋体', kai: '楷体' };
 const fontOf = k => k === 'book' ? bk().font : PR.font[k];
 const fontRow = k => `<div class="br"><div><b>字体</b><span>默认跟手机上看到的一样</span></div><span class="seg">${Object.entries(FONT).map(([v, t]) => `<i class="fs-${v}${fontOf(k) === v ? ' on' : ''}" data-act="font:${k}:${v}">${t}</i>`).join('')}</span></div>`; // 每个名字就用它自己的字体写
-const bk = () => Object.assign(BOOK.bk = BOOK.bk || {}, { text: {}, off: {}, on: {}, style: 'lan', font: 'hei', big: false, wai: false, title: BOOK.sur + '氏族谱', date: '2026 年冬修', ...BOOK.bk });
+const bk = () => Object.assign(BOOK.bk = BOOK.bk || {}, { text: {}, off: {}, on: {}, style: 'lan', font: 'hei', big: false, wai: false, title: clan() + '族谱', date: '2026 年冬修', ...BOOK.bk });
 const pics = () => BOOK.photos = BOOK.photos || [];
 const graves = () => P.filter(p => GRAVES[p.id]);
 const kinHosts = () => [...P.filter(p => (p.rk || []).length || p.rp), ...REL.filter(p => p.rp && REL.some(x => x.spouse === p.id))]; // 后一半：舅妈、姨父自己的父母家
@@ -84,7 +84,7 @@ function charts(S) {
     const X = S.gu ? W - COL : COL, cx = S.gu ? W - COL / 2 : COL / 2, col = [...Array(rows).keys()].map(i => { const z = zi(root.gen + i), y = dy + i * RH + (RH - (z ? 72 : 42)) / 2 + 24;
       return `${i ? `<path d="M${S.gu ? X : 0},${dy + i * RH + 6}h${COL}" stroke="${c.line}" stroke-width=".9"/>` : ''}${vtext(GEN[root.gen - 1 + i] + '世', cx, y, 19, c.ink, 600)}${z ? vtext(S.tr(z), cx, y + 48, 19, S.lan ? c.sub : T.zibei) : ''}`; }).join('');
     queue.push(...shown.filter(cut));
-    out.push({ id: root.id, who: new Set(shown.filter(p => !cut(p))), f: `${S.lan ? '' : `<h2>${S.tr(out.length ? `${given(root)}${gong(root)}一支` : BOOK.sur + '氏世系图')}</h2>`}<svg class="ct" viewBox="0 0 ${W} ${full}"><path d="M${X},0V${full}" stroke="${c.line}" stroke-width=".9"/>${col}<g transform="translate(${(S.gu ? 0 : COL) + (W - w) / 2},${dy})">${g}</g></svg>` });
+    out.push({ id: root.id, who: new Set(shown.filter(p => !cut(p))), f: `${S.lan ? '' : `<h2>${S.tr(out.length ? `${given(root)}${gong(root)}一支` : clan() + '世系图')}</h2>`}<svg class="ct" viewBox="0 0 ${W} ${full}"><path d="M${X},0V${full}" stroke="${c.line}" stroke-width=".9"/>${col}<g transform="translate(${(S.gu ? 0 : COL) + (W - w) / 2},${dy})">${g}</g></svg>` });
   }
   return out;
 }
@@ -106,7 +106,7 @@ const MAKE = {
   grave: S => graves().map(p => { const g = GRAVES[p.id], sp = partnerOf(p); return { f: `<h2>${esc(S.tr(p.name))}${S.tr('墓')}</h2>${mapSVG(g)}<div class="gi">${[sp && sp.d ? `与${sp.name}合葬` : '', g.dir >= 0 ? DIRS[g.dir] : '', g.env, g.way, g.year].filter(Boolean).map(t => `<span>${esc(S.f(t))}</span>`).join('')}</div>` }; }),
   kin: S => kinHosts().flatMap(p => { if (!p.rp) return [{ h: 'h4', t: `${p.name}一家` }, { p: `${p.name}，${mateWord(p, S.gu)}${partnerOf(p) ? partnerOf(p).name : '（待补）'}`, c: 'l1' }, ...kinWalk(p, 1, S.gu)];
     let top = p; while (top.rp) top = byId[top.rp]; const m = partnerOf(top); return [{ h: 'h4', t: `${p.name}的${p.g === 'f' ? '娘家' : '父母家'}` }, { p: `${top.blank ? '父亲待补' : top.name}${span(top) ? `（${span(top)}）` : ''}${m ? `，${mateWord(top, S.gu)}${S.gu ? '' : ' '}${m.name}` : ''}`, c: 'l1' }, ...kinWalk(top, 1, S.gu)]; }),
-  list: S => { const cl = P.filter(p => p.claimed && !p.me).map(p => p.name); return [{ p: `发起：${byId[ME].name}`, c: 'l1' }, ...(cl.length ? [{ p: `参加：${cl.join('、')}`, c: 'l1' }] : []), { p: `时间：${bk().date}`, c: 'l1' }, { h: 'h4', t: '领谱' }, { p: '本谱共印＿＿＿本，这是第＿＿＿本。', c: 'l1' }, { p: '领谱人＿＿＿＿＿＿', c: 'l1' }, { p: '日　期＿＿＿＿＿＿', c: 'l1' }]; },
+  list: S => { const cl = P.filter(p => p.claimed && !p.me).map(p => p.name); return [...(byId[ME].blank ? [] : [{ p: `发起：${byId[ME].name}`, c: 'l1' }]), ...(cl.length ? [{ p: `参加：${cl.join('、')}`, c: 'l1' }] : []), { p: `时间：${bk().date}`, c: 'l1' }, { h: 'h4', t: '领谱' }, { p: '本谱共印＿＿＿本，这是第＿＿＿本。', c: 'l1' }, { p: '领谱人＿＿＿＿＿＿', c: 'l1' }, { p: '日　期＿＿＿＿＿＿', c: 'l1' }]; },
   xuye: S => [0, 1].map(() => ({ f: `<h2>${S.tr('续谱')}</h2><div class="xy">${[0, 1, 2].map(() => ['姓名', '父亲', '生卒', '配偶', '子女'].map(t => `<p><span>${S.tr(t)}</span></p>`).join('')).join('<hr>')}</div>` })),
 };
 
@@ -187,7 +187,7 @@ function coverSVG(S) {
   if (S.k === 'zhu') return svg(`<defs>${BROCADE}</defs><rect width="370" height="520" fill="#8f2a20"/><rect width="370" height="520" fill="url(#bkB)"/><rect x="18" y="18" width="334" height="484" fill="none" stroke="#d9a94f" stroke-width="1.5"/>
     <rect x="130" y="78" width="110" height="330" fill="#7c2119" stroke="#d9a94f" stroke-width="2"/><rect x="137" y="85" width="96" height="316" fill="none" stroke="#d9a94f" stroke-width=".8"/>${cvText(t, 185, 104, 384, 52, '#efc878')}<text x="185" y="456" text-anchor="middle" font-size="15" letter-spacing="4" fill="#efc878">${esc(hall || d)}</text>`);
   if (S.k === 'shan') return svg(`<rect width="370" height="520" fill="#f3eee3"/>${BK_HILL}<circle cx="104" cy="118" r="30" fill="#b9563f" opacity=".5"/>${cvText(t, 282, 60, 300, 46, '#2b2520')}
-    <rect x="268" y="318" width="28" height="28" rx="3" fill="#a33a2c"/><text x="282" y="338.5" text-anchor="middle" font-size="18" fill="#f6efe2">${esc(BOOK.sur[0])}</text><text x="44" y="478" font-size="13" letter-spacing="2" fill="#4a4540">${esc([hall, d].filter(Boolean).join(' · '))}</text>`);
+    <rect x="268" y="318" width="28" height="28" rx="3" fill="#a33a2c"/><text x="282" y="338.5" text-anchor="middle" font-size="18" fill="#f6efe2">${esc((BOOK.sur || '家')[0])}</text><text x="44" y="478" font-size="13" letter-spacing="2" fill="#4a4540">${esc([hall, d].filter(Boolean).join(' · '))}</text>`);
   const fam = pics()[0]; const ys = P.map(p => p.b).filter(Boolean);
   return `<div class="xc"><div class="xp">${fam ? photoArt(fam) : famPhoto()}</div><b>${esc(t)}</b><span>${GEN[maxGen() - 1]}代 ${heads(P)} 人${ys.length ? ` · ${Math.min(...ys)} 年至今` : ''}</span><em>${esc([hall, d].filter(Boolean).join(' · '))}</em></div>`;
 }
@@ -198,7 +198,6 @@ const backSVG = S => `<svg viewBox="0 0 370 520"><defs>${CLOTH2}${BROCADE}${NAVY
 const BK = { step: 1, i: 0, zoom: false, from: 'tree', B: null };
 const rebuild = () => { const b = bk(); BK.B = build(b.style, b.big); BK.i = Math.min(BK.i, BK.B.pages.length - 1); return BK.B; };
 ACT.book1 = () => { BK.from = tab === 'book' ? BK.from : tab; BK.step = 1; BK.i = 0; BK.zoom = false; setTab('book'); };
-ACT.bkBack = () => setTab(BK.from);
 ACT.bkStep = n => { BK.step = +n; BK.zoom = false; drawBook(); };
 function drawBook() {
   const y = $('#pgBook .scroll')?.scrollTop || 0, same = $('#pgBook').dataset.step === String(BK.step); $('#pgBook').dataset.step = BK.step;
@@ -220,7 +219,7 @@ ACT.bkCover = () => show(title('封面') + field('书名', input('bkT', bk().tit
 ACT.bkCoverSave = () => { if (!val('bkT')) return toast('书名不能空着'); bk().title = val('bkT'); bk().date = val('bkD'); closeSheet(); drawBook(); };
 // 范文：填好自家的姓、始祖，改几个字就能用
 const SAMPLE = { xu: () => `家有谱，就像树有根。\n我们${BOOK.sur}家从始祖${byId[BOOK.root].blank ? '' : given(byId[BOOK.root])}算起，到今天已经${GEN[maxGen() - 1]}代。趁家里老人还记得，把能问到的都记下来，不清楚的先空着，等知道的人来补。\n愿后来的孩子翻开它，知道自己从哪里来，也愿意接着往下写。`,
-  yuan: () => `${BOOK.sur}姓的来历，老人是这样说的：\n（写上听来的说法，或者从老谱里抄下来）\n我们这一支${BOOK.hall ? `堂号「${BOOK.hall}」，` : ''}祖上从＿＿＿迁来，到现在大约＿＿＿年。`, xun: () => '孝敬父母，友爱兄弟。\n勤俭持家，诚实待人。\n读书明理，量力助人。\n遇事商量，家和为先。',
+  yuan: () => `${BOOK.sur || '我们'}姓的来历，老人是这样说的：\n（写上听来的说法，或者从老谱里抄下来）\n我们这一支${BOOK.hall ? `堂号「${BOOK.hall}」，` : ''}祖上从＿＿＿迁来，到现在大约＿＿＿年。`, xun: () => '孝敬父母，友爱兄弟。\n勤俭持家，诚实待人。\n读书明理，量力助人。\n遇事商量，家和为先。',
   hou: () => `这本谱从动手到印成，前后用了＿＿＿。谢谢每一位帮忙回忆、翻找老照片的家人。\n难免有记错、漏记的地方，请看到的人告诉我们，下一次重印时改过来。\n${byId[ME].name}` };
 ACT.bkWrite = k => { const x = SEC.find(s => s[0] === k); show(title(x[1], x[3] + '，写多长都行') + `<textarea id="bkW" rows="11" placeholder="请写在这里">${esc(bk().text[k] || '')}</textarea><div class="alt" data-act="bkSample:${k}">不知道怎么写？用范文改 ›</div>` + btns(['取消', 'close'], ['保存', 'bkWriteSave:' + k, 1])); };
 ACT.bkSample = k => { if (val('bkW')) return toast('先清空现在写的，再用范文'); $('#bkW').value = SAMPLE[k](); };
@@ -300,7 +299,7 @@ ACT.size = n => { PR.size[PR.kind] = n; again(); };
 const cntRow = t => `<div class="cnt"><b>${t}</b><span data-act="cnt:-1">－</span><em>${PR.n}</em><span data-act="cnt:1">＋</span></div>`;
 ACT.cnt = d => { PR.n = Math.min(99, Math.max(1, PR.n + +d)); again(); };
 ACT.bkPrint = () => { PR.kind = 'book'; const b = bk(), B = build(b.style, b.big), [n, , z] = STY[b.style]; show(title('印成书寄到家') + `<div class="ord"><div class="th">${pageHTML(B, 0, false)}</div><div><b>${esc(b.title)}</b><span>${n} · ${z}</span><span>16 开，${B.pages.length} 页${b.big ? '，大字版' : ''}</span></div></div>` + fontRow('book') + cntRow('印几本') + btns(['返回', 'close'], ['下一步', 'addr', 1])); fitThumbs($('#sheet')); };
-const whats = () => PR.kind === 'book' ? [`《${bk().title}》`, `${STY[bk().style][0]} · ${FONT[bk().font]} · ${PR.n} 本`] : [`${BOOK.sur}氏世系图`, `${PR.kind === 'cloth' ? '布挂图' : '大单页'} ${sizes(PR.kind).now.n} · ${FONT[PR.font[PR.kind]]} · ${PR.n} ${UNIT[PR.kind]}`], what = () => whats().join(' ');
+const whats = () => PR.kind === 'book' ? [`《${bk().title}》`, `${STY[bk().style][0]} · ${FONT[bk().font]} · ${PR.n} 本`] : [`${clan()}世系图`, `${PR.kind === 'cloth' ? '布挂图' : '大单页'} ${sizes(PR.kind).now.n} · ${FONT[PR.font[PR.kind]]} · ${PR.n} ${UNIT[PR.kind]}`], what = () => whats().join(' ');
 const PRICE = '<div class="ln"><em>价格</em><b>待定</b></div>';
 ACT.addr = () => show(title('寄到哪里', esc(what())) + `<div class="rows near">${PR.addr ? row3(esc(byId[ME].name) + ' ' + byId[ME].phone, ME_ADDR, 'addrPick') : row3('＋ 选择收货地址', '用微信里存好的地址', 'addrPick')}</div>
   <div class="ln duo"><div><em>价格</em><b>待定</b></div><div><em>付款后多久寄出</em><b>待定</b></div></div>
