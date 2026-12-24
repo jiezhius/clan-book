@@ -23,7 +23,7 @@ const STY = { lan: ['蓝布精装', '横排简体，左页看图、右页看人�
 const bk = () => Object.assign(BOOK.bk = BOOK.bk || {}, { text: {}, off: {}, on: {}, style: 'lan', big: false, wai: false, title: BOOK.sur + '氏族谱', date: '2026 年冬修', ...BOOK.bk });
 const pics = () => BOOK.photos = BOOK.photos || [];
 const graves = () => P.filter(p => GRAVES[p.id]);
-const kinHosts = () => P.filter(p => (p.rk || []).length || p.rp);
+const kinHosts = () => [...P.filter(p => (p.rk || []).length || p.rp), ...REL.filter(p => p.rp && REL.some(x => x.spouse === p.id))]; // 后一半：舅妈、姨父自己的父母家
 const secHas = k => { const b = bk(), has = { move: () => (BOOK.moves || []).length, zi: () => BOOK.zb.length, photo: () => pics().length, old: () => PAGES.length, grave: () => graves().length, kin: () => kinHosts().length,
   xu: () => b.text.xu, yuan: () => b.text.yuan, xun: () => b.text.xun, hou: () => b.text.hou }[k]; return !has || !!has(); };
 const secOn = ([k, , t]) => !!secHas(k) && (t === 'more' ? !!bk().on[k] : !bk().off[k]);
@@ -90,7 +90,7 @@ const kinWalk = (p, d, gu) => rkOf(p).flatMap(k => { const m = partnerOf(k); ret
 const MAKE = {
   xu: () => [...paras(bk().text.xu), { p: `${byId[ME].name}　${bk().date.replace('修', '')}`, c: 'sign' }], yuan: () => paras(bk().text.yuan), xun: () => bk().text.xun.split(/\n+/).filter(Boolean).map(p => ({ p, c: 'motto' })), hou: () => paras(bk().text.hou),
   fan: S => { const r = byId[BOOK.root]; return [`本谱从始祖${r.blank ? '' : given(r)}${r.blank ? '' : gong(r)}记起，共 ${maxGen()} 世 ${heads(P)} 人。`, `按父系入谱：本姓男子和配偶、本姓女儿都记；${wai() ? '女儿的孩子也记上，写明是谁的孩子' : '女儿的孩子记在夫家'}。`,
-    `世系图上的兄弟姐妹，${OS.order === 'dx' ? '老大居中，老二在西，老三在东，依次往两边排' : '从左到右，由长到幼'}。`, '世系图五代一张，排不下的注明接第几页。', '过世的人印生卒日期和葬在哪里，在世的人只印出生年份，手机号、住址都不印。', '没有查清的地方留空，等后人补上。'].map((p, i) => ({ p: `${GEN[i]}、${p}`, c: 'li' })); },
+    `世系图上的兄弟姐妹，${TS.order === 'dx' ? '老大居中，老二在西，老三在东，依次往两边排' : '从左到右，由长到幼'}。`, '世系图五代一张，排不下的注明接第几页。', '过世的人印生卒日期和葬在哪里，在世的人只印出生年份，手机号、住址都不印。', '没有查清的地方留空，等后人补上。'].map((p, i) => ({ p: `${GEN[i]}、${p}`, c: 'li' })); },
   move: () => BOOK.moves.flatMap(([y, t]) => [{ h: 'h4', t: y }, { p: t }]),
   zi: S => [{ f: `<h2>${S.tr('字辈')}</h2><div class="zg">${BOOK.zb.map((c, i) => `<div class="${i < maxGen() - BOOK.off ? '' : 'un'}"><b>${S.tr(c)}</b><span>${GEN[i + BOOK.off]}世</span></div>`).join('')}</div><small>${S.tr('一代一个字，浅色的留给以后的子孙')}</small>` }],
   photo: S => pics().reduce((a, f, i) => { const s = `<figure>${photoArt(f)}<figcaption>${esc(S.f(f.t || ''))}</figcaption></figure>`; if (i % 2) a[a.length - 1].f += s; else a.push({ f: s }); return a; }, []),
@@ -102,7 +102,7 @@ const MAKE = {
   old: S => PAGES.map((_, i) => ({ f: `<h2>${S.tr('老谱影印')}</h2><div class="op">${pageImg(i)}</div><small>${S.f(`第 ${i + 1} 页`)}</small>` })),
   grave: S => graves().map(p => { const g = GRAVES[p.id], sp = partnerOf(p); return { f: `<h2>${esc(S.tr(p.name))}${S.tr('墓')}</h2>${mapSVG(g)}<div class="gi">${[sp && sp.d ? `与${sp.name}合葬` : '', g.dir >= 0 ? DIRS[g.dir] : '', g.env, g.way, g.year].filter(Boolean).map(t => `<span>${esc(S.f(t))}</span>`).join('')}</div>` }; }),
   kin: S => kinHosts().flatMap(p => { if (!p.rp) return [{ h: 'h4', t: `${p.name}一家` }, { p: `${p.name}，${mateWord(p, S.gu)}${partnerOf(p) ? partnerOf(p).name : '（待补）'}`, c: 'l1' }, ...kinWalk(p, 1, S.gu)];
-    let top = p; while (top.rp) top = byId[top.rp]; const m = partnerOf(top); return [{ h: 'h4', t: `${p.name}的娘家` }, { p: `${top.blank ? '父亲待补' : top.name}${span(top) ? `（${span(top)}）` : ''}${m ? `，${mateWord(top, S.gu)}${S.gu ? '' : ' '}${m.name}` : ''}`, c: 'l1' }, ...kinWalk(top, 1, S.gu)]; }),
+    let top = p; while (top.rp) top = byId[top.rp]; const m = partnerOf(top); return [{ h: 'h4', t: `${p.name}的${p.g === 'f' ? '娘家' : '父母家'}` }, { p: `${top.blank ? '父亲待补' : top.name}${span(top) ? `（${span(top)}）` : ''}${m ? `，${mateWord(top, S.gu)}${S.gu ? '' : ' '}${m.name}` : ''}`, c: 'l1' }, ...kinWalk(top, 1, S.gu)]; }),
   list: S => { const cl = P.filter(p => p.claimed && !p.me).map(p => p.name); return [{ p: `发起：${byId[ME].name}`, c: 'l1' }, ...(cl.length ? [{ p: `参加：${cl.join('、')}`, c: 'l1' }] : []), { p: `时间：${bk().date}`, c: 'l1' }, { h: 'h4', t: '领谱' }, { p: '本谱共印＿＿＿本，这是第＿＿＿本。', c: 'l1' }, { p: '领谱人＿＿＿＿＿＿', c: 'l1' }, { p: '日　期＿＿＿＿＿＿', c: 'l1' }]; },
   xuye: S => [0, 1].map(() => ({ f: `<h2>${S.tr('续谱')}</h2><div class="xy">${[0, 1, 2].map(() => ['姓名', '父亲', '生卒', '配偶', '子女'].map(t => `<p><span>${S.tr(t)}</span></p>`).join('')).join('<hr>')}</div>` })),
 };
@@ -266,7 +266,7 @@ $('#pgBook').addEventListener('pointerup', e => { if (!sw) return; const dx = e.
 window.addEventListener('resize', () => { if (tab === 'book' && BK.step === 3) showPage(0); });
 
 // ---------- 导出和打印：右下角的键 ----------
-// 三种：纸质的装订成书、纸质的大单页、布艺的布挂图。后两种印的都是一整张吊线图，显示什么跟着吊线图的设置走
+// 三种：纸质的装订成书、纸质的大单页、布艺的布挂图。后两种印的都是一整张吊线图，显示什么跟着「显示设置」走（称呼不印）
 const paperSVG = () => { const s = C.sheet(1.414); return `<svg class="pp" viewBox="0 0 ${s.w} ${s.h}">${s.svg}</svg>`; };
 function clothSVG() { // 布挂图：上下两根木杆，上面一根挂绳
   const s = C.sheet(1.5), w = s.w, h = s.h, u = w / 100, rod = (y, t) => `<rect x="${-5 * u}" y="${y}" width="${w + 10 * u}" height="${t}" rx="${t / 2}" fill="#6a4326"/><rect x="${-5 * u}" y="${y + t * .18}" width="${w + 10 * u}" height="${t * .16}" fill="#fff" opacity=".22"/>`;

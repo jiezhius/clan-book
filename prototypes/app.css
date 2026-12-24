@@ -22,11 +22,12 @@ body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
 svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
-/* 定位 / 全览 / 拍照 / 设置：在胶囊按钮正下方，右边和胶囊对齐（都是 right:8px），高度和胶囊一样 30 */
+/* 看全图和定位（同一个键）/ 拍照 / 设置：在胶囊按钮正下方，右边和胶囊对齐（都是 right:8px），高度和胶囊一样 30 */
 .tools{position:absolute;right:8px;top:6px;display:flex;align-items:center;gap:8px;z-index:2}
 .ibtn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 导出和打印：右下角，和右上角那四个一样大、离边一样远 */
+#btnZoom .z-me,#btnZoom.me .z-all{display:none}#btnZoom.me .z-me{display:block}
 #btnOut{position:absolute;right:8px;bottom:10px;z-index:2}
 #btnOut::after{content:'';position:absolute;inset:-7px}
 /* 亲戚：浅一些，和本家分得开 */
@@ -35,7 +36,8 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .pale text{opacity:.78}
 #gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #gA.instant .node{transition:none}
-/* 缩得很小时（.far）卡片里只留大名字 */
+/* 缩得很小时（.far）卡片里只留头像和大名字；＋ 这时收起来了，卡片借用它的空位撑宽一点 */
+#svgA.far.faces .frame{transform:translate(-6px,-4px) scale(1.176,1.09)}
 #svgA .bn{display:none}
 #svgA.far .bn{display:inline}
 #svgA.far .node:not(.plus)>:not(.frame):not(.bn),#svgA.far .bs{display:none}
@@ -104,6 +106,12 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .av svg{display:block;width:100%;height:100%}
 .mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
 .mask.on{opacity:1;pointer-events:auto}
+/* 点 ＋ 时冒出来的提示：在遮罩上面、表单下面 */
+.addtip{position:absolute;z-index:5;left:0;top:0;padding:6px 12px;border-radius:9px;background:var(--accent);color:#fff;font-size:15px;line-height:1.4;white-space:nowrap;box-shadow:0 3px 10px rgba(60,30,20,.28);pointer-events:none;opacity:0;transform:scale(.85);transform-origin:var(--ax) 100%;transition:opacity .12s,transform .16s}
+.addtip.under{transform-origin:var(--ax) 0}.addtip.on{opacity:1;transform:none}
+.addtip::after{content:'';position:absolute;left:calc(var(--ax) - 5px);bottom:-4px;width:10px;height:10px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.addtip::before{content:'';position:absolute;left:calc(var(--ax) - 1px);top:100%;width:2px;height:var(--tail);background:inherit}
+.addtip.under::after{bottom:auto;top:-4px}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 18px 20px;max-height:62%;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,.7,.2,1);z-index:6}
 .sheet.on{transform:none}
 .sheet>*{flex:none}
@@ -123,13 +131,25 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
 .sh-st{font-size:13.5px;color:var(--ink2);margin-top:3px}
 .sh-st .seal{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:var(--accent);color:#fff;font-size:9px;border-radius:2px;margin-right:4px;vertical-align:-2px}
-.sh-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair)}
+.sh-grid{display:grid;grid-template-columns:4fr 3fr;border-top:1px solid var(--hair)}
 .sh-cell{padding:9px 0;border-bottom:1px solid var(--hair);font-size:16px}
 .sh-cell em{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-bottom:1px}
 .sh-btns{display:flex;gap:10px;margin-top:14px}
 .sh-btns+.sh-btns{margin-top:10px}
-.sh-cell .addm{display:block;font-weight:500;color:var(--accent);cursor:pointer}
 .sh-cell.wide{grid-column:1/-1}
+.sh-grid.nob{border-top:0}
+/* 「添加家人」：四类选一类，整行都能点；已经齐了的那类只是给人看，没有边框 */
+.kr{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:6px 12px;border:1px solid var(--bd);border-radius:12px;background:#fff;line-height:34px;cursor:pointer}
+.kr.full{border-color:transparent;background:none;cursor:default}
+.kr em{flex:none;width:68px;font-style:normal;font-size:16px;font-weight:600}
+.kr div{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.kr span{padding:0 10px;border-radius:8px;background:rgba(160,130,90,.13);font-size:15px;cursor:pointer}
+.kr span.on{background:var(--accent);color:#fff}
+.kr u{flex:none;text-decoration:none;font-size:15px;color:var(--accent)}
+.lnk b.red{color:var(--accent)}
+.co{border-bottom:1px solid var(--hair);padding:2px 0 10px}
+.co p{font-size:16px;line-height:1.7;margin-top:6px}
+.note.ver{text-align:center}
 .btn{flex:1;text-align:center;padding:11px 0;border-radius:10px;font-size:16px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--ink)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 /* 底栏三个页：族谱 / 动态 / 我的 */
@@ -148,7 +168,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .rb s{color:var(--ink2)}
 .rb b:not([data-pid]){color:var(--accent)}
 .rm,.pc,.hr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--hair)}
-.kind{color:var(--accent);font-size:13.5px;margin-left:2px}
+.ch .mini{margin-left:auto;font-weight:400;font-family:-apple-system,"PingFang SC",sans-serif}.death .mini{border-color:var(--ink2);color:var(--ink)}
 .mini{flex:none;font-size:13.5px;padding:4px 10px;border-radius:13px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;white-space:nowrap}
 .day{font-size:13.5px;color:var(--ink2);padding:12px 0 2px;letter-spacing:1px}
 .fi{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
@@ -199,6 +219,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .mr>em,.lnk em{font-style:normal;color:#b9ad9c;font-size:20px}
 /* 弹层通用 */
 .big-t{font-size:21px;font-weight:600;letter-spacing:1px;text-align:center}
+.big-s b{color:var(--accent);font-weight:600}
 .big-s{font-size:14px;color:var(--ink2);text-align:center;margin-top:4px;line-height:1.5}
 .fld{margin-top:14px}
 .fld label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
@@ -237,6 +258,8 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .tel>div{flex:1}.tel em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}
 .dial{display:flex;align-items:center;gap:4px;padding:8px 16px;border-radius:20px;background:var(--accent);color:#fff;font-size:16px;cursor:pointer}
 .dial .ico{width:18px;height:18px;stroke:#fff}
+.dial.one{flex:none;margin-left:auto;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+.dial.one .ico{width:22px;height:22px}
 .tel .off{font-size:13.5px;color:var(--ink2)}
 .lnk{gap:10px;cursor:pointer}.lnk b{font-size:16px;font-weight:500}.lnk span{flex:1;text-align:right;font-size:14px;color:var(--ink2)}
 /* 文字介绍：先露三行 */
@@ -249,12 +272,6 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .bio>span{display:block;padding:6px 0 0;font-size:14.5px;color:var(--accent);cursor:pointer}
 .bio.all>span{display:none}
 /* 亲戚：小家庭 / 娘家 */
-.fam{margin-top:12px}
-.fam>em{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);padding-bottom:4px}
-.fam .tr>em{color:#b9ad9c;font-size:20px}
-.fam .tr b.no{color:var(--ink2)}
-.fam .tr.add{padding:12px 0}
-.fam+.set-row{margin-top:6px;border-top:1px solid var(--hair)}
 /* 墓地 */
 .map{display:block;width:100%;border-radius:10px;margin-top:12px}
 #gmap{cursor:crosshair}
