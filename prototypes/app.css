@@ -311,7 +311,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .peek svg{flex:none;width:122px;height:86px}
 .peek>div{flex:1;min-width:0}.peek b{display:block;font-size:17px;font-weight:600;line-height:1.4}.peek span{display:block;margin-top:4px;font-size:14px;color:var(--ink2)}
 .peek em{font-style:normal;font-size:20px;color:#b9ad9c}
-.peek+.lend1,.lend1+.lend1{margin-top:0}
+.peek+.lend1,.lend1+.lend1{margin-top:0}.peek+.big-s{margin:0;line-height:48px}.big-s+.lend1{margin-top:0}
 .full.start .goback{display:none}
 .look #btnSet{display:none}
 /* 进入页：盖住整个手机，3 秒后淡出。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */

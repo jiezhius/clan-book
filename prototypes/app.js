@@ -1119,7 +1119,7 @@ function renderNew() {
   const p = (d, t) => `<div class="pl ${d}" data-act="newSide:${d}"><i>＋</i><b>${t}</b></div>`;
   $('#newbook').innerHTML = `${title('从你自己开始', '建一本家里的族谱，先加谁都行')}
     <div class="star">${p('up', '父母')}${p('left', '兄弟姐妹<br>配偶')}<div class="first" data-act="newMe"><em>＋</em><b>添加我自己</b></div>${p('right', '兄弟姐妹<br>配偶')}${p('down', '子女')}</div>
-    ${mine1() ? '' : `<div class="peek" data-act="introPeek">${demoPic()}<div><b>看看示例族谱</b><span>建好就是这个样子</span></div><em>›</em></div>`}
+    <div class="peek" data-act="introPeek:new">${demoPic()}<div><b>看看示例族谱</b><span>建好就是这个样子</span></div><em>›</em></div>
     ${mine1() ? '<div class="big-s">家里已经有人建了？让他发个邀请给你</div>' : '<div class="lend1" data-act="find">家里已经有人建了？查一下 ›</div>'}
     <div class="lend1" data-act="giftNew">帮别人建一本，建好送给他 ›</div>${mine1() ? '' : giftRows()}
     ${HIS ? '<div class="tr add quiet" data-act="hisEnd">演示到这里，回到张志远的手机</div>' : ''}`;
@@ -1184,8 +1184,10 @@ ACT.recom = () => show(title('推荐给朋友') + `<div class="rows"><div class=
   + giftRows() + btns(['取消', 'close']));
 ACT.intro = () => show(title('发个介绍给他') + shareCard('一家人一起修的族谱，来建一本你家的', '谱') + dots('他看到的是示例，人物都是虚构的', '你家的谱不会发出去')
   + `<div class="lnk" data-act="introPeek"><b>看看他点开是什么样</b><span></span><em>›</em></div>` + btns(['返回', 'recom'], ['发给他', 'toast:打开微信，选要发给谁', 1]));
-ACT.introPeek = () => { if (!BOOKS.demo) BOOKS.demo = demoBook(); useBook('demo'); setTab('tree'); if (cur !== 'A') go('A'); };
-ACT.introGo = () => { if (!HIS) his('朋友'); setTab('new'); };
+let peekBy = ''; // 示例从哪点开的：new 新建页，空的是「推荐给朋友」里看他点开的样子
+const toNew = () => { if (mine1()) useBook(HOME); setTab('new'); };
+ACT.introPeek = by => { peekBy = by || ''; if (!BOOKS.demo) BOOKS.demo = demoBook(); useBook('demo'); setTab('tree'); if (cur !== 'A') go('A'); };
+ACT.introGo = () => { if (!HIS && !peekBy) his('朋友'); toNew(); };
 ACT.giftNew = () => { AD.page = null; meForm({ gift: true }); };
 function giftMake(o, k = 'b' + (++addN)) { makeBook(k, { name: o.name, g: AD.rel, claimed: false, phone: '' }, { gift: { sent: false } }); toast(`点四边的 ＋，加${o.name}的家人`); }
 ACT.giftSend = () => { const m = byId[ME], w = ta(m); show(title(`送给${esc(m.name)}`) + shareCard(`${SELF()}帮你建好了一本${esc(clan())}族谱`, BOOK.sur[0])
@@ -1209,14 +1211,14 @@ let KEEP = null, GOT = ''; // GOT：收下了我建的那本的人
 function his(name) { if (!HIS) { KEEP = ORDERS; ORDERS = []; } HIS = name; }
 function hisOff() { if (!HIS) return; ORDERS = KEEP; HIS = ''; if (BOOK.his || BOOK.ro) useBook('zhang'); Object.values(BOOKS).forEach(b => { if (b.his) delete BOOKS[b.k]; }); if (!BOOKS[HOME]) HOME = 'zhang'; GOT = ''; }
 ACT.hisEnd = () => { const t = GOT; hisOff(); setTab('tree'); if (t) toast(`${t}收下以后，那本就不在你这边了`, true); };
-// 左上角的返回：做书的回到原来那页；帮别人建的先存着；看朋友那边的，回到刚才的弹框；还没有族谱的人看示例，回新建页
+// 左上角的返回：做书的回到原来那页；帮别人建的先存着；看朋友那边的，回到刚才的弹框；从新建页看示例的，回新建页
 ACT.bkBack = () => {
   if (tab === 'book') return setTab(BK.from);
   if (BOOK.ro === 'gift') { BOOK.ro = ''; useBook(BOOK.k); return ACT.giftSend(); }
-  if (BOOK.ro) { if (!mine1()) return setTab('new'); ACT.book(HOME); setTab('me'); return ACT.intro(); }
+  if (BOOK.ro) { if (!mine1() || peekBy) return toNew(); ACT.book(HOME); setTab('me'); return ACT.intro(); }
   const n = byId[ME].name; goHome(); toast(`帮${n}建的先存着了，${mine1() ? '在「切换族谱」里' : '在这一页下面'}`, mine1());
 };
-// 示例谱（虚构），系统预设，只能看：介绍里发出去的、还没有族谱的人在新建页看到的，都是它。demoPic 是新建页上的小图
+// 示例谱（虚构），系统预设，只能看：介绍里发出去的、新建页上看到的，都是它。demoPic 是新建页上的小图
 const demoPic = () => { const c = (x, y, n, f, me) => `<rect x="${x}" y="${y}" width="21" height="23" rx="2.5" fill="#fffbf3" stroke="${me ? T.accent : '#ddcfb7'}" stroke-width="${me ? 1.2 : .7}"/><circle cx="${x + 10.5}" cy="${y + 8.5}" r="5" fill="${f ? T.female : T.male}"/><text x="${x + 10.5}" y="${y + 20}" text-anchor="middle" font-size="5.5" font-weight="600" fill="${T.name}">${n}</text>`;
   return `<svg viewBox="0 0 164 116"><path d="M79 15H85M82 15V28H47V32M82 28H130V32M46 43H49M129 43H132M47.5 43V56H18V60M47.5 56H74V60M130.5 43V60M29 71H32M30.5 71V84H18V88M30.5 84H45V88" fill="none" stroke="${T.line}" stroke-width=".9"/>${[[58, 3, '林茂山'], [85, 3, '黄秀珍', 1], [25, 32, '林国栋'], [49, 32, '吴丽娟', 1], [108, 32, '林国梁'], [132, 32, '郑美玲', 1], [8, 60, '林晓峰', 0, 1], [32, 60, '苏婷', 1], [63, 60, '林晓燕', 1], [120, 60, '林晓东'], [8, 88, '林子墨'], [35, 88, '林子涵', 1]].map(a => c(...a)).join('')}</svg>`; };
 const tinyBook = (rows, me, on, more) => { // rows：编号 姓名 性别 生年 世代 称呼 配偶 父亲 卒年；on：已认领的
@@ -1577,7 +1579,7 @@ const SCENE = {
   splash: () => { go('A'); splash(); mark('splash'); }, splashNew: newbie(() => splash()), fresh: newbie(() => {}), freshPeek: () => { his('朋友'); ACT.introPeek(); }, freshCard: () => { his('朋友'); ACT.introPeek(); openSheet('d2'); },
   ...Object.fromEntries(SLOS.map((t, i) => ['slo' + i, () => splash(t)])),
   find: newbie(() => ACT.find()), findGo: newbie(() => ACT.findGo()), findNo: newbie(() => ACT.findNo()), few: newbie(() => { ACT.findGo(); go('C'); }),
-  empty: () => ACT.newBook(), newUp: plant('up'), newUpOk: plant('up', 'father', '李国富'), newFill: plant('up', 'father', '李国富', () => ACT.meFill()), newKid: plant('down'), newMom: plant('up', 'mother', '赵英'),
+  empty: () => ACT.newBook(), peekOwn: () => { ACT.newBook(); ACT.introPeek('new'); }, newUp: plant('up'), newUpOk: plant('up', 'father', '李国富'), newFill: plant('up', 'father', '李国富', () => ACT.meFill()), newKid: plant('down'), newMom: plant('up', 'mother', '赵英'),
   recomRow: () => setTab('me'), recom: inMe(() => ACT.recom()), intro: inMe(() => ACT.intro()), introPeek: () => ACT.introPeek(), 
   giftNew: () => { ACT.newBook(); ACT.giftNew(); }, giftTree: tryGift(() => {}), giftCard: tryGift(() => openSheet(byId[ME].father)), giftSend: tryGift(() => ACT.giftSend()), giftPeek: tryGift(() => ACT.giftPeek()), giftYes: tryGift(() => { ACT.giftPeek(); ACT.giftYes(); }),
   giftTake: tryGift(() => { ACT.giftPeek(); ACT.giftTake(); }), giftBack: tryGift(() => { ACT.giftGo(); ACT.book('zhang'); ACT.books(); }), giftOff: tryGift(() => ACT.giftOff()), books: mine(() => ACT.books()), xu: inTree(() => useBook('xu')), todo: () => { BOOK.pending = [PEND]; drawTodo(); setTab('feed'); }, dead: inTree(() => openSheet('p1')), grave: inTree(() => openGrave('p1')), graveNew: inTree(() => ACT.graveEdit('p2')), serve: inTree(() => ACT.serve()),
