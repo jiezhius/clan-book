@@ -5,17 +5,17 @@ html,body{height:100%}
 :root{--hei:"Microsoft YaHei",-apple-system,"PingFang SC",sans-serif}
 body{font-family:var(--hei);color:#2a2420}
 /* 手机外框 */
-.phone{--bg:#f4eee2;--ink:#2b2520;--ink2:#857a6c;--accent:#a33a2c;--bd:#e2d5bf;--card:#fffaf1;--bar:#f8f3ea;--chip:#efe4d1;--chipInk:#6b5a45;--hair:#e6dccb;
+.phone{--bg:#f4eee2;--ink:#2b2520;--accent:#a33a2c;--bd:#e2d5bf;--card:#fffaf1;--bar:#f8f3ea;--chip:#efe4d1;--chipInk:#6b5a45;--hair:#e6dccb;
   width:375px;height:760px;flex:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden;position:relative;border:8px solid #1c1c1c;display:flex;flex-direction:column}
 .nav{height:50px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
 .nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
 .capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid var(--hair);border-radius:15px;display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
 .capsule i{width:1px;height:16px;background:var(--hair)}
-.head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--hair)}
+.head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px}
 .head .hall{font-size:13px;color:var(--ink2)}
 .head .hall{line-height:1.5;white-space:nowrap}
-.head .hall em{font-style:normal;font-size:12px;opacity:.75}
-.head .hall b{color:var(--accent);font-weight:600;font-size:15px;letter-spacing:3px}
+.head .hall em{font-style:normal;font-size:12px;opacity:.75}.hall i{font-style:normal}.hall.tight i,.hall.tight2 em{display:none}
+.head .hall b{color:#8c2d21;font-weight:600;font-size:15px;letter-spacing:3px}
 .seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
 .seg i{font-style:normal;padding:4px 12px;font-size:13.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .seg i.on{background:var(--accent);color:#fff}
@@ -67,32 +67,44 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .fade{transition:opacity .25s}
 /* 树下面细细一条：平时没有；对着老谱录入时是那一页 */
 .strip:empty{display:none!important}
-.strip{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid var(--hair);position:relative;z-index:1}
+.strip{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;position:relative;z-index:1}
 .strip span{font-size:14px;color:var(--ink2)}
 .strip i{margin-left:auto;font-style:normal;font-size:15px;color:var(--accent);line-height:44px;padding-left:20px;cursor:pointer}
 .strip u{display:block;height:38px;cursor:pointer}.strip u svg,.strip u img{height:38px;width:29px;object-fit:cover;border-radius:3px;display:block}
 /* ＋ 固定挂在四边，很小很淡；按下去（.on）才亮；新加的人闪一下 */
 .plus .ring,.plus path{transform:scale(var(--k,1))}
 .plus .ring{fill:none}
-.plus path{fill:none;stroke:rgba(133,122,108,.5);stroke-width:1;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .12s}
+.plus path{fill:none;stroke:var(--plus);stroke-width:1;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .12s}
 .plus.on .ring{fill:var(--accent)}
 .plus.on path{stroke:#fff;stroke-width:1.8}
 .fresh{animation:fresh 1.4s}
 @keyframes fresh{0%{opacity:0}30%{opacity:1}55%{opacity:.35}80%{opacity:1}}
-.tabs{height:58px;flex:none;display:flex;border-top:1px solid var(--hair);background:var(--bar)}
+.tabs{height:58px;flex:none;display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--ink2);cursor:pointer}
 .tab{position:relative}
 .tab .badge{position:absolute;left:50%;top:5px;margin-left:7px}
 .tab .badge:empty{display:none}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--accent)}
-/* 宣纸美术：纸纹铺在整个手机底上；远山画在 #art 层，铺满整个家族树页面（顶部、左侧字辈栏都透出来），吊线图里隐藏 */
-.phone{background-image:var(--paperImg)}
-.tabs{background:transparent}
+/* 背景：五套，在「显示设置」里选，TS.bg。每套一片山（bg-xxx.jpg），跟进入页是同一种画法：天、山、云各有各的颜色，不整张罩一种色。
+   字、连线、卡片边的颜色跟着配，--halo 是连线下面的浅色衬边。族谱页最清楚，别的页面退到雾里 */
+.bg-dawn{--img:url(bg-dawn.jpg) 50% 0/cover;--sky:linear-gradient(#d5d9d2,#f1e8d6 40%,#ebe7dc);--mist:rgba(247,242,231,.56);--sheet:#fbf5e8;--ink2:#574f43;--plus:rgba(62,56,46,.62);--line:#544b3f;--halo:rgba(250,245,234,.62);--band:#f6f0e2;--bandInk:#554c40;--rule:#cfc6b2;--cardBd:#d8ccb4;--dead:rgba(233,227,213,.95)}
+.bg-qing{--img:url(bg-qing.jpg) 50% 0/cover;--sky:linear-gradient(#cfe0e0,#f2ecd9 40%,#e8ebe0);--mist:rgba(246,247,237,.56);--sheet:#f9f7e9;--ink2:#48523f;--plus:rgba(44,62,44,.62);--line:#40503f;--halo:rgba(248,248,236,.62);--band:#f3f3e4;--bandInk:#465140;--rule:#c0cab0;--cardBd:#ccd2b9;--dead:rgba(229,232,216,.95)}
+.bg-yun{--img:url(bg-yun.jpg) 50% 0/cover;--sky:linear-gradient(#c6d9e6,#f3efe4 40%,#eceef0);--mist:rgba(249,249,247,.56);--sheet:#f9f8f3;--ink2:#465160;--plus:rgba(44,58,78,.62);--line:#42505f;--halo:rgba(250,250,247,.62);--band:#f3f4f2;--bandInk:#46525f;--rule:#c2ccd4;--cardBd:#cbd3d9;--dead:rgba(229,232,234,.95)}
+.bg-xia{--img:url(bg-xia.jpg) 50% 0/cover;--sky:linear-gradient(#d8d6d2,#fbe3b4 40%,#f1e2c8);--mist:rgba(253,244,226,.6);--sheet:#fdf3df;--ink2:#5c4a33;--plus:rgba(72,54,34,.62);--line:#594631;--halo:rgba(255,245,222,.62);--band:#f9eed7;--bandInk:#5a4831;--rule:#dcc79f;--cardBd:#e2cda6;--dead:rgba(239,227,203,.95)}
+.bg-su{--img:var(--suImg);--sky:linear-gradient(#f3ecdd,#f3ecdd);--mist:transparent;--sheet:#f9f2e4;--ink2:#65594a;--plus:rgba(110,98,82,.7);--line:#7d6e5a;--halo:transparent;--band:#f4ecdc;--bandInk:#625644;--rule:#d8cab2;--cardBd:#d8c9af;--dead:rgba(232,223,207,.95)}
+.phone{background-image:var(--paperImg),var(--sky)}.phone.bg-su{background-image:var(--sky)} /* 素纸有自己的纹，不再叠通用的细噪点 */
+.art{position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--img);transition:opacity .25s}
+.land .art{background-position:50% 44%}.land.bg-su .art{background-position:0 0}
+#lnH{stroke:var(--halo);stroke-width:4.5}
+.calm .art{opacity:.3}
+/* 底栏、左栏、顶部都没有边线和底板：山和云直接铺到边上，字后面只有一层渐渐散开的雾；内容滑到边上时淡出，不是一刀切断 */
+.tabs,.strip{background:linear-gradient(transparent,var(--mist) 46%)}
+.tab{text-shadow:0 0 5px var(--halo),0 0 2px var(--halo)}
+.gband text{paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+.view,.scroll{-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 26px),transparent)}
 .sheet{background-image:var(--paperImg)}
-.art{position:absolute;inset:0;pointer-events:none;z-index:0}
 .nav,.head,.stage,.tabs{position:relative;z-index:1}
-.art svg{position:absolute;display:block}
 .seal-logo{width:22px;height:22px;margin-right:7px;flex:none}
 .nav .ttl{display:flex;align-items:center;height:100%;padding:0 26px;position:relative}
 .nav .ttl.sw{cursor:pointer}
@@ -102,7 +114,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .nav .sw .chev{display:block}
 /* 堂号下面一整行：我的直系 / 全族 / 吊线图 */
 .head{flex-wrap:wrap}
-.tab3{flex-basis:100%;display:flex;margin-top:8px;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
+.tab3{flex-basis:100%;display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
 .tab3 i{flex:1;font-style:normal;text-align:center;padding:9px 0;font-size:15px;color:var(--ink);cursor:pointer;border-left:1px solid var(--bd);white-space:nowrap}
 .tab3 i:first-child{border-left:none}
 .tab3 i small{font-size:12px;color:var(--ink2);margin-left:2px}
@@ -127,6 +139,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .mask{position:absolute;inset:0;background:rgba(20,16,12,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
 .mask.on{opacity:1;pointer-events:auto}
 /* 点 ＋ 时冒出来的提示：在遮罩上面、表单下面 */
+.mask.clear{background:none}.mask.clear~.sheet{box-shadow:0 -8px 24px rgba(60,40,20,.22)}
 .addtip{position:absolute;z-index:5;left:0;top:0;padding:6px 12px;border-radius:9px;background:var(--accent);color:#fff;font-size:15px;line-height:1.4;white-space:nowrap;box-shadow:0 3px 10px rgba(60,30,20,.28);pointer-events:none;opacity:0;transform:scale(.85);transform-origin:var(--ax) 100%;transition:opacity .12s,transform .16s}
 .addtip.under{transform-origin:var(--ax) 0}.addtip.on{opacity:1;transform:none}
 .addtip::after{content:'';position:absolute;left:calc(var(--ax) - 5px);bottom:-4px;width:10px;height:10px;background:inherit;transform:rotate(45deg);border-radius:2px}
@@ -175,7 +188,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 /* 底栏三个页：族谱 / 动态 / 我的 */
 .pg{flex:1;min-height:0;display:none;flex-direction:column;position:relative;z-index:1}
 .pg.on{display:flex}
-.scroll{flex:1;overflow-y:auto;padding:6px 0 14px;-webkit-overflow-scrolling:touch}
+.scroll{flex:1;overflow-y:auto;padding:8px 0 28px;-webkit-overflow-scrolling:touch}
 .card{margin:8px 12px;padding:4px 14px;background:rgba(255,251,243,.82);border:1px solid var(--hair);border-radius:12px}
 .ch{font-size:16px;font-weight:600;padding:10px 0 6px;display:flex;align-items:center;gap:6px}
 .ch::before{content:'';width:3px;height:13px;border-radius:2px;background:var(--accent)}
@@ -237,6 +250,8 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .card>.mr:first-child{border-top:none}
 .mr b{font-size:16px;font-weight:500}
 .mr span:not(.sw2){flex:1;text-align:right;font-size:13.5px;color:var(--ink2)}
+.whom{cursor:default}.whom b{flex:1;min-width:0;padding:7px 0}.whom small{display:block;font-size:13px;font-weight:400;color:var(--ink2)}
+.ch small{font-size:13px;font-weight:400;color:var(--ink2);font-family:var(--hei)}
 .mr>em,.lnk em{font-style:normal;color:#b9ad9c;font-size:20px}
 /* 弹层通用 */
 .big-t{font-size:21px;font-weight:600;letter-spacing:1px;text-align:center}
@@ -276,11 +291,36 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .first:active{background:var(--accent);border-style:solid;color:#fff}
 .first em{font-style:normal;font-size:44px;line-height:1.1}.first b{font-size:19px}
 .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;cursor:pointer;color:var(--ink2)}
-.pl.up{grid-area:1/2;flex-direction:column-reverse}.pl.down{grid-area:3/2}.pl.left{grid-area:2/1}.pl.right{grid-area:2/3}
+.pl.up,.pl.down{min-height:80px}.pl.up{grid-area:1/2;flex-direction:column-reverse}.pl.down{grid-area:3/2}.pl.left{grid-area:2/1}.pl.right{grid-area:2/3}
 .pl i{width:30px;height:30px;border:1px solid var(--bd);border-radius:50%;background:rgba(255,251,243,.7);font-style:normal;font-size:20px;line-height:28px;text-align:center}
 .pl b{font-size:16px;font-weight:500;line-height:1.35;text-align:center;color:var(--ink)}
 .pl:active i{background:var(--accent);border-color:var(--accent);color:#fff}.pl:active b{color:var(--accent)}
-.lend1{margin-top:10px;font-size:16px;line-height:48px;text-align:center;color:var(--accent);cursor:pointer}
+.lend1{margin-top:10px;font-size:16px;line-height:48px;text-align:center;color:#8c2d21;cursor:pointer}
+/* 显示设置里选背景：五张小图排一行 */
+.skins{display:block}
+.skins p{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.skins i{font-style:normal;font-size:14px;line-height:1.3;text-align:center;color:var(--ink);cursor:pointer}
+.skins em{display:block;height:84px;margin-bottom:5px;border-radius:9px;border:1px solid var(--bd);background:var(--img);background-position:50% 34%;background-size:170% auto}.skins .bg-su em{background-size:180px}
+.skins .on{color:var(--accent);font-weight:600}.skins .on em{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+/* 还没有族谱的人：新建页上的示例谱 */
+.peek{display:flex;align-items:center;gap:14px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,251,243,.7);cursor:pointer}
+.peek svg{flex:none;width:122px;height:86px}
+.peek>div{flex:1;min-width:0}.peek b{display:block;font-size:17px;font-weight:600;line-height:1.4}.peek span{display:block;margin-top:4px;font-size:14px;color:var(--ink2)}
+.peek em{font-style:normal;font-size:20px;color:#b9ad9c}
+.peek+.lend1,.lend1+.lend1{margin-top:0}
+.full.start .goback{display:none}
+.look #btnSet{display:none}
+/* 进入页：盖住整个手机，3 秒后淡出。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */
+.splash{display:none;position:absolute;inset:0;z-index:20;background:var(--paperImg),url(splash.jpg) 50% 72%/cover #e9e6dd;opacity:1;transition:opacity .4s}
+.splash.on{display:block}.splash.off{opacity:0}
+.land .splash{background-position:0 0,50% 55%}
+.hello{position:absolute;left:0;right:0;top:32%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;animation:spIn .7s ease-out}
+.hello svg{width:84px;height:84px}
+.hello b{margin:14px 0 0 12px;font-size:38px;font-weight:600;letter-spacing:12px;line-height:1.3}
+.hello p{margin-top:16px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
+.hello span{margin-top:6px;font-size:15px;letter-spacing:1px;color:#5c5248}
+.land .hello{top:38%}.land .hello svg{width:60px;height:60px}.land .hello b{margin-top:6px;font-size:30px}.land .hello p{margin-top:8px}
+@keyframes spIn{from{opacity:0}}
 /* 帮别人建、只给看的：收起拍照和打印，底下一条是下一步 */
 .lend #btnCam,.lend #btnOut{display:none}
 .lend #btnTurn{bottom:10px}

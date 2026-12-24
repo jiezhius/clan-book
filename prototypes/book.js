@@ -168,6 +168,16 @@ function pageHTML(B, i, mark = true) {
   const t = esc(S.f(bk().title)), n = p.no ? (S.cn ? cnNum(p.no) : p.no) : '', head = p.half ? '' : S.cn ? `<div class="gs"><b>${t}</b><i></i><span>${S.tr(p.sec || '')}</span><em>${n}</em></div>` : `<div class="rh"><span>${t}</span><span>${p.sec || ''}</span></div><div class="fo">${n}</div>`;
   return `<div class="${cls}${p.half ? ' half' : ''}"><div class="fr"></div>${head}<div class="bd${p.flat ? ' flat' : ''}${p.toc ? ' tc' : ''}${p.tb ? ' tb' : ''}${p.ct ? ' cp1' : ''}">${p.s}</div>${wm}</div>`;
 }
+// 封面上的山脊：几层正弦叠出来，主峰加一个隆起
+function ridge(w, h, base, amp, seed, peakAt) {
+  let d = `M0,${h}`;
+  for (let x = 0; x <= w; x += 5) {
+    const y = base - amp * (0.45 * Math.sin(x / 47 + seed) + 0.25 * Math.sin(x / 19 + seed * 2.3) + 0.1 * Math.sin(x / 7 + seed * 4.1))
+      - amp * 1.3 * Math.exp(-Math.pow((x - w * peakAt) / 60, 2));
+    d += ` L${x},${y.toFixed(1)}`;
+  }
+  return d + ` L${w},${h} Z`;
+}
 // ---------- 封面、封底 ----------
 const BK_HILL = (() => { const w = 370, h = 520, L = [[.60, 16, 3.1, .34, '#8b9896', .5], [.71, 22, 1.3, .72, '#6d7c7b', .5], [.84, 24, 4.2, .24, '#4d5b5b', .55]];
   return `${L.map(([f, a], i) => `<linearGradient id="bkh${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${h * f - a * 2.4}" y2="${h * f + 90}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="bkm${i}"><rect width="${w}" height="${h}" fill="url(#bkh${i})"/></mask>`).join('')}${L.map(([f, a, s, pk, col, op], i) => `<path d="${ridge(w, h, h * f, a, s, pk)}" fill="${col}" opacity="${op}" mask="url(#bkm${i})"/>`).join('')}`; })();

@@ -7,7 +7,7 @@
 ## 先读这些
 
 - **需求**：[docs/requirements.md](docs/requirements.md)。所有已定的需求、待定项、时间线和决策记录都在这里，改需求先改它
-- **demo**：手机预览的界面和交互在 [prototypes/app.js](prototypes/app.js) + [prototypes/app.css](prototypes/app.css)，「导出和打印」（装订成书、大单页、布挂图、下单）在 [prototypes/book.js](prototypes/book.js) + [prototypes/book.css](prototypes/book.css)，简体转繁体的字表在 [prototypes/hant.js](prototypes/hant.js)。引用顺序是 hant → app → book。两个页面共用：
+- **demo**：手机预览的界面和交互在 [prototypes/app.js](prototypes/app.js) + [prototypes/app.css](prototypes/app.css)，「导出和打印」（装订成书、大单页、布挂图、下单）在 [prototypes/book.js](prototypes/book.js) + [prototypes/book.css](prototypes/book.css)，简体转繁体的字表在 [prototypes/hant.js](prototypes/hant.js)。背景的山和云是图片：进入页 `prototypes/splash.jpg`，其他页面有五套背景可选（`prototypes/bg-*.jpg` 四张，「素纸」没有图），都由 [prototypes/splash-gen.js](prototypes/splash-gen.js) 算出来（山形、光线、颜色都在这里改），再用 [prototypes/splash-tone.py](prototypes/splash-tone.py) 缩小存成 JPG。引用顺序是 hant → app → book。两个页面共用：
   - [index.html](index.html)：给别人看的展示页（一段介绍 + 可点的手机预览），GitHub Pages 首页就是它
   - [prototypes/review.html](prototypes/review.html)：给我验收的页面，左侧是每轮改了什么、点一下跳到对应场景
   - 页面引用了本地 js，直接双击打开不一定能跑；本地看用 `python3 -m http.server --bind 127.0.0.1` 起个服务
