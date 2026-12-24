@@ -1,8 +1,9 @@
 /* 族谱小程序预览：手机里的全部样式。review.html（验收页）和根目录 index.html（展示页）共用 */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#2a2420}
-.serif{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif}
+/* 屏幕上统一用黑体：Windows 是微软雅黑，苹果是苹方，安卓是思源黑体，都用手机电脑自带的（微软不允许把雅黑的字体文件放上网）。印出来默认也是它，见 book.css 的 .fs-hei */
+:root{--hei:"Microsoft YaHei",-apple-system,"PingFang SC",sans-serif}
+body{font-family:var(--hei);color:#2a2420}
 /* 手机外框 */
 .phone{--bg:#f4eee2;--ink:#2b2520;--ink2:#857a6c;--accent:#a33a2c;--bd:#e2d5bf;--card:#fffaf1;--bar:#f8f3ea;--chip:#efe4d1;--chipInk:#6b5a45;--hair:#e6dccb;
   width:375px;height:760px;flex:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden;position:relative;border:8px solid #1c1c1c;display:flex;flex-direction:column}
@@ -29,11 +30,30 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 /* 导出和打印：右下角，和右上角那四个一样大、离边一样远 */
 #btnZoom .z-me,#btnZoom.me .z-all{display:none}#btnZoom.me .z-me{display:block}
 #btnOut{position:absolute;right:8px;bottom:10px;z-index:2}
-#btnOut::after{content:'';position:absolute;inset:-7px}
+#btnOut::after,#btnTurn::after{content:'';position:absolute;inset:-7px}
+/* 横过来看：在打印键正上方，右边对齐、一样大，中间隔 14，两个键的点按范围正好不重叠 */
+#btnTurn{position:absolute;right:8px;bottom:54px;z-index:2}
+.flat #btnTurn{display:none}
+/* 横屏排版：顶部并成一行，底栏收起，弹框靠右站，左边还看得到树 */
+.phone.land{width:min(760px,calc(100vw - 32px));height:375px}
+.land .nav{position:absolute;left:0;right:0;top:0;height:44px;justify-content:flex-start;padding-left:12px;z-index:3;pointer-events:none}
+.land .nav>*{pointer-events:auto}
+.land .capsule{top:7px}
+.land .head{height:44px;padding:0;position:relative}
+.land .hall,.land .tabs{display:none}
+.land .tab3{position:absolute;left:168px;right:214px;top:6px;margin:0 auto;max-width:360px}
+.land .tab3 i{padding:5px 0}
+.land .tools{right:100px;top:7px}
+.land .sheet{left:auto;width:min(380px,58%);max-height:calc(100% - 44px);border-radius:18px 0 0 0;transform:translateX(105%)}
+.land .sheet.on{transform:none}
+/* 手机竖着拿时转 90 度铺满；手机真的横过来时直接铺满 */
+.phone.rot{position:fixed;left:100%;top:0;transform:rotate(90deg);transform-origin:0 0;width:100vh;width:100dvh;height:100vw;border:none;border-radius:0;z-index:50}
+.phone.flat{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:none;border-radius:0;z-index:50}
 /* 亲戚：浅一些，和本家分得开 */
 .pale .frame{fill-opacity:.4;stroke-opacity:.7}
-.pale .face{opacity:.6}
-.pale text{opacity:.78}
+.pale .face{opacity:.75}
+#gC .gens.off>path{display:none}
+.pale text{opacity:.86}
 #gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #gA.instant .node{transition:none}
 /* 缩得很小时（.far）卡片里只留头像和大名字；＋ 这时收起来了，卡片借用它的空位撑宽一点 */
@@ -91,7 +111,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 /* 吊线图「显示设置」 */
 #btnSet svg{fill:var(--card)}
 .set-t{font-size:17px;font-weight:600;margin-bottom:4px}
-.set-t small{font-size:13px;font-weight:400;color:var(--ink2);margin-left:6px;font-family:-apple-system,"PingFang SC",sans-serif}
+.set-t small{font-size:13px;font-weight:400;color:var(--ink2);margin-left:6px;font-family:var(--hei)}
 .set-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--hair)}
 .set-row>div{flex:1;min-width:0}
 .set-row b{display:block;font-size:16px;font-weight:500}
@@ -127,7 +147,7 @@ svg.pz{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .sheet .sbody>textarea{flex:0 1 auto;min-height:120px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 12px}
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.sh-head .av{width:56px;height:56px;line-height:56px;font-size:24px;flex:none}
+.sh-head .av{width:56px;height:56px;line-height:56px;font-size:28px;font-weight:600;flex:none}
 .sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
 .sh-st{font-size:13.5px;color:var(--ink2);margin-top:3px}
 .sh-st .seal{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:var(--accent);color:#fff;font-size:9px;border-radius:2px;margin-right:4px;vertical-align:-2px}
@@ -168,7 +188,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .rb s{color:var(--ink2)}
 .rb b:not([data-pid]){color:var(--accent)}
 .rm,.pc,.hr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--hair)}
-.ch .mini{margin-left:auto;font-weight:400;font-family:-apple-system,"PingFang SC",sans-serif}.death .mini{border-color:var(--ink2);color:var(--ink)}
+.ch .mini{margin-left:auto;font-weight:400;font-family:var(--hei)}.death .mini{border-color:var(--ink2);color:var(--ink)}
 .mini{flex:none;font-size:13.5px;padding:4px 10px;border-radius:13px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;white-space:nowrap}
 .day{font-size:13.5px;color:var(--ink2);padding:12px 0 2px;letter-spacing:1px}
 .fi{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
@@ -187,7 +207,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .pb{flex:1;min-width:0}
 .pn{font-size:20px;font-weight:600;letter-spacing:1px}
 .pb>span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
-.badge{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;line-height:17px;font-family:-apple-system,"PingFang SC",sans-serif}
+.badge{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;line-height:17px;font-family:var(--hei)}
 .pbtn{display:flex;gap:8px;padding:0 0 12px 44px}
 .pbtn .btn{padding:7px 0;font-size:15px}
 .tr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair);cursor:pointer}
@@ -214,6 +234,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .toast.up{transform:translate(-50%,0);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 14px}
 /* 我的：一行一件事 */
 .mr{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--hair);cursor:pointer}
+.card.one>.mr{border-top:none}
 .mr b{font-size:16px;font-weight:500}
 .mr span:not(.sw2){flex:1;text-align:right;font-size:13.5px;color:var(--ink2)}
 .mr>em,.lnk em{font-style:normal;color:#b9ad9c;font-size:20px}
@@ -310,5 +331,5 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 /* 手机上打开：手机框铺满整屏 */
 @media (max-width:660px){
-  .phone{width:100%;height:100vh;height:100dvh;border:none;border-radius:0}
+  .phone:not(.land){width:100%;height:100vh;height:100dvh;border:none;border-radius:0}
 }

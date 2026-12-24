@@ -19,6 +19,12 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
 .intro li{font-size:13.5px;line-height:1.6;padding:9px 0;border-bottom:1px solid #d8cdb9;color:#4a4038}
 .intro li b{color:#a33a2c;font-weight:600}
 .intro .foot{font-size:12px;color:#8b8072;margin-top:18px}
+/* 预览横过来、放不下并排时：预览在上，介绍在下 */
+@media (max-width:1180px){
+  .land .wrap{flex-direction:column;gap:28px}
+  .land .phone{order:-1}
+  .land .intro{width:min(760px,100%)}
+}
 /* 窗口不够并排时：介绍放到预览上面 */
 @media (max-width:800px){
   .wrap{flex-direction:column;gap:28px}
@@ -34,9 +40,9 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
 <body>
 <div class="wrap">
   <div class="intro">
-    <div class="mark serif">谱</div>
-    <h1 class="serif">族谱</h1>
-    <div class="tag serif">全家一起修的电子族谱</div>
+    <div class="mark">谱</div>
+    <h1>族谱</h1>
+    <div class="tag">全家一起修的电子族谱</div>
     <p>一个微信小程序。家里人各自补上自己知道的那一支，谁是谁、该怎么称呼，在一棵树上看得清清楚楚；需要时还能做成一本真正的家谱书，印出来传下去。</p>
     <p>手机预览可以直接点。示例都是虚构的：张家五代 25 人，"我"是第四世张志远；另一本是妻子许静家。</p>
     <ul>
@@ -47,7 +53,8 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
       <li>右上角<b>相机</b>：把家里的老谱拍下来存好</li>
       <li>右上角第一个键：<b>看整张图</b>，再点一下<b>定位</b>，放大到我和上下各一代</li>
       <li>右上角<b>设置</b>：三张图共用一套，显示哪些内容、兄弟怎么排、要不要显示姑姑舅舅这些亲戚</li>
-      <li>右下角<b>打印</b>：装订成一本书，选内容、选样式、一页页翻着看；也可以印成大单页，或者做成布挂图</li>
+      <li>右下角<b>横过来看</b>：人多的时候，整张图看得更清楚</li>
+      <li>右下角<b>打印</b>：装订成一本书，选内容、选样式和字体、一页页翻着看；也可以印成大单页，或者做成布挂图。下了单，在<b>我的</b>里看做到哪一步</li>
       <li>底部的<b>动态</b>、<b>我的</b>：家里谁补了什么、待你确认的修改</li>
       <li>拖动查看，双指或滚轮<b>缩放</b></li>
     </ul>

@@ -13,6 +13,7 @@
 .bfoot .sh-btns{margin-top:10px}
 /* 选内容 */
 .br{display:flex;align-items:center;gap:12px;min-height:58px;padding:7px 0;border-top:1px solid var(--hair)}
+.card>.br:first-child,.sbody>.br:first-child{border-top:none}
 .br>div{flex:1;min-width:0}
 .br>div[data-act]{cursor:pointer}
 .br b{display:block;font-size:16px;font-weight:500}
@@ -65,6 +66,23 @@
 .two2 .pic>svg{max-width:100%;height:103px}
 .two2>div>b{display:block;font-size:18px;font-weight:600}
 .two2>div>span{display:block;font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:3px}
+/* 订单：一行一笔，左边小图，右边走到哪一步 */
+.od{display:flex;align-items:center;gap:12px;min-height:72px;border-bottom:1px solid var(--hair);cursor:pointer}
+.od.flat{cursor:default}
+.opic{flex:none;width:40px;height:51px}
+.od>div{flex:1;min-width:0}
+.od b{display:block;font-size:17px;font-weight:600}.od span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.od u{flex:none;text-decoration:none;font-size:15px;color:var(--ink2)}.od u.hot{color:var(--accent);font-weight:600}
+.od em{flex:none;font-style:normal;color:#b9ad9c;font-size:20px}
+.rows.near{margin-top:0}.ln.duo{display:flex;border-bottom:none;padding-bottom:0}.ln.duo>div{flex:1}
+.stp{display:flex;margin:14px 0 4px}
+.stp>div{flex:1;text-align:center;position:relative;color:var(--ink2)}
+.stp i{display:block;width:12px;height:12px;margin:3px auto 6px;border-radius:50%;background:#d9cebb;position:relative;z-index:1}
+.stp>div+div::before{content:'';position:absolute;left:-50%;width:100%;top:8px;height:2px;background:#e2d8c7}
+.stp .on i,.stp>.on+.on::before{background:var(--accent)}
+.stp .now i{box-shadow:0 0 0 4px rgba(168,56,43,.18)}
+.stp b{display:block;font-size:14.5px;font-weight:400}.stp .on b{color:var(--ink)}.stp .now b{color:var(--accent);font-weight:600}
+.stp span{display:block;font-size:13px;min-height:19px}
 .ord{display:flex;align-items:center;gap:16px;margin-top:14px}
 .ord .th{width:86px;flex:none}
 .ord>div:last-child b{display:block;font-size:18px}.ord>div:last-child span{display:block;font-size:14.5px;color:var(--ink2);margin-top:4px}
@@ -72,7 +90,11 @@
 .pgs.ph2{grid-template-columns:1fr 1fr}
 
 /* ---------- 书里的一页：16 开，固定按 370×520 排，看的时候整页缩放 ---------- */
-.bk{--fs:14px;--lh:26px;--rd:#a33a2c;position:relative;width:370px;height:520px;overflow:hidden;color:#2b2520;font-size:var(--fs);line-height:var(--lh);font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;text-align:left;cursor:inherit}
+/* 印的字体：默认黑体，跟屏幕上一样；宋体、楷体是用户打印时自己选的。书、大单页、布挂图都只认这三个 */
+.fs-hei{font-family:var(--hei)}
+.fs-song{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif}
+.fs-kai{font-family:"Kaiti SC","STKaiti","KaiTi",serif}
+.bk{--fs:14px;--lh:26px;--rd:#a33a2c;position:relative;width:370px;height:520px;overflow:hidden;color:#2b2520;font-size:var(--fs);line-height:var(--lh);text-align:left;cursor:inherit}
 .bk.big{--fs:18px;--lh:33px}
 .bk.tight{--lh:23.6px}
 .bk.big.tight{--lh:30px}
@@ -128,12 +150,11 @@
 .bk .pc1 span{display:block;font-size:.93em;line-height:1.6;color:#4a4038}
 /* 预览水印 */
 .bk .wm{position:absolute;inset:-60px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;transform:rotate(-24deg);pointer-events:none;writing-mode:horizontal-tb}
-.bk .wm span{font-size:22px;letter-spacing:6px;color:rgba(120,100,80,.13);white-space:nowrap;font-family:-apple-system,"PingFang SC",sans-serif}
+.bk .wm span{font-size:22px;letter-spacing:6px;color:rgba(120,100,80,.13);white-space:nowrap}
 .bk.cv .wm span{color:rgba(255,255,255,.12)}
 .bk.shan.cv .wm span,.bk.xiang.cv .wm span{color:rgba(120,100,80,.14)}
 
 /* 蓝布精装：横排简体，双线版框，书口印书名、鱼尾和页码；世系图占满左页，小传是一张表 */
-.kai{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif}
 .bk.lan{--fs:14.5px;--lh:25px;background:#fcfbf6;color:#1d1b19}
 .bk.lan.big{--fs:18px;--lh:32px}
 .bk.lan.tight{--lh:22.7px}
@@ -142,7 +163,7 @@
 .lan .fr::after{content:'';position:absolute;inset:2px;border:.8px solid #1d1b19}
 .lan .gs{position:absolute;top:35px;bottom:35px;right:27px;width:27px;border-left:.8px solid #1d1b19;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:12.5px;line-height:26px;letter-spacing:.12em}
 .lan.even .gs{right:auto;left:27px;border-left:none;border-right:.8px solid #1d1b19}
-.lan .gs b{font-weight:600;font-size:18px;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;letter-spacing:.2em}
+.lan .gs b{font-weight:600;font-size:18px;letter-spacing:.2em}
 .lan .gs i{width:26px;height:17px;background:#1d1b19;clip-path:polygon(0 0,100% 0,100% 100%,50% 45%,0 100%)}
 .lan .gs em{font-style:normal;min-height:12px}
 .bk.lan .bd{left:42px;right:auto;width:258px;top:52px;bottom:48px}
@@ -206,7 +227,7 @@
 .shan h2{text-align:left;padding-left:14px;border-left:4px solid var(--rd)}
 .shan h3{border-bottom:1px solid #d8cdb9}
 /* 四、现代相册：黑体，留白大，照片大 */
-.bk.xiang{background:#fff;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;--fs:13.5px;--lh:24px}
+.bk.xiang{background:#fff;--fs:13.5px;--lh:24px}
 .bk.xiang.big{--fs:17px;--lh:30px}
 .bk.xiang.tight{--lh:21.8px}
 .bk.xiang.big.tight{--lh:27.5px}

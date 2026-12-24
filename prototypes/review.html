@@ -20,6 +20,13 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 .item span{color:#7a6f63}
 #avs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:7px}#avs svg{display:block;width:100%}
 .phone{position:sticky;top:20px} /* 清单比手机长，往下翻时手机留在原位 */
+/* 预览横过来、放不下并排时：预览停在上面，清单在下面 */
+@media (min-width:661px) and (max-width:1050px){
+  body.land{flex-direction:column;align-items:center}
+  .land .phone{order:-1;z-index:3}
+  .land .panel{width:min(760px,100%)}
+  .land .item{scroll-margin-top:415px}
+}
 .back,.back[hidden]{display:none}
 @media (max-width:660px){
   body{flex-direction:column;align-items:center;padding:0;gap:0}
@@ -35,25 +42,63 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
   <h2>★ 26.12.24（本轮改动）</h2>
-  <h3>一、显示设置只有一套</h3>
+  <h3>一、字体：屏幕和打印默认一样</h3>
+  <div class="item" data-go="noPhoto"><b>屏幕上：黑体</b><span>Windows 上就是微软雅黑，苹果和安卓用自带的黑体。</span></div>
+  <div class="item" data-go="bkLan"><b>印的书：默认也是黑体</b><span>五种样式都一样，封面、目录、世系图、小传全跟着走。</span></div>
+  <div class="item" data-go="fontMap"><b>大单页、布挂图：默认也是黑体</b><span>最上面可以换字体，下面的图马上跟着变。</span></div>
+  <div class="item" data-go="fontKai"><b>换成楷体的布挂图</b><span>黑体、宋体、楷体三种。只管打印，不影响屏幕。</span></div>
+  <div class="item" data-go="fontSong"><b>做书时选字体</b><span>在「选样式」最下面，和字的大小放一起。这里选的是宋体。</span></div>
+  <div class="item" data-go="fontOrd"><b>下单那一页也能换</b><span>选了哪种，付款页和订单里都写明；再印一份时，用上次那种。</span></div>
+  <h3>二、我的订单</h3>
+  <div class="item" data-go="ordRow"><b>「我的」里加一行</b><span>在名片下面，右边直接写「1 件已寄出」，不点开也知道到哪了。没下过单就只有四个字。</span></div>
+  <div class="item" data-go="orders"><b>一笔一行</b><span>印的什么、几份、到哪一步。两本族谱下的单都在这里，只有自己看得到。</span></div>
+  <div class="item" data-go="ordNew"><b>第一步：已付款</b><span>还没开印，可以取消，全额退款。</span></div>
+  <div class="item" data-go="ordOff"><b>取消前问一遍</b><span>怕点错。取消后还能重新下单。</span></div>
+  <div class="item" data-go="ordMade"><b>第二步：印刷中</b><span>不能取消了，有事找客服。</span></div>
+  <div class="item" data-go="ordSent"><b>第三步：已寄出</b><span>看快递到哪了；收到后点「确认收到」，正式版会弹微信自己的确认框。</span></div>
+  <div class="item" data-go="ordDone"><b>第四步：已收到</b><span>印坏、寄坏找客服重印；也能一键再印一份。</span></div>
+  <div class="item" data-go="ordPay"><b>付款前写清楚三件事</b><span>按现在的内容印、多久寄出、开印后不能退。</span></div>
+  <div class="item" data-go="ordNone"><b>还没有订单时</b><span>说明哪些会记在这里，点「去看看」直接去选。</span></div>
+  <h3>三、横过来看</h3>
+  <div class="item" data-go="landBtn"><b>按钮换成你发的那张图的样子</b><span>一部竖着的手机，旁边一部浅色的横着的手机。还在右下角、打印键上面：右上角已经有三个键，再加就挤了；右下角大拇指也够得着。三个标签都有，点一下横过来，再点竖回来。</span></div>
+  <div class="item" data-go="landAll"><b>全族：最适合横着看</b><span>整张图都在屏幕里，名字比竖着看大一半。</span></div>
+  <div class="item" data-go="landF"><b>直系</b><span>顶部并成一行，底下的栏收起来，地方都留给树。</span></div>
+  <div class="item" data-go="landC"><b>吊线图</b><span>人多、横着排得宽的时候用得上；人少时竖着看更大。</span></div>
+  <div class="item" data-go="landCard"><b>点开一个人</b><span>详情靠右边，左边还看得到树。设置、添加家人也一样。</span></div>
+  <div class="item" data-go="landAdd"><b>横着也能点 ＋ 加人</b><span>去「动态」「我的」或做书时，自动竖回来。</span></div>
+  <h3>四、放大缩小有上限</h3>
+  <div class="item" data-go="zoomMax"><b>最大放到 2 倍</b><span>到头就停，再怎么放都不动。</span></div>
+  <div class="item" data-go="zoomMin"><b>最小缩到正好看全整张图</b><span>不会越缩越小、找不着。三张图、横竖屏都一样。</span></div>
+  <h3>五、女儿下面也能加孩子</h3>
+  <div class="item" data-go="dauAdd"><b>点妹妹下面的 ＋</b><span>直接填外甥、外甥女。姐妹、姑姑、女儿都一样；没成年的不出现。</span></div>
+  <div class="item" data-go="waiAll"><b>全族里接着往下画</b><span>姑姑张建芳的孩子、孙辈，浅色、虚线，不算进 25 人。他们四边也有 ＋，能一直往下加。</span></div>
+  <div class="item" data-go="waiC"><b>吊线图里也有</b><span>同样是浅色、虚线。只在屏幕上看，印出来的大单页、布挂图不带。</span></div>
+  <div class="item" data-go="waiSet"><b>设置里的「女儿的子女」</b><span>默认打开。原来的「亲戚」现在只管姑姑一家和妈妈的娘家画不画在直系里，还是默认关。</span></div>
+  <div class="item" data-go="waiOff"><b>关掉以后</b><span>三张图都不画，录过的还在，打开就回来。</span></div>
+  <h3>六、「几世」统一在左边</h3>
+  <div class="item" data-go="genC"><b>吊线图的几世挪到左边</b><span>和直系、全族一样，也带上了字辈。</span></div>
+  <div class="item" data-go="genPan"><b>往右拖，几世一直贴在左边</b><span>左右拖着看，都知道正在看第几世。</span></div>
+  <h3>七、切标签时节点不再闪</h3>
+  <div class="item" data-go="flash"><b>新加的人只闪一次</b><span>加完以后在三个标签之间来回点，不会再闪。</span></div>
+  <h3>八、显示设置只有一套</h3>
   <div class="item" data-go="Aset"><b>直系、全族里点设置</b><span>原来家族树一套、吊线图一套，现在合成一套，在哪改都一样。</span></div>
   <div class="item" data-go="Cset"><b>吊线图里点设置，是同一个</b><span>字辈栏和世代标尺合成「世代栏」；吊线图的生卒年开关并进「名字下面」。</span></div>
   <div class="item" data-go="mateOff"><b>关掉配偶：直系</b><span>只看本族血亲。</span></div>
   <div class="item" data-go="mateOffC"><b>关掉配偶：吊线图也跟着没了</b><span>「配李氏」这些一起收掉。</span></div>
   <div class="item" data-go="callC"><b>名字下面选「称呼」</b><span>吊线图也写上我该叫他什么，只在屏幕上看，不印出来。</span></div>
   <div class="item" data-go="yrC"><b>名字下面选「生卒年」</b><span>吊线图用汉字数字。选「自动」时，直系写称呼、全族写生卒年、吊线图不写。</span></div>
-  <h3>二、点开一个人，给他加家人</h3>
+  <h3>九、点开一个人，给他加家人</h3>
   <div class="item" data-go="famMe"><b>弹框里只有一行「添加家人」</b><span>右边写着还能加哪几类。出生日期、籍贯、世代、配偶收成了两行，弹框比原来短。</span></div>
   <div class="item" data-go="famPick"><b>点开再选：父母、兄弟姐妹、妻子、子女</b><span>点一行就去填。已经有谁也写在这里，点名字看那个人；已经齐了的那类没有「添加」。</span></div>
   <div class="item" data-go="famAdd"><b>选了妻子</b><span>填名字保存试试：回到「张志明的家人」，新名字标红，可以接着加下一位。</span></div>
   <div class="item" data-go="famWife"><b>媳妇、女婿也一样</b><span>妈妈的父母、兄弟姐妹就是外公外婆、舅舅、姨，算亲戚；加子女就是加进本族。</span></div>
-  <div class="item" data-go="famDau"><b>女儿也一样</b><span>树上女儿下面没有 ＋，她的孩子从这里加，算亲戚。</span></div>
+  <div class="item" data-go="famDau"><b>女儿也一样</b><span>她的孩子从这里加，或者点树上她下面的 ＋，都算亲戚。</span></div>
   <div class="item" data-go="famKid"><b>没成年的孩子</b><span>没有配偶和子女。树上他们下面的 ＋ 也一起收掉了。</span></div>
   <div class="item" data-go="sheet"><b>拨号挪到名字右边</b><span>不用往下滑，一打开就能点。</span></div>
-  <h3>三、关于我们</h3>
+  <h3>十、关于我们</h3>
   <div class="item" data-go="me"><b>「我的」最下面多一行</b><span>「关于我们」，和意见反馈、支持我们放在一起。</span></div>
   <div class="item" data-go="about"><b>点开看公司介绍</b><span>介绍、电话、地址、用户协议、隐私政策、版本号。公司名称、电话、地址都是示例，等你给真实的。</span></div>
-  <h3>四、加号</h3>
+  <h3>十一、加号</h3>
   <div class="item" data-go="sideL"><b>点左边：兄弟姐妹、妻子都能加</b><span>哥哥、姐姐、弟弟、妹妹、妻子，五个选一个。</span></div>
   <div class="item" data-go="sideR"><b>点右边：和左边一模一样</b><span>已经有配偶的，左右都不再出现「妻子 / 丈夫」；没成年的孩子也不出现。</span></div>
   <div class="item" data-go="first"><b>第一个人：上下左右都有 ＋</b><span>上面父母，下面子女，左右同辈。</span></div>
@@ -63,21 +108,21 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="couple"><b>夫妻算一个整体</b><span>左右两个 ＋ 在两人外侧，下面一个在正中间。点妈妈右边这个，提示会写明是「张建军的兄弟姐妹」。</span></div>
   <div class="item" data-go="tipUp"><b>点 ＋ 才出提示：上面</b><span>＋ 旁边先冒出「添加父母」，半秒后弹出表单。标题下面一行写着每一边加谁，正在加的标红。</span></div>
   <div class="item" data-go="tipDown"><b>点 ＋ 才出提示：下面</b><span>「添加子女」。平时不显示，关掉表单就消失。</span></div>
-  <h3>五、头像</h3>
+  <h3>十二、头像</h3>
   <div class="item" data-go="fitF"><b>直系：缩小了也有头像</b><span>原来缩小后只剩名字。现在头像一直在，缩小时头像在左、名字竖着放大。</span></div>
   <div class="item" data-go="fitA"><b>全族：看整张图也有头像</b><span>25 个人都有。</span></div>
   <div class="item" data-go="faceOff"><b>关掉头像，只显示名字</b><span>名字变大一点。直系、全族一起生效。</span></div>
   <div class="item" data-go="Aset"><b>开关在设置的第一行</b><span>默认打开。原来排在很下面，关掉后还会留一个圆圈。</span></div>
-  <h3>六、右上角两个键合成一个</h3>
+  <h3>十三、右上角两个键合成一个</h3>
   <div class="item" data-go="big"><b>正看着近处：键是四个角</b><span>点它，缩小到整张图，键变成「定位」。</span></div>
   <div class="item" data-go="fitF"><b>正看着整张图：键是「定位」</b><span>点它，放大到父母、我和配偶、子女，键又变回四个角。用两根手指缩放，键也会跟着变。</span></div>
   <div class="item" data-go="tabMe"><b>切标签时按钮不再闪</b><span>在「全族」和「直系」之间来回点。原来切过去会先闪一下另一个图标，现在直接就是对的。</span></div>
   <div class="item" data-go="fitA"><b>全族一样</b><span>现在是整张图，点「定位」放大到我。</span></div>
   <div class="item" data-go="openC"><b>吊线图一样</b><span>不会跳到别的标签。</span></div>
-  <h3>七、生日、忌日分成两个功能</h3>
+  <h3>十四、生日、忌日分成两个功能</h3>
   <div class="item" data-go="feed"><b>动态：各是一张卡片</b><span>各有各的「提醒我」，打开一个不影响另一个。最近没有的那张不显示。</span></div>
   <div class="item" data-go="meDays"><b>「我的」：两行、两个开关</b><span>「生日提醒」和「忌日提醒」分开开、分开关。</span></div>
-  <h3>八、版本号改成年月日</h3>
+  <h3>十五、版本号改成年月日</h3>
   <div class="note">就是现在这样，比如 26.12.24。同一天改的都算在那天的版本里，下面的旧版本也按日期重新归好了。</div>
   <h2>26.12.23</h2>
   <h3>字发糊</h3>
@@ -138,7 +183,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
   <div class="item" data-go="firstLeft"><b>还没有父亲，也能先加兄弟姐妹</b><span>加完后，上面自动给父亲留一张「待补」的卡片，点它就能补名字。</span></div>
   <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼」，默认最小；填了出生年份会自动选好。</span></div>
-  <div class="item" data-go="hideDau"><b>女儿和女婿，下边没有 ＋</b><span>中间是姑姑张建芳一家，孩子记在夫家的谱里，要加就点开她，选「添加家人」。</span></div>
+  <div class="item" data-go="hideDau"><b>女儿和女婿，下边也有 ＋</b><span>中间是姑姑张建芳一家，＋ 在两人正中间，加的孩子算亲戚，不计入族谱人数。</span></div>
   <div class="item" data-go="added"><b>「已添加」提示往下挪</b><span>落在三个标签的下面，不再遮住标签。真去加一个人，画面会让开，也不会盖住刚加的人。</span></div>
   <div class="item" data-go="empty"><b>从零开始建谱</b><span>先加自己，马上就是一棵树，点四边的 ＋ 往外长。建好的谱，点最上面的谱名能切换。</span></div>
   <h3>切换族谱</h3>
@@ -181,7 +226,8 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 <script>
 // 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来
 const phone = document.getElementById('phone'), back = document.querySelector('.back');
-document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => { if (innerWidth <= 660) phone.scrollIntoView(); }));
+document.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => { if (innerWidth <= 660) phone.scrollIntoView(); else if (land !== document.body.classList.contains('land')) el.scrollIntoView({ block: land ? 'center' : 'start' }); land = document.body.classList.contains('land'); }));
+let land = false; // 预览横竖一换，清单的位置跟着变，把刚点的那条留在眼前
 document.getElementById('avs').innerHTML = [['m', 1912], ['m', 1950], ['m', 1978], ['m', 1998], ['m', 2015], ['f', 1914], ['f', 1952], ['f', 1980], ['f', 1996], ['f', 2016]].flatMap(([g, b]) => [1, 4].map(n => avatarSVG({ id: g + b + n, name: '', g, b }))).map((x, i, a) => a[(i % 10) * 2 % 10 + (i % 10 >= 5 ? 1 : 0) + (i >= 10 ? 10 : 0)]).join(''); // 头像一览
 back.addEventListener('click', () => scrollTo(0, 0));
 addEventListener('scroll', () => { back.hidden = phone.getBoundingClientRect().top > 100; });

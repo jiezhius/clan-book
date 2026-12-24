@@ -20,7 +20,10 @@ const SEC = [['xu', '谱序', 'write', '为什么修这本谱'], ['fan', '凡例
   ['xun', '家训', 'write', '留给后人的话'], ['photo', '老照片', 'photo', '全家福、老照片'], ['tu', '世系图', 'auto', '五代一张，排不下的接下一页'], ['zhuan', '家人小传', 'auto', '每个人的生卒、配偶、子女和介绍'], ['old', '老谱影印', 'photo', '拍下来的老谱，原样印出来'],
   ['grave', '墓地', 'more', '位置、坐向和怎么走'], ['kin', '亲戚录', 'more', '姑姑、姨、舅舅的小家庭'], ['hou', '后记', 'write', '修完谱想说的话'], ['list', '修谱名单', 'auto', '谁参加了，这是第几本'], ['xuye', '续谱页', 'auto', '留两页空白，以后手写补上']];
 const STY = { lan: ['蓝布精装', '横排简体，左页看图、右页看人，最好读', '蓝布硬壳'], gu: ['古籍线装', '竖排繁体，从右往左翻', '宣纸线装'], zhu: ['朱红锦面', '红底金字，喜庆大方', '锦面精装'], shan: ['淡墨山水', '素净，每人配小头像', '布面精装'], xiang: ['现代相册', '头像、照片放得大', '硬壳精装'] };
-const bk = () => Object.assign(BOOK.bk = BOOK.bk || {}, { text: {}, off: {}, on: {}, style: 'lan', big: false, wai: false, title: BOOK.sur + '氏族谱', date: '2026 年冬修', ...BOOK.bk });
+const FONT = { hei: '黑体', song: '宋体', kai: '楷体' };
+const fontOf = k => k === 'book' ? bk().font : PR.font[k];
+const fontRow = k => `<div class="br"><div><b>字体</b><span>默认跟手机上看到的一样</span></div><span class="seg">${Object.entries(FONT).map(([v, t]) => `<i class="fs-${v}${fontOf(k) === v ? ' on' : ''}" data-act="font:${k}:${v}">${t}</i>`).join('')}</span></div>`; // 每个名字就用它自己的字体写
+const bk = () => Object.assign(BOOK.bk = BOOK.bk || {}, { text: {}, off: {}, on: {}, style: 'lan', font: 'hei', big: false, wai: false, title: BOOK.sur + '氏族谱', date: '2026 年冬修', ...BOOK.bk });
 const pics = () => BOOK.photos = BOOK.photos || [];
 const graves = () => P.filter(p => GRAVES[p.id]);
 const kinHosts = () => [...P.filter(p => (p.rk || []).length || p.rp), ...REL.filter(p => p.rp && REL.some(x => x.spouse === p.id))]; // 后一半：舅妈、姨父自己的父母家
@@ -53,13 +56,13 @@ function sentence(p) { // 蓝布精装：一个人连成一段话，名字单独
 }
 const lineage = () => { const out = []; let ps = [byId[BOOK.root]]; while (ps.length) { out.push(ps.filter(p => !p.blank)); ps = ps.flatMap(kidsOf); } return out; }; // 一世一组，按长幼
 const paras = t => String(t).split(/\n+/).filter(x => x.trim()).map(p => ({ p: p.trim() }));
-const face = p => hasPhoto(p) ? avatarSVG(p) : `<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${p.g === 'm' ? T.male : T.female}"/><text x="20" y="27" text-anchor="middle" font-size="19" fill="#fff" class="serif">${esc(p.name.slice(-1))}</text></svg>`;
+const face = p => hasPhoto(p) ? avatarSVG(p) : `<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${p.g === 'm' ? T.male : T.female}"/><text x="20" y="27" text-anchor="middle" font-size="19" fill="#fff">${esc(p.name.slice(-1))}</text></svg>`;
 // 示例的全家福：前排长辈和孩子，后排站着
 function famPhoto() {
   const ps = near3().all.flatMap(p => [p, partnerOf(p)]).filter(p => p && !p.d && !p.blank && !p.face), age = p => 2026 - (p.b || 1980);
   const front = ps.filter(p => age(p) > 60 || age(p) < 18), back = ps.filter(p => !front.includes(p));
   const row = (r, y, s) => r.map((p, i) => `<g transform="translate(${150 - r.length * 25 * s / 1.5 + i * 50 * s / 1.5 - (40 * s - 50 * s / 1.5) / 2},${y}) scale(${s})">${avatarArt(p).replace(/^<rect[^>]*\/>/, '')}</g>`).join('');
-  return `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#d9cbb2"/><rect y="0" width="300" height="150" fill="#e6dcc8"/><path d="M40,0V150M260,0V150" stroke="#cdbd9f" stroke-width="3"/><rect x="118" y="14" width="64" height="26" fill="#a33a2c"/><text x="150" y="33" text-anchor="middle" font-size="17" fill="#f3dfae" class="serif">家和</text>${row(back, 54, 1.7)}${row(front, 112, 2.2)}</svg>`;
+  return `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#d9cbb2"/><rect y="0" width="300" height="150" fill="#e6dcc8"/><path d="M40,0V150M260,0V150" stroke="#cdbd9f" stroke-width="3"/><rect x="118" y="14" width="64" height="26" fill="#a33a2c"/><text x="150" y="33" text-anchor="middle" font-size="17" fill="#f3dfae">家和</text>${row(back, 54, 1.7)}${row(front, 112, 2.2)}</svg>`;
 }
 const photoArt = f => f.url ? `<img src="${f.url}" alt="">` : f.k === 'fam' ? famPhoto() : oldPhoto(f.k).replace(' class="ph"', '');
 
@@ -77,7 +80,7 @@ function charts(S) {
     if (box) { const h = Math.min((n * 50 + COL) / box, H * 1.35); if (h > H) { RH += (h - H) / rows; H = h; } } // 图占满整页，几世那一栏上下通到边框
     const gap = Math.max(14, Math.min(56, (H * (box || .74) - COL - 20 - n * 36) / Math.max(1, n - 1)));
     const L = layoutTree({ unitW: () => 36, gap, rowH: RH, top: 14, left: 10, base: root.gen, root, kids }), w = L.width + COL, W = box ? Math.max(w, H * box) : w, full = box ? W / box : H, dy = (full - H) / 2;
-    const g = hang(L, { UW: 36, RH, fs: FS, rs: RS, rh: !S.gu, drop: 15, rank: rankIn, spouse: mates, ss: 15, mate: S.gu ? null : (p, sp) => (p.g === 'm' ? '妻' : '夫') + sp.name, f: S.tr, c, nm: p => p.blank ? '□□' : p.name, tail: p => cut(p) ? (x, y) => `<text x="${x}" y="${y + 2}" text-anchor="middle" font-size="15" fill="${T.zibei}" class="serif">${S.tr('接')}{{${p.id}}}${S.tr('页')}</text>` : null });
+    const g = hang(L, { UW: 36, RH, fs: FS, rs: RS, rh: !S.gu, drop: 15, rank: rankIn, spouse: mates, ss: 15, mate: S.gu ? null : (p, sp) => (p.g === 'm' ? '妻' : '夫') + sp.name, f: S.tr, c, nm: p => p.blank ? '□□' : p.name, tail: p => cut(p) ? (x, y) => `<text x="${x}" y="${y + 2}" text-anchor="middle" font-size="15" fill="${T.zibei}">${S.tr('接')}{{${p.id}}}${S.tr('页')}</text>` : null });
     const X = S.gu ? W - COL : COL, cx = S.gu ? W - COL / 2 : COL / 2, col = [...Array(rows).keys()].map(i => { const z = zi(root.gen + i), y = dy + i * RH + (RH - (z ? 72 : 42)) / 2 + 24;
       return `${i ? `<path d="M${S.gu ? X : 0},${dy + i * RH + 6}h${COL}" stroke="${c.line}" stroke-width=".9"/>` : ''}${vtext(GEN[root.gen - 1 + i] + '世', cx, y, 19, c.ink, 600)}${z ? vtext(S.tr(z), cx, y + 48, 19, S.lan ? c.sub : T.zibei) : ''}`; }).join('');
     queue.push(...shown.filter(cut));
@@ -108,9 +111,9 @@ const MAKE = {
 };
 
 // ---------- 分页：先在看不见的页面里排，放不下就换页 ----------
-function build(style, big) {
-  const S = { k: style, big, gu: style === 'gu', lan: style === 'lan' }; S.cn = S.gu || S.lan; S.tr = S.gu ? trText : s => String(s); S.f = S.gu ? s => trText(cnText(s)) : S.lan ? cnText : s => String(s); // cn：汉字数字，书口印书名和页码
-  const host = document.createElement('div'); host.className = `bk ${style}${big ? ' big' : ''} odd ghost`; host.innerHTML = '<div class="bd"></div>'; $('#phone').appendChild(host);
+function build(style, big, font = bk().font) {
+  const S = { k: style, big, font, gu: style === 'gu', lan: style === 'lan' }; S.cn = S.gu || S.lan; S.tr = S.gu ? trText : s => String(s); S.f = S.gu ? s => trText(cnText(s)) : S.lan ? cnText : s => String(s); // cn：汉字数字，书口印书名和页码
+  const host = document.createElement('div'); host.className = `bk ${style} fs-${font}${big ? ' big' : ''} odd ghost`; host.innerHTML = '<div class="bd"></div>'; $('#phone').appendChild(host);
   const bd = host.firstChild, fits = a => { bd.innerHTML = join(a); return bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1; };
   const para = (t, b, more) => `<p class="${b.c || ''}${more ? ' more' : ''}">${b.lead && !more ? `<b>${esc(b.lead)}</b>` : ''}${esc(t)}</p>`;
   // 带 g 的（蓝布精装的小传）排成表：左边一格写几世，右边一人一格
@@ -160,7 +163,7 @@ function build(style, big) {
 // 一页的完整样子。正面（封面、扉页、单数页）和背面（双数页）的书口在两边交替：横排的书正面在右手边，古籍在左手边
 const front = (B, i) => !i || (i % 2 === 1 && i < B.pages.length - 1);
 function pageHTML(B, i, mark = true) {
-  const p = B.pages[i], S = B.S, cls = `bk ${S.k}${S.big ? ' big' : ''} ${front(B, i) ? 'odd' : 'even'}${p.tight ? ' tight' : ''}`, wm = mark && !bk().paid ? `<div class="wm">${`<span>${esc(bk().title)}　预览</span>`.repeat(6)}</div>` : '';
+  const p = B.pages[i], S = B.S, cls = `bk ${S.k} fs-${S.font}${S.big ? ' big' : ''} ${front(B, i) ? 'odd' : 'even'}${p.tight ? ' tight' : ''}`, wm = mark && !bk().paid ? `<div class="wm">${`<span>${esc(bk().title)}　预览</span>`.repeat(6)}</div>` : '';
   if (p.cover || p.back) return `<div class="${cls} cv">${p.cover ? coverSVG(S) : backSVG(S)}${wm}</div>`;
   const t = esc(S.f(bk().title)), n = p.no ? (S.cn ? cnNum(p.no) : p.no) : '', head = p.half ? '' : S.cn ? `<div class="gs"><b>${t}</b><i></i><span>${S.tr(p.sec || '')}</span><em>${n}</em></div>` : `<div class="rh"><span>${t}</span><span>${p.sec || ''}</span></div><div class="fo">${n}</div>`;
   return `<div class="${cls}${p.half ? ' half' : ''}"><div class="fr"></div>${head}<div class="bd${p.flat ? ' flat' : ''}${p.toc ? ' tc' : ''}${p.tb ? ' tb' : ''}${p.ct ? ' cp1' : ''}">${p.s}</div>${wm}</div>`;
@@ -169,22 +172,22 @@ function pageHTML(B, i, mark = true) {
 const BK_HILL = (() => { const w = 370, h = 520, L = [[.60, 16, 3.1, .34, '#8b9896', .5], [.71, 22, 1.3, .72, '#6d7c7b', .5], [.84, 24, 4.2, .24, '#4d5b5b', .55]];
   return `${L.map(([f, a], i) => `<linearGradient id="bkh${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${h * f - a * 2.4}" y2="${h * f + 90}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="bkm${i}"><rect width="${w}" height="${h}" fill="url(#bkh${i})"/></mask>`).join('')}${L.map(([f, a, s, pk, col, op], i) => `<path d="${ridge(w, h, h * f, a, s, pk)}" fill="${col}" opacity="${op}" mask="url(#bkm${i})"/>`).join('')}`; })();
 $('#phone').style.setProperty('--bkHill', `url("${svgURI(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 370 520'>${BK_HILL}</svg>`)}")`);
-const cvText = (s, x, y0, y1, size, fill) => { const cs = [...s], z = Math.min(size, (y1 - y0) / cs.length / 1.18); return cs.map((c, i) => `<text x="${x}" y="${y0 + z + i * z * 1.18}" text-anchor="middle" font-size="${z}" font-weight="600" fill="${fill}" class="serif">${esc(c)}</text>`).join(''); };
+const cvText = (s, x, y0, y1, size, fill) => { const cs = [...s], z = Math.min(size, (y1 - y0) / cs.length / 1.18); return cs.map((c, i) => `<text x="${x}" y="${y0 + z + i * z * 1.18}" text-anchor="middle" font-size="${z}" font-weight="600" fill="${fill}">${esc(c)}</text>`).join(''); };
 const CLOTH2 = `<pattern id="bkC" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4M1 0V4" stroke="#fff" stroke-opacity=".07"/><path d="M0 3H4M3 0V4" stroke="#000" stroke-opacity=".1"/></pattern>`;
 const BROCADE = `<pattern id="bkB" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d9a94f" stroke-opacity=".3" stroke-width="1.1"><path d="M22 2 42 22 22 42 2 22Z"/><path d="M22 10 34 22 22 34 10 22Z"/><circle cx="22" cy="22" r="4.5"/><path d="M0 8 8 0M36 0l8 8M0 36l8 8M44 36l-8 8"/><circle r="5"/><circle cx="44" r="5"/><circle cy="44" r="5"/><circle cx="44" cy="44" r="5"/></g></pattern>`;
 const NAVY = BROCADE.replaceAll('#d9a94f', '#9db4cf').replace('bkB', 'bkN').replace('.3"', '.2"');
 function coverSVG(S) {
   const b = bk(), t = S.f(b.title), d = S.f(b.date), hall = S.tr(BOOK.hall || ''), svg = s => `<svg viewBox="0 0 370 520">${s}</svg>`;
   if (S.k === 'lan') { const z = Math.min(50, 250 / [...t].length); return svg(`<defs>${NAVY}</defs><rect width="370" height="520" fill="#22364f"/><rect width="370" height="520" fill="url(#bkN)"/><path d="M26 0V520" stroke="#0f1c2c" stroke-width="3" opacity=".55"/><path d="M29 0V520" stroke="#fff" stroke-width="1" opacity=".12"/>
-    <g fill="none" stroke="#d9b56a"><path d="M66 150H332M66 ${168 + z * 1.5}H332" stroke-width="1.6"/><path d="M66 155H332M66 ${163 + z * 1.5}H332" stroke-width=".6"/></g><text x="${199 + z * .09}" y="${159 + z * 1.12}" text-anchor="middle" font-size="${z}" letter-spacing="${z * .18}" fill="#ecca82" class="kai">${esc(t)}</text>
-    <text x="201" y="452" text-anchor="middle" font-size="16" letter-spacing="4" fill="#d9b56a" class="serif">${esc(hall)}</text><text x="200" y="476" text-anchor="middle" font-size="13" letter-spacing="2" fill="#d9b56a" class="serif">${esc(d)}</text>`); }
+    <g fill="none" stroke="#d9b56a"><path d="M66 150H332M66 ${168 + z * 1.5}H332" stroke-width="1.6"/><path d="M66 155H332M66 ${163 + z * 1.5}H332" stroke-width=".6"/></g><text x="${199 + z * .09}" y="${159 + z * 1.12}" text-anchor="middle" font-size="${z}" letter-spacing="${z * .18}" fill="#ecca82">${esc(t)}</text>
+    <text x="201" y="452" text-anchor="middle" font-size="16" letter-spacing="4" fill="#d9b56a">${esc(hall)}</text><text x="200" y="476" text-anchor="middle" font-size="13" letter-spacing="2" fill="#d9b56a">${esc(d)}</text>`); }
   if (S.k === 'gu') return svg(`<defs>${CLOTH2}</defs><rect width="370" height="520" fill="#2c4054"/><rect width="370" height="520" fill="url(#bkC)"/>
     <rect x="34" y="34" width="78" height="330" fill="#f2e8d2"/><rect x="39" y="39" width="68" height="320" fill="none" stroke="#2b2520" stroke-width="1.6"/><rect x="43" y="43" width="60" height="312" fill="none" stroke="#2b2520" stroke-width=".6"/>${cvText(t, 73, 62, 338, 44, '#1f1a16')}
     <g stroke="#e9dfc9" stroke-width="1.6"><path d="M340 0V520M340 44H370M340 188H370M340 332H370M340 476H370M340 18H370M340 502H370"/></g>`);
   if (S.k === 'zhu') return svg(`<defs>${BROCADE}</defs><rect width="370" height="520" fill="#8f2a20"/><rect width="370" height="520" fill="url(#bkB)"/><rect x="18" y="18" width="334" height="484" fill="none" stroke="#d9a94f" stroke-width="1.5"/>
-    <rect x="130" y="78" width="110" height="330" fill="#7c2119" stroke="#d9a94f" stroke-width="2"/><rect x="137" y="85" width="96" height="316" fill="none" stroke="#d9a94f" stroke-width=".8"/>${cvText(t, 185, 104, 384, 52, '#efc878')}<text x="185" y="456" text-anchor="middle" font-size="15" letter-spacing="4" fill="#efc878" class="serif">${esc(hall || d)}</text>`);
+    <rect x="130" y="78" width="110" height="330" fill="#7c2119" stroke="#d9a94f" stroke-width="2"/><rect x="137" y="85" width="96" height="316" fill="none" stroke="#d9a94f" stroke-width=".8"/>${cvText(t, 185, 104, 384, 52, '#efc878')}<text x="185" y="456" text-anchor="middle" font-size="15" letter-spacing="4" fill="#efc878">${esc(hall || d)}</text>`);
   if (S.k === 'shan') return svg(`<rect width="370" height="520" fill="#f3eee3"/>${BK_HILL}<circle cx="104" cy="118" r="30" fill="#b9563f" opacity=".5"/>${cvText(t, 282, 60, 300, 46, '#2b2520')}
-    <rect x="268" y="318" width="28" height="28" rx="3" fill="#a33a2c"/><text x="282" y="338.5" text-anchor="middle" font-size="18" fill="#f6efe2" class="serif">${esc(BOOK.sur[0])}</text><text x="44" y="478" font-size="13" letter-spacing="2" fill="#4a4540" class="serif">${esc([hall, d].filter(Boolean).join(' · '))}</text>`);
+    <rect x="268" y="318" width="28" height="28" rx="3" fill="#a33a2c"/><text x="282" y="338.5" text-anchor="middle" font-size="18" fill="#f6efe2">${esc(BOOK.sur[0])}</text><text x="44" y="478" font-size="13" letter-spacing="2" fill="#4a4540">${esc([hall, d].filter(Boolean).join(' · '))}</text>`);
   const fam = pics()[0]; const ys = P.map(p => p.b).filter(Boolean);
   return `<div class="xc"><div class="xp">${fam ? photoArt(fam) : famPhoto()}</div><b>${esc(t)}</b><span>${GEN[maxGen() - 1]}代 ${heads(P)} 人${ys.length ? ` · ${Math.min(...ys)} 年至今` : ''}</span><em>${esc([hall, d].filter(Boolean).join(' · '))}</em></div>`;
 }
@@ -208,7 +211,7 @@ function bkPick() {
   const go2 = { move: 'toast:填写迁徙记录', zi: 'zibei', photo: 'bkPhotos', old: 'pages', grave: 'toast:在已故的人的详情卡里记录墓地', kin: 'toast:在姑姑、妈妈的详情卡里添加' };
   const row = x => { const [k, n, t, d] = x, has = secHas(k), on = secOn(x), edit = t === 'write' ? 'bkWrite:' + k : t === 'photo' ? go2[k] : '';
     return `<div class="br"><div${edit ? ` data-act="${edit}"` : ''}><b>${n}</b><span>${on ? `${num[k]} 页 · ${d}` : d}</span></div>${!has ? `<u data-act="${edit || go2[k]}">${t === 'write' ? '写一篇' : '去添加'} ›</u>` : `${edit ? `<u data-act="${edit}">${t === 'write' ? '修改' : '管理'}</u>` : ''}<span class="sw2${on ? ' on' : ''}" data-act="bkSw:${k}"></span>`}</div>`; };
-  const card = (t, k) => `<div class="card"><div class="ch serif">${t}</div>${k === 'auto' ? `<div class="br"><div data-act="bkCover"><b>封面和目录</b><span>${esc(b.title)} · ${esc(b.date)}</span></div><u data-act="bkCover">修改</u></div>` : ''}${SEC.filter(x => x[2] === k).map(row).join('')}</div>`;
+  const card = (t, k) => `<div class="card"><div class="ch">${t}</div>${k === 'auto' ? `<div class="br"><div data-act="bkCover"><b>封面和目录</b><span>${esc(b.title)} · ${esc(b.date)}</span></div><u data-act="bkCover">修改</u></div>` : ''}${SEC.filter(x => x[2] === k).map(row).join('')}</div>`;
   return `<div class="scroll">${card('自动排好的', 'auto')}${card('自己写的，没写就不印', 'write')}${card('照片', 'photo')}${card('默认不印，要印就打开', 'more').replace(/<\/div>$/, `<div class="br"><div><b>女儿的孩子</b><span>${waiHas() ? '画进世系图，也写小传' : '有的话画进世系图，也写小传'}</span></div>${waiHas() ? `<span class="sw2${b.wai ? ' on' : ''}" data-act="bkWai"></span>` : '<u data-act="toast:在女儿的详情卡里，点「她的小家庭」添加">去添加 ›</u>'}</div></div>`)}</div><div class="bfoot">${btns([`下一步：选样式（共 ${B.pages.length} 页）`, 'bkStep:2', 1])}</div>`;
 }
 ACT.bkSw = k => { const b = bk(), x = SEC.find(s => s[0] === k), m = x[2] === 'more' ? b.on : b.off; m[k] = !m[k]; drawBook(); };
@@ -235,11 +238,12 @@ function bkStyle() {
   const card = (k, [n, d, z]) => { const B = build(k, b.big), at = t => B.pages.findIndex(p => p.sec === t && (t !== '世系图' || p.ct || k !== 'lan')), th = i => `<div class="th">${pageHTML(B, Math.max(i, 1), false)}</div>`, w = k === 'lan';
     return `<div class="${w ? 'wide' : ''}${b.style === k ? ' on' : ''}" data-act="bkSty:${k}">${w ? `<div class="three"><div class="th">${pageHTML(B, 0, false)}</div><div class="open">${th(at('世系图'))}${th(at('家人小传'))}</div></div>` : `<div class="two">${th(at('家人小传'))}<div class="th">${pageHTML(B, 0, false)}</div></div>`}<b>${n}</b><span>${d}</span><span>${z}</span></div>`; };
   return `<div class="scroll"><div class="sty">${Object.entries(STY).map(([k, v]) => card(k, v)).join('')}</div>
-    <div class="card"><div class="br"><div><b>字的大小</b><span>大字版给老人看，页数会多一些</span></div><span class="seg">${[['', '标准'], ['1', '大字']].map(([v, t]) => `<i class="${!!v === b.big ? 'on' : ''}" data-act="bkBig:${v}">${t}</i>`).join('')}</span></div></div></div>
+    <div class="card">${fontRow('book')}<div class="br"><div><b>字的大小</b><span>大字版给老人看，页数会多一些</span></div><span class="seg">${[['', '标准'], ['1', '大字']].map(([v, t]) => `<i class="${!!v === b.big ? 'on' : ''}" data-act="bkBig:${v}">${t}</i>`).join('')}</span></div></div></div>
     <div class="bfoot">${btns(['下一步：翻开看看', 'bkStep:3', 1])}</div>`;
 }
 const fitThumbs = el => el.querySelectorAll('.th').forEach(t => { t.firstChild.style.transform = `scale(${t.clientWidth / 370})`; });
 ACT.bkSty = k => { bk().style = k; BK.i = 0; document.querySelectorAll('.sty>div').forEach(e => e.classList.toggle('on', e.dataset.act === 'bkSty:' + k)); };
+ACT.font = a => { const [k, v] = a.split(':'); if (k !== 'book') { PR.font[k] = v; return k === 'map' ? ACT.map() : ACT.cloth(); } bk().font = v; $('#sheet').classList.contains('on') ? ACT.bkPrint() : drawBook(); };
 ACT.bkBig = v => { bk().big = !!v; BK.i = 0; drawBook(); };
 
 function bkView() {
@@ -267,51 +271,92 @@ window.addEventListener('resize', () => { if (tab === 'book' && BK.step === 3) s
 
 // ---------- 导出和打印：右下角的键 ----------
 // 三种：纸质的装订成书、纸质的大单页、布艺的布挂图。后两种印的都是一整张吊线图，显示什么跟着「显示设置」走（称呼不印）
-const paperSVG = () => { const s = C.sheet(1.414); return `<svg class="pp" viewBox="0 0 ${s.w} ${s.h}">${s.svg}</svg>`; };
+const paperSVG = () => { const s = C.sheet(1.414); return `<svg class="pp fs-${PR.font.map}" viewBox="0 0 ${s.w} ${s.h}">${s.svg}</svg>`; };
 function clothSVG() { // 布挂图：上下两根木杆，上面一根挂绳
   const s = C.sheet(1.5), w = s.w, h = s.h, u = w / 100, rod = (y, t) => `<rect x="${-5 * u}" y="${y}" width="${w + 10 * u}" height="${t}" rx="${t / 2}" fill="#6a4326"/><rect x="${-5 * u}" y="${y + t * .18}" width="${w + 10 * u}" height="${t * .16}" fill="#fff" opacity=".22"/>`;
-  return `<svg class="cl2" viewBox="${-7 * u} ${-22 * u} ${w + 14 * u} ${h + 28 * u}"><defs><pattern id="clothW" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1.2H5M1.2 0V5" stroke="#8a6a3c" stroke-opacity=".2"/><path d="M0 3.7H5M3.7 0V5" stroke="#fff" stroke-opacity=".28"/></pattern></defs>
+  return `<svg class="cl2 fs-${PR.font.cloth}" viewBox="${-7 * u} ${-22 * u} ${w + 14 * u} ${h + 28 * u}"><defs><pattern id="clothW" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1.2H5M1.2 0V5" stroke="#8a6a3c" stroke-opacity=".2"/><path d="M0 3.7H5M3.7 0V5" stroke="#fff" stroke-opacity=".28"/></pattern></defs>
     <path d="M${12 * u} ${-2 * u}L${w / 2} ${-20 * u}L${w - 12 * u} ${-2 * u}" fill="none" stroke="#8c2f22" stroke-width="${1.1 * u}" stroke-linejoin="round"/><rect width="${w}" height="${h}" fill="#ecdfc2"/><rect width="${w}" height="${h}" fill="url(#clothW)"/>
     <g transform="translate(${w * .035} ${h * .035}) scale(.93)">${s.svg.replaceAll('#f4eee2', '#ecdfc2')}</g>${rod(-3.4 * u, 5 * u)}${rod(h - 1.6 * u, 6 * u)}</svg>`;
 }
-ACT.export = () => { const B = build(bk().style, bk().big), n = (BOOK.orders || []).length;
+ACT.export = () => { const B = build(bk().style, bk().big), n = ORDERS.length;
   show(title('导出和打印') + `<div class="kindT">纸质</div><div class="two2"><div data-act="book1"><div class="pic"><div class="th">${pageHTML(B, 0, false)}</div></div><b>装订成书</b><span>世系图加小传</span></div>
     <div data-act="map"><div class="pic">${paperSVG()}</div><b>大单页</b><span>全家在一张大纸上</span></div></div>
-    <div class="kindT">布艺</div><div class="one1" data-act="cloth"><div class="pic">${clothSVG()}</div><div><b>布挂图</b><span>配木杆和挂绳，过年挂出来，平时卷起来收好</span></div></div>${n ? `<div class="lnk" data-act="orders"><b>我的订单</b><span>${n} 笔</span><em>›</em></div>` : ''}`); fitThumbs($('#sheet')); };
-ACT.map = () => show(title('大单页', '全家人在一张大纸上') + `<div class="prev">${paperSVG()}</div><div class="rows">
+    <div class="kindT">布艺</div><div class="one1" data-act="cloth"><div class="pic">${clothSVG()}</div><div><b>布挂图</b><span>配木杆和挂绳，过年挂出来，平时卷起来收好</span></div></div>${n ? `<div class="lnk" data-act="orders"><b>我的订单</b><span>${ordNow() || n + ' 笔'}</span><em>›</em></div>` : ''}`); fitThumbs($('#sheet')); };
+ACT.map = () => show(title('大单页', '全家人在一张大纸上') + fontRow('map') + `<div class="prev">${paperSVG()}</div><div class="rows">
   ${row3('保存高清图片', '存到手机相册，可以发给家人', 'toast:高清图片已存到手机相册', '免费')}
   ${row3('保存打印文件', 'PDF，拿去打印店就能印', 'toast:PDF 已生成，可以转发或下载', '免费')}
   ${row3('帮我印好寄到家', '选纸的大小和份数', 'print')}</div>` + btns(['返回', 'export']));
 // 纸和布的大小：[名字, 短边, 长边（毫米）, 说明]。布的尺寸先按常见整数写，等和印厂定
 const SIZES = { map: [['A3', 297, 420, '两张 A4 纸大'], ['A2', 420, 594, '四张 A4 纸大'], ['A1', 594, 841, '八张 A4 纸大']], cloth: [['小幅', 600, 900, '60×90 厘米'], ['中幅', 800, 1200, '80×120 厘米'], ['大幅', 1000, 1500, '100×150 厘米']] };
 const UNIT = { book: '本', map: '份', cloth: '幅' };
-const PR = { kind: 'map', size: {}, n: 1, addr: false };
+const PR = { kind: 'map', size: {}, font: { map: 'hei', cloth: 'hei' }, n: 1, addr: false };
 // 每种大小印出来名字有多高；推荐最小的、名字够 1 厘米的那种，人越多推荐得越大
 const sizes = k => { const s = C.sheet(k === 'cloth' ? 1.5 : 1.414), a = SIZES[k].map(([n, w, h, d]) => ({ n, w, h, d, mm: s.mm(w, h) })), best = a.find(x => x.mm >= 10) || a[a.length - 1]; return { wide: s.wide, a, best, now: a.find(x => x.n === PR.size[k]) || best }; };
 const sizeRows = k => { const { wide, a, best, now } = sizes(k), z = 40 / a[2].h; return `<div class="mats">${a.map(x => { const w = x.w * z, h = x.h * z; return `<div class="${x === now ? 'on' : ''}" data-act="size:${x.n}"><i><u class="${k === 'cloth' ? 'cloth' : ''}" style="width:${wide ? h : w}px;height:${wide ? w : h}px"></u></i><div><b>${x.n}${x === best ? '<em>推荐</em>' : ''}</b><span>${x.d}，名字 ${(x.mm / 10).toFixed(1)} 厘米高</span></div></div>`; }).join('')}</div>`; };
 ACT.print = () => { PR.kind = 'map'; show(title('选纸的大小') + sizeRows('map') + cntRow('印几份') + btns(['返回', 'map'], ['下一步', 'addr', 1])); };
-ACT.cloth = () => { PR.kind = 'cloth'; show(title('布挂图', '配好木杆和挂绳，寄到就能挂') + `<div class="prev">${clothSVG()}</div>` + sizeRows('cloth') + cntRow('做几幅') + `<div class="alt" data-act="toast:PDF 已生成，可以转发或下载">想自己找店做？免费存打印文件 ›</div>` + btns(['返回', 'export'], ['下一步', 'addr', 1])); };
+ACT.cloth = () => { PR.kind = 'cloth'; show(title('布挂图', '配好木杆和挂绳，寄到就能挂') + fontRow('cloth') + `<div class="prev">${clothSVG()}</div>` + sizeRows('cloth') + cntRow('做几幅') + `<div class="alt" data-act="toast:PDF 已生成，可以转发或下载">想自己找店做？免费存打印文件 ›</div>` + btns(['返回', 'export'], ['下一步', 'addr', 1])); };
 const again = () => ({ book: ACT.bkPrint, map: ACT.print, cloth: ACT.cloth })[PR.kind]();
 ACT.size = n => { PR.size[PR.kind] = n; again(); };
 const cntRow = t => `<div class="cnt"><b>${t}</b><span data-act="cnt:-1">－</span><em>${PR.n}</em><span data-act="cnt:1">＋</span></div>`;
 ACT.cnt = d => { PR.n = Math.min(99, Math.max(1, PR.n + +d)); again(); };
-ACT.bkPrint = () => { PR.kind = 'book'; const b = bk(), B = build(b.style, b.big), [n, , z] = STY[b.style]; show(title('印成书寄到家') + `<div class="ord"><div class="th">${pageHTML(B, 0, false)}</div><div><b>${esc(b.title)}</b><span>${n} · ${z}</span><span>16 开，${B.pages.length} 页${b.big ? '，大字版' : ''}</span></div></div>` + cntRow('印几本') + btns(['返回', 'close'], ['下一步', 'addr', 1])); fitThumbs($('#sheet')); };
-const what = () => PR.kind === 'book' ? `《${bk().title}》${STY[bk().style][0]} · ${PR.n} 本` : `${BOOK.sur}氏世系图 · ${PR.kind === 'cloth' ? '布挂图' : '大单页'} ${sizes(PR.kind).now.n} · ${PR.n} ${UNIT[PR.kind]}`;
+ACT.bkPrint = () => { PR.kind = 'book'; const b = bk(), B = build(b.style, b.big), [n, , z] = STY[b.style]; show(title('印成书寄到家') + `<div class="ord"><div class="th">${pageHTML(B, 0, false)}</div><div><b>${esc(b.title)}</b><span>${n} · ${z}</span><span>16 开，${B.pages.length} 页${b.big ? '，大字版' : ''}</span></div></div>` + fontRow('book') + cntRow('印几本') + btns(['返回', 'close'], ['下一步', 'addr', 1])); fitThumbs($('#sheet')); };
+const whats = () => PR.kind === 'book' ? [`《${bk().title}》`, `${STY[bk().style][0]} · ${FONT[bk().font]} · ${PR.n} 本`] : [`${BOOK.sur}氏世系图`, `${PR.kind === 'cloth' ? '布挂图' : '大单页'} ${sizes(PR.kind).now.n} · ${FONT[PR.font[PR.kind]]} · ${PR.n} ${UNIT[PR.kind]}`], what = () => whats().join(' ');
 const PRICE = '<div class="ln"><em>价格</em><b>待定</b></div>';
-ACT.addr = () => show(title('寄到哪里') + `<div class="rows">${PR.addr ? row3(esc(byId[ME].name) + ' ' + byId[ME].phone, '山东省潍坊市示例路 1 号', 'addrPick') : row3('＋ 选择收货地址', '用微信里存好的地址', 'addrPick')}</div>
-  <div class="ln"><em>要印的</em><b>${esc(what())}</b></div>${PRICE}` + btns(['返回', { book: 'bkPrint', map: 'print', cloth: 'cloth' }[PR.kind]], ['去付款', 'printPay', 1]));
+ACT.addr = () => show(title('寄到哪里', esc(what())) + `<div class="rows near">${PR.addr ? row3(esc(byId[ME].name) + ' ' + byId[ME].phone, ME_ADDR, 'addrPick') : row3('＋ 选择收货地址', '用微信里存好的地址', 'addrPick')}</div>
+  <div class="ln duo"><div><em>价格</em><b>待定</b></div><div><em>付款后多久寄出</em><b>待定</b></div></div>
+  <div class="note pin">按现在的内容印。开印前可以取消；开印后不能退，印坏、寄坏免费重印。</div>` + btns(['返回', { book: 'bkPrint', map: 'print', cloth: 'cloth' }[PR.kind]], ['去付款', 'printPay', 1]));
 ACT.addrPick = () => { PR.addr = true; ACT.addr(); };
-const order = (t, s) => (BOOK.orders = BOOK.orders || []).unshift({ t, s });
-ACT.printPay = () => { if (!PR.addr) return toast('请先选择收货地址'); order(what(), '等印刷厂接单'); show(title('下单好了', '印好、寄出时用微信通知你') + `<div class="ln"><em>要印的</em><b>${esc(what())}</b></div>` + btns(['看订单', 'orders'], ['知道了', 'close', 1])); };
+// ---------- 我的订单：跟着人走，不跟着哪一本族谱走。没付款的不算下单，所以只有四步 ----------
+const STEP = ['已付款', '印刷中', '已寄出', '已收到'], today = () => VER.slice(3).replace('.', '-');
+const ME_ADDR = '山东省潍坊市示例路 1 号';
+// k 印的什么，u 哪一本族谱，y 书的样式，z 大小，f 字体，at 每一步的日子（有几个就走到第几步），off 取消了
+const seedOrders = () => [
+  { no: '261214001', k: 'book', u: 'zhang', y: 'lan', t: '《张氏族谱》', f: 'hei', d: '蓝布精装 · 黑体 · 2 本', at: ['12-14', '12-16', '12-22'] },
+  { no: '261221001', k: 'cloth', u: 'zhang', z: '中幅', t: '张氏世系图', f: 'hei', d: '布挂图 中幅 · 黑体 · 1 幅', at: ['12-21', '12-23'] },
+  { no: '261102001', k: 'map', u: 'zhang', z: 'A2', t: '张氏世系图', f: 'hei', d: '大单页 A2 · 黑体 · 1 份', at: ['11-02', '11-03', '11-06', '11-09'] },
+];
+let ORDERS = seedOrders();
+const ordSt = o => o.k === 'pdf' ? '已完成' : o.off ? '已取消' : STEP[o.at.length - 1];
+const ordNow = () => { const n = s => ORDERS.filter(o => ordSt(o) === s).length, a = n('已寄出'), b = n('已付款') + n('印刷中'); return a ? `${a} 件已寄出` : b ? `${b} 件在做` : ''; }; // 「我的」里那一行右边的字：有寄出的先说寄出的
+const order = o => { const d = today(), n = ORDERS.filter(x => x.no.startsWith('26' + d.replace('-', ''))).length + 1; ORDERS.unshift({ no: '26' + d.replace('-', '') + String(n).padStart(3, '0'), u: BOOK.k, at: [d], ...o }); };
+const CV = { lan: ['#22364f', '#ecca82'], gu: ['#2c4054', '#f2e8d2'], zhu: ['#8f2a20', '#efc878'], shan: ['#f3eee3', '#a33a2c'], xiang: ['#fff', '#8a7a66'] };
+const TREE = '<path d="M22 14V19M12 24V19H32V24M12 30V35M7 40V35H17V40M32 30V40" fill="none" stroke="#a89a86" stroke-width="1"/><g fill="#a33a2c"><rect x="18" y="8" width="8" height="6" rx="1"/><rect x="8" y="24" width="8" height="6" rx="1"/><rect x="28" y="24" width="8" height="6" rx="1"/><rect x="4" y="40" width="6" height="6" rx="1"/><rect x="14" y="40" width="6" height="6" rx="1"/><rect x="29" y="40" width="6" height="6" rx="1"/></g>';
+const ordPic = o => `<svg class="opic" viewBox="0 0 44 56">${o.k === 'map' ? `<rect x="1" y="2" width="42" height="52" fill="#fbf7ee" stroke="#d8ccb6"/>${TREE}` : o.k === 'cloth' ? `<path d="M10 5L22 .8L34 5" fill="none" stroke="#8c2f22"/><rect x="3" y="5" width="38" height="47" fill="#ecdfc2"/>${TREE}<rect y="3.6" width="44" height="3" rx="1.5" fill="#6a4326"/><rect y="50.5" width="44" height="3.4" rx="1.7" fill="#6a4326"/>`
+  : (([a, b]) => `<rect x="2" y="1" width="40" height="54" rx="1.5" fill="${a}" stroke="#d8ccb6" stroke-width=".6"/><path d="M6.5 1V55" stroke="#000" stroke-opacity=".25"/><path d="M13 16H37M13 31H37" stroke="${b}" stroke-width=".9"/><text x="25" y="28" text-anchor="middle" font-size="12" font-weight="600" fill="${b}">${esc(o.t[1])}</text>`)(CV[o.y])}</svg>`;
+ACT.orders = () => show(title('我的订单') + (ORDERS.length ? ORDERS.map(o => `<div class="od" data-act="ord:${o.no}">${ordPic(o)}<div><b>${esc(o.t)}</b><span>${esc(o.d)}</span></div><u class="${ordSt(o) === '已寄出' ? 'hot' : ''}">${ordSt(o)}</u><em>›</em></div>`).join('') : '<div class="note">还没有订单。印书、印大单页、做布挂图寄到家，或者买整本 PDF，都会记在这里。</div>')
+  + (tab !== 'tree' ? btns(...(ORDERS.length ? [['完成', 'close', 1]] : [['完成', 'close'], ['去看看', 'export', 1]])) : btns(['返回', 'export'], ['完成', 'close', 1])));
+const ordOf = no => ORDERS.find(o => o.no === no);
+const ordShow = () => { if (tab === 'me') renderMe(); }; // 状态变了，「我的」那一行跟着变
+const more = (t, d, act) => `<div class="lnk" data-act="${act}"><b>${t}</b><span>${d}</span><em>›</em></div>`;
+ACT.ord = no => { const o = ordOf(no), n = o.at.length, pdf = o.k === 'pdf';
+  const [h, sub] = pdf ? ['PDF 做好了', '随时可以再存一次'] : o.off ? ['已取消', '钱会原路退回微信'] : [['等着开印', '开印了会用微信通知你'], ['正在印', '寄出时会用微信通知你'], ['已经寄出', '收到以后，点一下「确认收到」'], ['已经收到', '印坏、寄坏的，找客服免费重印']][n - 1];
+  show(title(h, sub) + (pdf || o.off ? '' : `<div class="stp">${STEP.map((t, i) => `<div class="${i < n ? 'on' : ''}${i === n - 1 ? ' now' : ''}"><i></i><b>${t}</b><span>${o.at[i] || ''}</span></div>`).join('')}</div>`)
+    + `<div class="od flat">${ordPic(o)}<div><b>${esc(o.t)}</b><span>${esc(o.d)}</span></div></div>`
+    + (n === 3 && !pdf ? more('看快递到哪了', '示例快递 尾号 0001', 'toast:打开快递进度') : '') + (n === 1 && !pdf && !o.off ? more('取消订单', '开印前可以，全额退款', 'ordOff:' + no) : '')
+    + (pdf || o.off ? '' : `<div class="ln"><em>寄到</em><b>${esc(BOOKS.zhang.byId[BOOKS.zhang.me].name)} ${mask(BOOKS.zhang.byId[BOOKS.zhang.me].phone)}</b><span>${ME_ADDR}</span></div>`)
+    + more('找客服', '自动带上这笔订单', 'toast:打开微信客服聊天，已带上这笔订单')
+    + `<div class="note">价格待定 · ${o.at[0].replace('-', ' 月 ').replace(/^0/, '').replace(' 0', ' ')} 日付款 · 订单号 ${no}</div>`
+    + btns(['返回', 'orders'], ...(pdf ? [['再存一次', 'ordPdf', 1]] : o.off ? [['重新下单', 'ordAgain:' + no, 1]] : n === 3 ? [['确认收到', 'ordGot:' + no, 1]] : n === 4 ? [['再印一份', 'ordAgain:' + no, 1]] : [['知道了', 'close', 1]]))); };
+ACT.ordGot = no => { ordOf(no).at.push(today()); ordShow(); ACT.ord(no); toast('已确认收到'); }; // 正式版先弹微信自己的确认收货框，确认了才算
+ACT.ordOff = no => show(title('取消这笔订单？', '钱会原路退回微信') + `<div class="ln"><b>${esc(ordOf(no).t)}</b><span>${esc(ordOf(no).d)}</span></div>` + btns(['先不取消', 'ord:' + no], ['取消订单', 'ordOff2:' + no, 1]));
+ACT.ordOff2 = no => { ordOf(no).off = true; ordShow(); ACT.ord(no); };
+ACT.ordPdf = () => pdfDone();
+ACT.ordAgain = no => { const o = ordOf(no); if (BOOK.k !== o.u) ACT.book(o.u); PR.kind = o.k; PR.n = 1; if (o.k === 'book') Object.assign(bk(), { style: o.y, font: o.f }); else { PR.size[o.k] = o.z; PR.font[o.k] = o.f; } again(); }; // 按族谱现在的内容重新印
+ACT.printPay = () => { if (!PR.addr) return toast('请先选择收货地址'); const [t, d] = whats(); order({ k: PR.kind, t, d, f: fontOf(PR.kind), ...(PR.kind === 'book' ? { y: bk().style } : { z: sizes(PR.kind).now.n }) }); ordShow(); show(title('下单好了', '开印、寄出时用微信通知你') + `<div class="ln"><em>要印的</em><b>${esc(what())}</b></div>` + `<div class="note">在「我的」→「我的订单」里，随时能看做到哪一步了。</div>` + btns(['看订单', 'ord:' + ORDERS[0].no], ['知道了', 'close', 1])); };
 ACT.bkPdf = () => bk().paid ? pdfDone() : show(title('存整本 PDF', '去掉每页的水印，自己存着或拿去打印') + `<div class="ln"><em>要存的</em><b>《${esc(bk().title)}》${STY[bk().style][0]}，${BK.B.pages.length} 页</b></div>${PRICE}` + btns(['取消', 'close'], ['去付款', 'pdfPay', 1]));
 const pdfDone = () => show(title('PDF 做好了', '水印已经去掉') + `<div class="rows">${row3('存到手机', '文件比较大，建议连着 Wi-Fi', 'toast:PDF 已保存到手机')}${row3('发给家人', '在微信里转发', 'toast:选择要转发的聊天')}</div>` + btns(['完成', 'close', 1]));
-ACT.pdfPay = () => { bk().paid = true; order(`《${bk().title}》整本 PDF`, '已完成'); drawBook(); pdfDone(); };
-ACT.orders = () => show(title('我的订单') + (BOOK.orders || []).map(o => `<div class="ln"><b>${esc(o.t)}</b><span>${o.s}</span></div>`).join('') + btns(['返回', tab === 'book' ? 'close' : 'export'], ['完成', 'close', 1]));
+ACT.pdfPay = () => { bk().paid = true; order({ k: 'pdf', y: bk().style, f: bk().font, t: `《${bk().title}》`, d: `整本 PDF · ${STY[bk().style][0]} · ${FONT[bk().font]}` }); ordShow(); drawBook(); pdfDone(); };
 
 // ---------- 验收页直达的场景 ----------
+document.addEventListener('click', e => { if (e.target.closest('[data-go]')) { PR.font = { map: 'hei', cloth: 'hei' }; if (BOOKS.zhang.bk) BOOKS.zhang.bk.font = 'hei'; } }, true); // 点别的场景，字体先回到默认
+const fontAt = (k, f) => () => { if (k === 'book') { SCENE.bk2(); ACT.font('book:' + f); $('#pgBook .scroll').scrollTop = 1e4; } else mine(() => ACT.font(k + ':' + f))(); };
 const inBook = f => mine(() => { ACT.book1(); f(); });
 const bookAt = (k, sec, big) => inBook(() => { const b = bk(); b.style = k; b.big = !!big; BK.step = 3; drawBook(); if (sec) { const t = BK.B.toc.find(x => x[0] === sec); BK.i = t ? t[1] + 2 : 0; showPage(0); } });
+const withOrd = (f, a) => () => { closeSheet(); ORDERS = a ? a() : seedOrders(); undo = () => { ORDERS = seedOrders(); }; setTab('me'); f(); };
+const ordAt = (at, off) => () => [{ ...seedOrders()[0], no: '261224001', at, off }, ...seedOrders()];
 Object.assign(SCENE, {
+  fontBook: fontAt('book', 'hei'), fontSong: fontAt('book', 'song'), fontMap: fontAt('map', 'hei'), fontKai: fontAt('cloth', 'kai'), fontOrd: inBook(() => { BK.step = 3; drawBook(); ACT.bkPrint(); }),
+  ordRow: withOrd(() => {}), orders: withOrd(() => ACT.orders()), ordNew: withOrd(() => ACT.ord('261224001'), ordAt(['12-24'])), ordMade: withOrd(() => ACT.ord('261221001')), ordSent: withOrd(() => ACT.ord('261214001')), ordDone: withOrd(() => ACT.ord('261102001')), ordOff: withOrd(() => ACT.ordOff('261224001'), ordAt(['12-24'])), ordNone: withOrd(() => ACT.orders(), () => []), ordPay: mine(() => { PR.kind = 'cloth'; PR.addr = true; PR.n = 1; ACT.addr(); }),
   outKey: mine(() => {}), export: mine(() => ACT.export()), map: mine(() => ACT.map()), print: mine(() => ACT.print()), cloth: mine(() => ACT.cloth()), bk1: inBook(() => {}), bk2: inBook(() => { BK.step = 2; drawBook(); }), bkLan: bookAt('lan'), bkLanTu: bookAt('lan', '世系图'), bkLanRen: bookAt('lan', '家人小传'), bkWai: inBook(() => { const b = bk(), w = b.wai; b.wai = true; undo = () => { b.wai = w; }; b.style = 'lan'; b.big = false; BK.step = 3; drawBook(); BK.i = BK.B.toc.find(x => x[0] === '世系图')[1] + 2; showPage(0); }), bkGu: bookAt('gu'), bkGuTu: bookAt('gu', '世系图'), bkZhu: bookAt('zhu', '谱序'), bkShan: bookAt('shan', '家人小传'), bkXiang: bookAt('xiang', '家人小传'),
   bkTu: bookAt('zhu', '世系图'), bkBig: bookAt('gu', '世系图', true), bkWrite: inBook(() => ACT.bkWrite('hou')), bkBuy: inBook(() => { bk().style = 'gu'; BK.step = 3; drawBook(); ACT.bkPrint(); }), bkPdf: inBook(() => { bk().paid = false; BK.step = 3; drawBook(); ACT.bkPdf(); }),
 });
