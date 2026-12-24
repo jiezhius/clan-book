@@ -4,11 +4,7 @@ const CHEV = '<svg class="chev" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.
 document.getElementById('app').outerHTML = `<div class="phone bg-dawn" id="phone">
   <div class="art" id="art"></div>
   <div class="nav"><span class="goback" data-act="bkBack"><svg viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4"/></svg></span><span class="ttl" id="ttl" data-act="books"><svg class="seal-logo" viewBox="0 0 24 24">
-      <filter id="sealRough"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
-      <filter id="sealWear"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -9 6.2"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-      <g filter="url(#sealRough)"><rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill="#a33a2c"/>
-      <text x="12" y="17.6" text-anchor="middle" font-size="15" font-weight="700" fill="#f6efe2" id="sealT">张</text></g>
-      <rect x="1" y="1" width="22" height="22" fill="#f4eee2" filter="url(#sealWear)" opacity=".55"/>
+      <rect x="1" y="1" width="22" height="22" rx="4" fill="#a33a2c"/><text x="12" y="17.3" text-anchor="middle" font-size="15" font-weight="700" fill="#fbf5e9" id="sealT">张</text>
     </svg><span class="t">张氏族谱</span>${CHEV}</span><div class="capsule">···<i></i>◎</div></div>
   <div class="pg on" id="pgTree">
   <div class="head">
@@ -176,8 +172,8 @@ const rankOf = p => { if (!p.father || !p.g) return p.rank || '';
 // ---------- 宣纸配色 ----------
 const T = {
   line: 'var(--line)', band: 'var(--band)', bandInk: 'var(--bandInk)', zibei: '#a33a2c', rule: 'var(--rule)', // 跟着背景变的几个颜色写在 app.css「背景」那一段
-  cardFill: 'rgba(255,251,242,.94)', cardStroke: 'var(--cardBd)', deadFill: 'var(--dead)', name: '#2b2520', nameDead: '#6f655a', sub: '#8b8072', accent: '#a33a2c',
-  male: '#55707d', female: '#9c6670', dead: '#aa9e8f', avInk: '#fff',
+  cardFill: 'rgba(255,251,242,.94)', cardStroke: 'var(--cardBd)', deadFill: 'var(--dead)', name: '#2b2520', nameDead: '#5f564b', sub: '#74685a', accent: '#a33a2c',
+  male: '#55707d', female: '#9c6670', dead: '#887d6f', avInk: '#fff',
   cInk: '#2b2520', cSub: '#6f655a', cLine: '#5a4e44', cTitle: '#2b2520' };
 
 const SOFT = devicePixelRatio < 1.5; // 普通清晰度的屏：一个噪点就占一整个像素，会把小字搅花，纸纹减淡一半
@@ -433,7 +429,7 @@ const A = (() => {
       <rect class="frame" width="${CW}" height="${CH}" rx="10" fill="${dead ? T.deadFill : T.cardFill}" stroke="${me ? T.accent : T.cardStroke}" stroke-width="${me ? 2 : 1}"/>
       ${ph ? face(CW / 2, 27, 34) : ''}
       <text x="${CW / 2}" y="${ph ? 62 : 43}" text-anchor="middle" font-size="${ph ? (n > 3 ? 15 : 16) : n > 3 ? Math.floor(62 / n) : 19}" font-weight="600" fill="${ink}" class="nm">${esc(p.name)}</text>
-      <text class="yr" x="${CW / 2}" y="${ph ? 79 : 65}" text-anchor="middle" font-size="12" fill="${T.sub}">${yrs(p)}</text>
+      <text class="yr" x="${CW / 2}" y="${ph ? 79 : 65}" text-anchor="middle" font-size="12" fill="${dead ? T.nameDead : T.sub}">${yrs(p)}</text>
       <text class="cl" x="${CW / 2}" y="${ph ? 79 : 65}" text-anchor="middle" font-size="${p.call.length > 5 ? 10 : p.call.length > 4 ? 12 : 14}" font-weight="500" fill="${T.accent}">${esc(callOf(p))}</text>
       ${claimed(p) && TS.seal ? `<rect x="${CW - 17}" y="4" width="13" height="13" rx="2" fill="${T.accent}"/><text x="${CW - 10.5}" y="13.8" text-anchor="middle" font-size="9" fill="#fff">认</text>` : ''}
       ${me ? `<rect x="-5" y="-7" width="19" height="15" rx="3" fill="${T.accent}"/><text x="4.5" y="4.3" text-anchor="middle" font-size="10.5" fill="#fff">${ta(p)}</text>` : ''}

@@ -9,12 +9,12 @@ body{font-family:var(--hei);color:#2a2420}
   width:375px;height:760px;flex:none;background:var(--bg);color:var(--ink);border-radius:26px;overflow:hidden;position:relative;border:8px solid #1c1c1c;display:flex;flex-direction:column}
 .nav{height:50px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
 .nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
-.capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid var(--hair);border-radius:15px;display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
-.capsule i{width:1px;height:16px;background:var(--hair)}
+.capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid rgba(52,44,34,.2);border-radius:15px;background:rgba(255,253,248,.28);display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
+.capsule i{width:1px;height:16px;background:rgba(52,44,34,.2)}
 .head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px}
 .head .hall{font-size:13px;color:var(--ink2)}
 .head .hall{line-height:1.5;white-space:nowrap}
-.head .hall em{font-style:normal;font-size:12px;opacity:.75}.hall i{font-style:normal}.hall.tight i,.hall.tight2 em{display:none}
+.head .hall em{font-style:normal;font-size:12px}.hall i{font-style:normal}.hall.tight i,.hall.tight2 em{display:none}
 .head .hall b{color:#8c2d21;font-weight:600;font-size:15px;letter-spacing:3px}
 .seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
 .seg i{font-style:normal;padding:4px 12px;font-size:13.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
@@ -83,6 +83,9 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .tabs{height:58px;flex:none;display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--ink2);cursor:pointer}
 .tab{position:relative}
+/* 窄屏上一行写不下的说明，两行匀着排，不让最后一行只剩一个字 */
+.pb span,.peek span,.br>div span,.set-row span,.big-s,.lend1,.bigrow span,.ptab span,.dots li{text-wrap:balance}
+@media (max-width:340px){.nav .t{letter-spacing:1px}.nav .ttl{padding:0 20px}.prof{gap:10px;padding:14px 12px}.prof>:first-child{zoom:.82}.pb>span{font-size:13px;white-space:nowrap}.prof .mini{padding-left:9px;padding-right:9px}}
 .tab .badge{position:absolute;left:50%;top:5px;margin-left:7px}
 .tab .badge:empty{display:none}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -167,7 +170,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .sh-head .av{width:56px;height:56px;line-height:56px;font-size:28px;font-weight:600;flex:none}
 .sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
 .sh-st{font-size:13.5px;color:var(--ink2);margin-top:3px}
-.sh-st .seal{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:var(--accent);color:#fff;font-size:9px;border-radius:2px;margin-right:4px;vertical-align:-2px}
+.sh-st .seal,.seal-s{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;background:var(--accent);color:#fff;font-size:11px;font-weight:400;font-style:normal;letter-spacing:0;border-radius:3px}.sh-st .seal{margin-right:4px;vertical-align:1px}
 .sh-grid{display:grid;grid-template-columns:4fr 3fr;border-top:1px solid var(--hair)}
 .sh-cell{padding:9px 0;border-bottom:1px solid var(--hair);font-size:16px}
 .sh-cell em{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-bottom:1px}
@@ -217,9 +220,9 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .fp .ph{width:64px;height:50px;filter:sepia(.25)}
 .lk{margin-left:8px;color:var(--accent);cursor:pointer}
 .fn{margin-top:4px;font-size:13.5px;color:var(--ink2)}
-.fm{margin-top:3px;font-size:13px;color:#a89c8c}
-.seal-s{display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;background:var(--accent);color:#fff;font-size:9.5px;font-style:normal;border-radius:2px;margin-left:5px;vertical-align:1px}
-.end{text-align:center;font-size:13px;color:#a89c8c;padding:14px 0 4px}
+.fm{margin-top:3px;font-size:13px;color:#71665a}
+.seal-s{margin-left:5px;vertical-align:3px}
+.end{text-align:center;font-size:13px;color:#71665a;padding:14px 0 4px}
 .prof{display:flex;align-items:center;gap:12px;padding:14px}
 .pb{flex:1;min-width:0}
 .pn{font-size:20px;font-weight:600;letter-spacing:1px}
@@ -256,7 +259,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .mr span:not(.sw2){flex:1;text-align:right;font-size:13.5px;color:var(--ink2)}
 .mr .seg{margin-left:auto}
 .ch small{font-size:13px;font-weight:400;color:var(--ink2);font-family:var(--hei)}
-.mr>em,.lnk em{font-style:normal;color:#b9ad9c;font-size:20px}
+.mr>em,.lnk em{font-style:normal;color:#978973;font-size:20px}
 /* 弹层通用 */
 .big-t{font-size:21px;font-weight:600;letter-spacing:1px;text-align:center}
 .big-s b{color:var(--accent);font-weight:600}
@@ -310,7 +313,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .peek{display:flex;align-items:center;gap:14px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,251,243,.7);cursor:pointer}
 .peek svg{flex:none;width:122px;height:86px}
 .peek>div{flex:1;min-width:0}.peek b{display:block;font-size:17px;font-weight:600;line-height:1.4}.peek span{display:block;margin-top:4px;font-size:14px;color:var(--ink2)}
-.peek em{font-style:normal;font-size:20px;color:#b9ad9c}
+.peek em{font-style:normal;font-size:20px;color:#978973}
 .peek+.lend1,.lend1+.lend1{margin-top:0}.peek+.big-s{margin:0;line-height:48px}.big-s+.lend1{margin-top:0}
 .full.start .goback{display:none}
 .look #btnSet{display:none}
@@ -361,14 +364,14 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .bio u{margin:-8px 0 -8px auto;padding:8px 0 8px 20px;text-decoration:none;font-size:14.5px;color:var(--accent);cursor:pointer}
 .bio p{font-size:16px;line-height:1.65;white-space:pre-wrap;margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .bio.all p{display:block}
-.bio>span{display:block;padding:6px 0 0;font-size:14.5px;color:var(--accent);cursor:pointer}
+.bio>span{display:block;padding:8px 0 4px;font-size:14.5px;color:var(--accent);cursor:pointer}
 .bio.all>span{display:none}
 /* 亲戚：小家庭 / 娘家 */
 /* 墓地 */
 .map{display:block;width:100%;border-radius:10px;margin-top:12px}
 #gmap{cursor:crosshair}
 .geo{font-size:13.5px;color:var(--ink2);margin-top:6px;display:flex;justify-content:space-between}
-.geo .lk{font-size:15px;white-space:nowrap}
+.geo .lk{font-size:15px;white-space:nowrap;padding:8px 0 8px 16px;margin:-8px 0}
 .cp{display:flex;align-items:center;gap:10px}.cp>div{flex:1}
 .cps{width:76px;height:76px;flex:none}
 .pics{display:flex;gap:8px;margin-top:10px}
