@@ -42,7 +42,59 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 26.12.24（本轮改动）</h2>
+  <h2>★ 26.12.25（本轮改动）</h2>
+  <h3>一、左上角：两行，灯笼先带字、再收起来</h3>
+  <div class="item" data-go="topLine"><b>人数放回下一行</b><span>清河堂在上，几世、多少人、认领几人在下。「在世多少人」还是不写。</span></div>
+  <div class="item" data-go="season"><b>灯笼：带着「拜年怎么叫」停 3 秒，字收起来，只留灯笼</b><span>灯笼一直每 3 秒晃一下。每次点这条都重放一遍。这块位置以后按时节换，比如清明换成墓地。</span></div>
+  <div class="item" data-go="splash"><b>从打开小程序开始，完整看一遍</b><span>进入页 3.5 秒收起，这时才开始数 3 秒。每次打开放一遍，切到动态、我的再回来不重放。</span></div>
+  <div class="item" data-go="calls"><b>点灯笼，打开拜年称呼表</b><span>过年前后才挂出来，demo 里一直挂着。动态里原来那张提醒卡片去掉了。</span></div>
+  <div class="item" data-go="topLine"><b>右上角、右下角的圆按钮，中间隔一样多</b><span>原来右上角隔 8、右下角隔 14，现在都是 6。</span></div>
+  <div class="item" data-go="callsRow"><b>「我的」里，称呼表在「我的订单」下面</b></div>
+  <div class="note">顺带修了一处：屏幕矮的手机（比如 iPhone SE），底部的标签和「不是我」原来压在深色山脚上，看不清；现在底下留着雾，看得清了。</div>
+  <h3>二、填生日、忌日：弹出日期控件，公历农历都能选</h3>
+  <div class="item" data-go="dayAdd"><b>添加家人：姓名下面就是「出生日期」</b><span>点一下弹出控件。原来这里只能填年份，也没有农历。</span></div>
+  <div class="item" data-go="dayPick"><b>控件：上面选公历还是农历，下面滚年、月、日</b><span>只知道年份，直接点确定。年份从差不多的地方开始，不用从头滚。</span></div>
+  <div class="item" data-go="dayLun"><b>选农历，马上告诉你是公历哪天</b><span>闰月、大小月都有。</span></div>
+  <div class="item" data-go="dayDead"><b>忌日也是它</b><span>不记得哪年，年份选「不清楚」。</span></div>
+  <div class="item" data-go="dayMe"><b>改自己的生日</b></div>
+  <div class="item" data-go="dayNew"><b>新建族谱时填自己</b></div>
+  <div class="item" data-go="dayKin"><b>添加亲戚</b></div>
+  <h3>三、拜年称呼表（新）</h3>
+  <div class="item" data-go="calls"><b>去谁家、见到谁、该怎么叫</b><span>按家列：大伯家、姑姑家、二奶奶家；妈妈那边、妻子那边也在。自己的爸妈和妹妹不列，过世的不列。</span></div>
+  <div class="item" data-go="callsKid"><b>换成孩子的叫法</b><span>宏博见了你的大伯，叫大爷爷。右边写着你叫什么，方便对上。</span></div>
+  <div class="item" data-go="callEdit"><b>各地叫法不一样，点一下就能改</b><span>比如大伯改成大爷。只改自己看到的，树上和详情里跟着变。</span></div>
+  <div class="item" data-go="callPic"><b>存成图，发给家里人</b><span>下面带小程序码：每个人的叫法不一样，家里人扫了看自己的。</span></div>
+  <div class="item" data-go="callPicKid"><b>孩子的那张图</b></div>
+  <h3>四、编辑能用了</h3>
+  <div class="item" data-go="edit"><b>点「编辑」</b><span>姓名、出生日期、是否在世、籍贯、手机号，一页改完。</span></div>
+  <div class="item" data-go="editDead"><b>过世的人：填去世日期</b><span>只记得忌日、不记得哪年，也能存。</span></div>
+  <div class="item" data-go="editAsk"><b>改已经认领的人</b><span>姓名和生日要等他本人确认，别的马上生效，会告诉他。</span></div>
+  <div class="item" data-go="editMe"><b>改自己</b><span>「我的」右上角的编辑。</span></div>
+  <div class="item" data-go="lunCard"><b>详情里写农历</b></div>
+  <div class="item" data-go="lunFeed"><b>忌日提醒：农历和公历都写</b></div>
+  <h3>五、删人：只有建谱的人能删</h3>
+  <div class="item" data-go="delRow"><b>在编辑页最下面</b></div>
+  <div class="item" data-go="del"><b>先问一遍</b></div>
+  <div class="item" data-go="delNo"><b>下面还有子女的，不让直接删</b><span>上面会提示先删子女。</span></div>
+  <div class="item" data-go="delHist"><b>删错了，在修改记录里恢复</b></div>
+  <div class="item" data-go="delXu"><b>不是我建的谱</b><span>没有删除，写着去找谁。这是妻子建的许氏族谱。</span></div>
+  <h3>六、家人点开邀请卡片，看到什么</h3>
+  <div class="item" data-go="inviteAll"><b>我的 → 邀请家人</b><span>发到家族群，或者只发给一个人。</span></div>
+  <div class="item" data-go="invite"><b>只邀请一个人</b><span>卡片上写着他在第几世。</span></div>
+  <div class="item" data-go="joinSee"><b>他点开：先看到树，问是不是他</b><span>称呼都换成他的叫法。</span></div>
+  <div class="item" data-go="joinYes"><b>点「是我」：手机号一键登录</b></div>
+  <div class="item" data-go="joinTake"><b>认领好了</b><span>直接进族谱，提示他把家里缺的人补上。</span></div>
+  <div class="item" data-go="joinWho"><b>点「不是我」，或者从家族群点进来</b><span>点一下自己的名字。</span></div>
+  <div class="item" data-go="joinLook"><b>先看看</b><span>不登录也能看整棵树，下面留着「选自己是谁」。</span></div>
+  <h3>七、认领错了能退回</h3>
+  <div class="item" data-go="unclaimFeed"><b>有人认领，动态里会写</b><span>时间右边有「不是本人？」，只有建谱的人看得到。详情里也有。</span></div>
+  <div class="item" data-go="unclaim"><b>先问一遍</b></div>
+  <div class="item" data-go="unclaimed"><b>退回以后，能重新邀请</b></div>
+  <h3>八、未成年不邀请，显示设置收短</h3>
+  <div class="item" data-go="kidCard"><b>孩子的详情</b><span>写「未成年，不用认领」，没有邀请；「我的」里的未认领人数也不算他们。</span></div>
+  <div class="item" data-go="Aset"><b>外面只留四样</b><span>背景、名字下面、亲戚、兄弟排序。</span></div>
+  <div class="item" data-go="setMore"><b>其他的点「更多」</b><span>头像、配偶、女儿、字体这些。</span></div>
+  <h2>26.12.24</h2>
   <h3>一、进入页：数字上移，背景露出来</h3>
   <div class="item" data-go="slo0"><b>停住慢慢看</b><span>数字往上挪了一点；底下那层雾调淡，山和云都透得出来。字加深了一点，边上带一圈浅色，压在山上也看得清。</span></div>
   <div class="item" data-go="splash"><b>按真实速度看</b><span>3.5 秒后自动进族谱。</span></div>
@@ -78,7 +130,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <h3>八、印章和一批小细节</h3>
   <div class="item" data-go="bg_yun"><b>顶部的「张」字印章：变实了</b><span>原来印章上有一层做旧的白点，配蓝天、青山就发白发虚。现在是实心红底、白字，五套背景下都一样清楚。</span></div>
   <div class="item" data-go="bg_qing"><b>右上角胶囊的边框</b><span>原来是米黄色细线，放在蓝天上很突兀，换成淡灰。</span></div>
-  <div class="item" data-go="head"><b>太淡的小字都加深了</b><span>左上角「在世、已认领」、动态里的时间、卡片上的生卒年、每行右边的小箭头。</span></div>
+  <div class="item" data-go="head"><b>太淡的小字都加深了</b><span>左上角的人数、动态里的时间、卡片上的生卒年、每行右边的小箭头。</span></div>
   <div class="item" data-go="me"><b>「认」字小印章</b><span>放大了一点，和旁边的字在一条线上。</span></div>
   <div class="item" data-go="print"><b>小屏手机：不再剩一个字掉到下一行</b><span>比如「名字 1.1 厘米高」的「高」、「建好就是这个样子」的「子」。手机屏幕窄才看得出来。</span></div>
   <h3>九、新建页上的示例族谱，谁都能看到</h3>
@@ -106,7 +158,6 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="bgLand"><b>横过来看</b><span>横屏也铺满。</span></div>
   <h3>十二、标签上移，过世的不用认领</h3>
   <div class="item" data-go="head"><b>三个标签往上挪了 8 像素</b><span>上面和下面的空一样大了。</span></div>
-  <div class="item" data-go="head"><b>左上角：认领只看在世的人</b><span>原来写「25 人（已认领 5 人）」，像是还差 20 人；现在写「在世 18，已认领 5」。没有人过世的族谱，还是写「已认领几人」。</span></div>
   <div class="item" data-go="deadCard"><b>过世的人：没有认领这回事</b><span>卡片上写「已故」，没有「邀请认领」；改他的资料不用等本人确认。</span></div>
   <h3>十三、进入页：换了山和云</h3>
   <div class="item" data-go="splash"><b>有族谱的人</b><span>全屏展示 3.5 秒，自动进到自己的族谱，是上次看的那本。山是立体算出来的，有光照、有远近，山脚在云海里。</span></div>
@@ -225,7 +276,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="fitF"><b>直系：缩小了也有头像</b><span>原来缩小后只剩名字。现在头像一直在，缩小时头像在左、名字竖着放大。</span></div>
   <div class="item" data-go="fitA"><b>全族：看整张图也有头像</b><span>25 个人都有。</span></div>
   <div class="item" data-go="faceOff"><b>关掉头像，只显示名字</b><span>名字变大一点。直系、全族一起生效。</span></div>
-  <div class="item" data-go="Aset"><b>开关在设置的第一行</b><span>默认打开。原来排在很下面，关掉后还会留一个圆圈。</span></div>
+  <div class="item" data-go="setMore"><b>开关在设置的「更多」里</b><span>默认打开。</span></div>
   <h3>三十三、右上角两个键合成一个</h3>
   <div class="item" data-go="big"><b>正看着近处：键是四个角</b><span>点它，缩小到整张图，键变成「定位」。</span></div>
   <div class="item" data-go="fitF"><b>正看着整张图：键是「定位」</b><span>点它，放大到父母、我和配偶、子女，键又变回四个角。用两根手指缩放，键也会跟着变。</span></div>
@@ -236,7 +287,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="feed"><b>动态：各是一张卡片</b><span>各有各的「提醒我」，打开一个不影响另一个。最近没有的那张不显示。</span></div>
   <div class="item" data-go="meDays"><b>「我的」：各占一行</b><span>「生日提醒」和「忌日提醒」分开选。</span></div>
   <h3>三十五、版本号改成年月日</h3>
-  <div class="note">就是现在这样，比如 26.12.24。同一天改的都算在那天的版本里，下面的旧版本也按日期重新归好了。</div>
+  <div class="note">就是现在这样，比如 26.12.25。同一天改的都算在那天的版本里，下面的旧版本也按日期重新归好了。</div>
   <h2>26.12.23</h2>
   <h3>字发糊</h3>
   <div class="item" data-go="openC"><b>吊线图：一打开就看得清</b><span>原来整张硬缩进屏幕，小字只剩 7 像素，所以糊。现在按看得清的大小显示，从始祖往下拖。</span></div>
@@ -248,7 +299,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <h3>添加家人：手机号和头像</h3>
   <div class="item" data-go="addTel"><b>手机号可以填，也可以不填</b><span>在表单最下面，只填手机号。选「已故」就不问；号码没填对、和别人重了会提醒。</span></div>
   <div class="item" data-go="addMate"><b>姓名右边点相机，上传头像</b><span>选一张图试试，自动裁好，树上的卡片里铺满上半张。不传就还是显示名字最后一个字。</span></div>
-  <div class="item" data-go="boxCard"><b>已经在树上的人，点头像也能换</b><span>对方认领过的，要等本人确认。</span></div>
+  <div class="item" data-go="boxCard"><b>已经在树上的人，点头像也能换</b><span>对方认领过的，会告诉他。</span></div>
   <div class="item" data-go="addKin"><b>添加亲戚也一样</b><span>填了手机号，亲戚的详情里也能直接拨号。</span></div>
   <h3>导出和打印：纸质 / 布艺</h3>
   <div class="item" data-go="export"><b>入口按材料分</b><span>纸质：装订成书、大单页。布艺：布挂图。</span></div>
@@ -295,7 +346,7 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
   <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边的 ＋ 就收掉。</span></div>
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
   <div class="item" data-go="firstLeft"><b>还没有父亲，也能先加兄弟姐妹</b><span>加完后，上面自动给父亲留一张「待补」的卡片，点它就能补名字。</span></div>
-  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼」，默认最小；填了出生年份会自动选好。</span></div>
+  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼」，默认最小；选了出生日期会自动排好。</span></div>
   <div class="item" data-go="hideDau"><b>女儿和女婿，下边也有 ＋</b><span>中间是姑姑张建芳一家，＋ 在两人正中间，加的孩子算亲戚，不计入族谱人数。</span></div>
   <div class="item" data-go="added"><b>「已添加」提示往下挪</b><span>落在三个标签的下面，不再遮住标签。真去加一个人，画面会让开，也不会盖住刚加的人。</span></div>
   <div class="item" data-go="empty"><b>从零开始建谱</b><span>先加自己或家人都行，加完就是一棵树，点四边的 ＋ 往外长。建好的谱，点最上面的谱名能切换。</span></div>
@@ -335,6 +386,9 @@ body{height:auto;background:#e2ddd4;display:flex;gap:20px;justify-content:center
 <div class="back" hidden>↑ 清单</div>
 <script src="hant.js"></script>
 <script src="app.js"></script>
+<script src="date.js"></script>
+<script src="edit.js"></script>
+<script src="bainian.js"></script>
 <script src="book.js"></script>
 <script>
 // 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来

@@ -42,7 +42,7 @@ const waiHas = () => P.some(p => p.father && p.g === 'f' && (p.rk || []).length)
 const kidsOf = p => [...fullKids(p), ...(wai() && p.g === 'f' ? rkOf(p) : [])], upOf = p => byId[p.father] || (p.rel && byId[p.rp]);
 const rankIn = p => { const up = upOf(p); if (!up) return ''; const i = kidsOf(up).filter(x => x.g === p.g).indexOf(p); return ('长次三四五六七八九'[i] || GEN[i]) + (p.g === 'm' ? '子' : '女'); };
 // 生卒：过世的印到几月几日，在世的只印年份；葬在哪里取墓地那句路线的开头
-const life = p => p.priv ? '' : [p.b && `生于 ${p.d > 1 ? dated(p.b, p.bd) : p.b + ' 年'}`, p.d > 1 ? `卒于 ${dated(p.d, p.dd)}` : p.d ? '已故' : ''].filter(Boolean).join('，');
+const life = p => p.priv ? '' : [p.b && `生于 ${p.d > 1 ? dated(p.b, p.bd, p.bl) : p.b + ' 年'}`, p.d > 1 ? `卒于 ${dated(p.d, p.dd, p.dl)}` : p.d ? '已故' : ''].filter(Boolean).join('，');
 const buried = p => { const g = p.d && GRAVES[graveKey(p.id)]; return g && g.way ? '葬于' + g.way.split(/[，,。；]/)[0] : ''; };
 const kidList = (p, g) => kidsOf(p).filter(k => !k.blank && k.g === g).map(given);
 const whose = (p, gu) => { const up = upOf(p); return up ? `${up.blank ? '父亲待补' : given(up)}${up.blank ? '' : gu ? gong(up) : '的'}${rankIn(p)}` : '始祖'; };

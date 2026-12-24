@@ -11,11 +11,21 @@ body{font-family:var(--hei);color:#2a2420}
 .nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
 .capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid rgba(52,44,34,.2);border-radius:15px;background:rgba(255,253,248,.28);display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
 .capsule i{width:1px;height:16px;background:rgba(52,44,34,.2)}
-.head{flex:none;padding:2px 14px 10px;display:flex;align-items:flex-end;gap:10px}
-.head .hall{font-size:13px;color:var(--ink2)}
-.head .hall{line-height:1.5;white-space:nowrap}
-.head .hall em{font-style:normal;font-size:12px}.hall i{font-style:normal}.hall.tight i,.hall.tight2 em{display:none}
-.head .hall b{color:#8c2d21;font-weight:600;font-size:15px;letter-spacing:3px}
+.head{flex:none;padding:2px 14px 8px;display:flex;align-items:center;gap:8px 10px}
+/* 左上角两行：堂号（右边是应季入口）、几世多少人。右边三个键对着这两行的正中间 */
+.head .hall{white-space:nowrap;font-size:13px;color:var(--ink2)}
+.head .hall p{width:max-content;line-height:19px}.head .hall em,.hall i{font-style:normal}.hall.tight p i,.hall.tight2 p em,.hall.tight3 p{display:none}
+.head .hall b{display:inline-block;line-height:26px;color:#8c2d21;font-weight:600;font-size:15px;letter-spacing:2px}
+/* 应季入口：平时是一个 26 的圆按钮，里面一个灯笼；.open 时右边带着字和箭头，去掉 .open 文字就收进灯笼里。灯笼一直每 3 秒晃一下，让人知道能点 */
+.season{position:relative;display:inline-flex;align-items:center;height:26px;margin-left:6px;padding:0 4.5px;vertical-align:top;border:1px solid rgba(163,58,44,.38);border-radius:13px;background:var(--card);color:var(--accent);font-size:13.5px;cursor:pointer;transition:padding .5s ease}
+.season[hidden]{display:none}.season svg{flex:none;width:15px;height:20px;overflow:visible;transform-origin:50% 0;will-change:transform;animation:sway 3s ease-in-out infinite}
+.season span{display:grid;grid-template-columns:0fr;opacity:0;transition:grid-template-columns .5s ease,padding .5s ease,opacity .3s ease}
+.season u{display:block;min-width:0;overflow:hidden;text-decoration:none;white-space:nowrap}
+.season em{color:inherit;font-size:16px;line-height:1;margin:0 0 0 1px}
+.season.open{padding:0 8px 0 7px}.season.open span{grid-template-columns:1fr;opacity:1;padding-left:4px}
+.season::after{content:'';position:absolute;inset:-8px -8px -8px -4px}
+@keyframes sway{0%,44%,to{transform:none}8%{transform:rotate(15deg)}18%{transform:rotate(-12deg)}28%{transform:rotate(8deg)}37%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.season,.season span{transition:none}.season svg{animation:none}}
 .seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
 .seg i{font-style:normal;padding:4px 12px;font-size:13.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .seg i.on{background:var(--accent);color:#fff}
@@ -25,15 +35,17 @@ body{font-family:var(--hei);color:#2a2420}
 svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change:transform;transform-origin:0 0}
 .view{touch-action:none;cursor:grab;--bw:0px}.fade{position:absolute;inset:0;overflow:hidden}#svgB,#svgG{pointer-events:none}.fade.mist{pointer-events:none}
 /* 看全图和定位（同一个键）/ 拍照 / 设置：在胶囊按钮正下方，右边和胶囊对齐（都是 right:8px），高度和胶囊一样 30 */
-.tools{position:absolute;right:8px;top:6px;display:flex;align-items:center;gap:8px;z-index:2}
+/* 圆按钮：右上角三个、右下角两个，中间隔一样多，都用 --gap */
+.phone{--gap:6px}
+.tools{position:absolute;right:8px;top:9.5px;display:flex;align-items:center;gap:var(--gap);z-index:2}
 .ibtn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 导出和打印：右下角，和右上角那四个一样大、离边一样远 */
 #btnZoom .z-me,#btnZoom.me .z-all{display:none}#btnZoom.me .z-me{display:block}
 #btnOut{position:absolute;right:8px;bottom:10px;z-index:2}
-#btnOut::after,#btnTurn::after{content:'';position:absolute;inset:-7px}
-/* 横过来看：在打印键正上方，右边对齐、一样大，中间隔 14，两个键的点按范围正好不重叠 */
-#btnTurn{position:absolute;right:8px;bottom:54px;z-index:2}
+.tools .ibtn{position:relative}.tools .ibtn::after,#btnOut::after,#btnTurn::after{content:'';position:absolute;inset:-7px calc(var(--gap)/-2 - 1px)}#btnOut::after,#btnTurn::after{inset:calc(var(--gap)/-2 - 1px) -7px}
+/* 横过来看：在打印键正上方，右边对齐、一样大 */
+#btnTurn{position:absolute;right:8px;bottom:calc(40px + var(--gap));z-index:2}
 .flat #btnTurn{display:none}
 /* 横屏排版：顶部并成一行，底栏收起，弹框靠右站，左边还看得到树 */
 .phone.land{width:min(760px,calc(100vw - 32px));height:375px}
@@ -91,10 +103,11 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .tab.on{color:var(--accent)}
 /* 背景：五套，在「显示设置」里选，TS.bg。每套一片山（bg-xxx.jpg），跟进入页是同一种画法：天、山、云各有各的颜色，不整张罩一种色。
    字、连线、卡片边的颜色跟着配，--halo 是连线下面的浅色衬边。族谱页最清楚，别的页面退到雾里 */
-.bg-dawn{--img:url(bg-dawn.jpg) 50% 0/cover;--sky:linear-gradient(#d5d9d2,#f1e8d6 40%,#ebe7dc);--mist:rgba(247,242,231,.56);--sheet:#fbf5e8;--ink2:#574f43;--plus:rgba(62,56,46,.62);--line:#544b3f;--halo:rgba(250,245,234,.62);--band:#f6f0e2;--bandInk:#554c40;--rule:#cfc6b2;--cardBd:#d8ccb4;--dead:rgba(233,227,213,.95)}
-.bg-qing{--img:url(bg-qing.jpg) 50% 0/cover;--sky:linear-gradient(#cfe0e0,#f2ecd9 40%,#e8ebe0);--mist:rgba(246,247,237,.56);--sheet:#f9f7e9;--ink2:#48523f;--plus:rgba(44,62,44,.62);--line:#40503f;--halo:rgba(248,248,236,.62);--band:#f3f3e4;--bandInk:#465140;--rule:#c0cab0;--cardBd:#ccd2b9;--dead:rgba(229,232,216,.95)}
-.bg-yun{--img:url(bg-yun.jpg) 50% 0/cover;--sky:linear-gradient(#c6d9e6,#f3efe4 40%,#eceef0);--mist:rgba(249,249,247,.56);--sheet:#f9f8f3;--ink2:#465160;--plus:rgba(44,58,78,.62);--line:#42505f;--halo:rgba(250,250,247,.62);--band:#f3f4f2;--bandInk:#46525f;--rule:#c2ccd4;--cardBd:#cbd3d9;--dead:rgba(229,232,234,.95)}
-.bg-xia{--img:url(bg-xia.jpg) 50% 0/cover;--sky:linear-gradient(#d8d6d2,#fbe3b4 40%,#f1e2c8);--mist:rgba(253,244,226,.6);--sheet:#fdf3df;--ink2:#5c4a33;--plus:rgba(72,54,34,.62);--line:#594631;--halo:rgba(255,245,222,.62);--band:#f9eed7;--bandInk:#5a4831;--rule:#dcc79f;--cardBd:#e2cda6;--dead:rgba(239,227,203,.95)}
+/* 图贴着底边放：矮屏手机裁掉的是天，山脚的雾留着，底下的标签和字才看得清 */
+.bg-dawn{--img:url(bg-dawn.jpg) 50% 100%/cover;--sky:linear-gradient(#d5d9d2,#f1e8d6 40%,#ebe7dc);--mist:rgba(247,242,231,.56);--sheet:#fbf5e8;--ink2:#574f43;--plus:rgba(62,56,46,.62);--line:#544b3f;--halo:rgba(250,245,234,.62);--band:#f6f0e2;--bandInk:#554c40;--rule:#cfc6b2;--cardBd:#d8ccb4;--dead:rgba(233,227,213,.95)}
+.bg-qing{--img:url(bg-qing.jpg) 50% 100%/cover;--sky:linear-gradient(#cfe0e0,#f2ecd9 40%,#e8ebe0);--mist:rgba(246,247,237,.56);--sheet:#f9f7e9;--ink2:#48523f;--plus:rgba(44,62,44,.62);--line:#40503f;--halo:rgba(248,248,236,.62);--band:#f3f3e4;--bandInk:#465140;--rule:#c0cab0;--cardBd:#ccd2b9;--dead:rgba(229,232,216,.95)}
+.bg-yun{--img:url(bg-yun.jpg) 50% 100%/cover;--sky:linear-gradient(#c6d9e6,#f3efe4 40%,#eceef0);--mist:rgba(249,249,247,.56);--sheet:#f9f8f3;--ink2:#465160;--plus:rgba(44,58,78,.62);--line:#42505f;--halo:rgba(250,250,247,.62);--band:#f3f4f2;--bandInk:#46525f;--rule:#c2ccd4;--cardBd:#cbd3d9;--dead:rgba(229,232,234,.95)}
+.bg-xia{--img:url(bg-xia.jpg) 50% 100%/cover;--sky:linear-gradient(#d8d6d2,#fbe3b4 40%,#f1e2c8);--mist:rgba(253,244,226,.6);--sheet:#fdf3df;--ink2:#5c4a33;--plus:rgba(72,54,34,.62);--line:#594631;--halo:rgba(255,245,222,.62);--band:#f9eed7;--bandInk:#5a4831;--rule:#dcc79f;--cardBd:#e2cda6;--dead:rgba(239,227,203,.95)}
 .bg-su{--img:var(--suImg);--sky:linear-gradient(#f3ecdd,#f3ecdd);--mist:transparent;--sheet:#f9f2e4;--ink2:#65594a;--plus:rgba(110,98,82,.7);--line:#7d6e5a;--halo:transparent;--band:#f4ecdc;--bandInk:#625644;--rule:#d8cab2;--cardBd:#d8c9af;--dead:rgba(232,223,207,.95)}
 .phone{background-image:var(--paperImg),var(--sky)}.phone.bg-su{background-image:var(--sky)} /* 素纸有自己的纹，不再叠通用的细噪点 */
 .art{position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--img);transition:opacity .25s}
@@ -357,7 +370,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .strip .go{margin-left:auto;padding:0 20px;line-height:42px;border-radius:21px;background:var(--accent);color:#fff;font-size:16px;white-space:nowrap}
 .lend .strip span{font-size:15px;color:var(--ink)}
 .strip.tall{height:auto;flex-direction:column;align-items:stretch;gap:0;padding:12px 14px 14px;text-align:center}
-.strip.tall .sh-btns{margin-top:10px}.strip.tall b{font-weight:600}
+.strip.tall .sh-btns{margin-top:10px}.strip.tall .btn:not(.pri){background:var(--card)}.strip.tall b{font-weight:600}
 .land .strip.tall{flex-direction:row;align-items:center;gap:14px;height:60px;padding:0 14px}
 .land .strip.tall .sh-btns{margin:0 0 0 auto;width:260px}
 .land.full .ttl{padding-left:32px}
@@ -430,4 +443,36 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
   .phone:not(.land){width:100%;height:100vh;height:100dvh;border:none;border-radius:0}
 }
 /* 很窄的手机（宽 340 以下）。要放在最后，不然会被前面的通用样式盖掉 */
+/* 填日期的一格，点开是日期控件：两层弹框，盖在表单上面 */
+.dayf{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;font-size:17px;white-space:nowrap;cursor:pointer}
+.dayf .no{color:#766a5a;font-size:16px}.dayf svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ink2);stroke-width:1.3}.fld small:empty{display:none}
+#mask2{z-index:7}#dp{z-index:8;max-height:none}
+.cal{margin:12px auto 0;width:240px;border-radius:21px}.cal i{flex:1;padding:0;line-height:40px;font-size:17px;text-align:center}
+/* 三个滚轮：一格 42 高，露出五格，中间那格是选中的 */
+.whs{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1fr;margin-top:10px;user-select:none;-webkit-user-select:none}
+.whs::before{content:'';position:absolute;left:0;right:0;top:84px;height:42px;border-radius:10px;background:rgba(163,58,44,.09)}
+.wh{position:relative;height:210px;padding:84px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:pointer;-webkit-mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.wh::-webkit-scrollbar{display:none}.wh.drag{scroll-snap-type:none;cursor:grabbing}
+.wh i{display:block;height:42px;line-height:42px;scroll-snap-align:center;font-style:normal;font-size:18px;text-align:center;white-space:nowrap}
+.dpt{min-height:20px;margin-top:8px;font-size:14px;line-height:20px;text-align:center;color:var(--ink2)}
+.land .whs::before{top:42px}.land .wh{height:126px;padding:42px 0}.land .cal{margin-top:6px}.land .cal i{line-height:34px}
+.shut{height:48px;line-height:48px;padding:0 12px;border-radius:10px;background:rgba(160,130,90,.1);font-size:16px;color:var(--ink2)}
+.note.mid{text-align:center}.note.wait{color:var(--accent);margin:0;padding:8px 0}
+.kr.names{margin-top:12px;cursor:default}.fld .kr.names{margin-top:0}.names span{padding:2px 14px}
+.fm u{float:right;margin:-8px 0;padding:8px 0 8px 20px;text-decoration:none;font-size:13.5px;color:var(--accent);cursor:pointer}
+.more1 .chev{width:15px;height:15px;flex:none}.more1.on{border-bottom-color:transparent}.more1.on .chev{transform:rotate(180deg)}
+/* 拜年称呼表 */
+.cl-h{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 14px 6px;font-size:14px;color:var(--ink2)}
+.cl-h .seg{border-radius:19px;max-width:100%}.cl-h .seg i{padding:0 18px;line-height:36px;font-size:16px}
+.cl-s{margin:12px 14px 2px;font-size:17px;font-weight:600}.cl-s:first-child{margin-top:4px}.cl-s small{margin-left:8px;font-size:14px;font-weight:400;color:var(--ink2)}
+.clr{display:flex;align-items:center;gap:10px;min-height:46px;border-top:1px solid var(--hair);cursor:pointer}
+.clr b{flex:0 0 40%;font-size:18px;font-weight:600}.clr b.no{font-size:15px;font-weight:400;color:var(--accent)}.clr span{font-size:16px;white-space:nowrap}.clr em{margin-left:auto;font-style:normal;font-size:13.5px;color:var(--ink2);text-align:right}
+.poster{position:relative;margin-top:12px;padding:20px 14px 16px;border:1px solid #c9553f;outline:3px solid #f6ecd9;outline-offset:-5px;box-shadow:inset 0 0 0 6px #f6ecd9,inset 0 0 0 7px rgba(163,58,44,.45);border-radius:4px;background:var(--paperImg),#f6ecd9;color:#2b2520;text-align:center}
+.poster>.tm{display:block;width:30px;height:30px;margin:0 auto;border-radius:5px;background:#a33a2c;color:#f6efe2;font-style:normal;font-size:17px;font-weight:700;line-height:30px}
+.poster h4{margin-top:8px;font-size:24px;font-weight:600;letter-spacing:4px;text-indent:4px;color:#a33a2c}.poster p{margin-top:2px;font-size:14px;color:#5c5248}
+.poster h5{margin-top:16px;font-size:16px;font-weight:600}.poster h5 small{margin-left:6px;font-size:13px;font-weight:400;color:#5c5248}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;text-align:left}
+.poster dl{margin-top:9px}.poster dt{padding-bottom:3px;border-bottom:1px solid rgba(163,58,44,.35);font-size:14px;font-weight:600;color:#a33a2c}
+.poster dd{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding-top:4px;white-space:nowrap}.poster dd b{font-size:15px;font-weight:600}.poster dd span{font-size:13px;color:#5c5248}
+.pq{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(163,58,44,.25);text-align:left}.pq svg{width:62px;height:62px;flex:none}.pq b{display:block;font-size:15px;font-weight:600}.pq span{font-size:13.5px;color:#5c5248}
 @media (max-width:340px){.mis{padding-left:4px;padding-right:4px}.mis b{font-size:19px}.mis p{font-size:14px;gap:3px}.mis i{font-size:18px}.mis u{margin:0 3px}.mis{margin-top:8px;padding-top:10px;padding-bottom:9px}.why{margin-top:9px;line-height:1.5}.tips{margin-top:11px}.nav .t{letter-spacing:1px}.nav .ttl{padding:0 20px}.nav .chev{right:4px}.sh-head{gap:10px}.sh-head .av{width:56px;height:56px;line-height:56px}.sh-cell{font-size:15px}.prof{gap:10px;padding:14px 12px}.prof>:first-child{zoom:.82}.pb>span{font-size:13px;white-space:nowrap}.prof .mini{padding-left:9px;padding-right:9px}}
