@@ -54,11 +54,11 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .pale .frame{fill-opacity:.4;stroke-opacity:.7}
 .pale .face{opacity:.75}
 #gG.off>path{display:none}
-.pale text{opacity:.86}
+.pale text{opacity:.95}
 #gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
 #gA.instant .node{transition:none}
 /* 缩得很小时（.far）卡片里只留头像和大名字；＋ 这时收起来了，卡片借用它的空位撑宽一点 */
-#svgA.far.faces .frame{transform:translate(-6px,-4px) scale(1.176,1.09)}
+#svgA.far.faces .frame{transform:var(--far)}
 #svgA .bn,#svgB .bn,.noband .gband text{display:none}
 #svgA.far .bn,#vA:not(.noband) #svgB.far .bn{display:inline}
 #svgA.far .node:not(.plus)>:not(.frame):not(.bn),#svgB.far .bs{display:none}
@@ -84,8 +84,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--ink2);cursor:pointer}
 .tab{position:relative}
 /* 窄屏上一行写不下的说明，两行匀着排，不让最后一行只剩一个字 */
-.pb span,.peek span,.br>div span,.set-row span,.big-s,.lend1,.bigrow span,.ptab span,.dots li{text-wrap:balance}
-@media (max-width:340px){.nav .t{letter-spacing:1px}.nav .ttl{padding:0 20px}.prof{gap:10px;padding:14px 12px}.prof>:first-child{zoom:.82}.pb>span{font-size:13px;white-space:nowrap}.prof .mini{padding-left:9px;padding-right:9px}}
+.pb span,.peek span,.br>div span,.set-row span,.big-s,.lend1,.bigrow span,.ptab span,.dots li,.mats span,.od span,.sh-st,.share b{text-wrap:balance}
 .tab .badge{position:absolute;left:50%;top:5px;margin-left:7px}
 .tab .badge:empty{display:none}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -167,7 +166,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .sheet .sbody>textarea{flex:0 1 auto;min-height:120px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--hair);margin:0 auto 12px}
 .sh-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.sh-head .av{width:56px;height:56px;line-height:56px;font-size:28px;font-weight:600;flex:none}
+.sh-head .av{width:64px;height:64px;line-height:64px;font-size:28px;font-weight:600;flex:none}
 .sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
 .sh-st{font-size:13.5px;color:var(--ink2);margin-top:3px}
 .sh-st .seal,.seal-s{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;background:var(--accent);color:#fff;font-size:11px;font-weight:400;font-style:normal;letter-spacing:0;border-radius:3px}.sh-st .seal{margin-right:4px;vertical-align:1px}
@@ -187,6 +186,11 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .kr span.on{background:var(--accent);color:#fff}
 .kr u{flex:none;text-decoration:none;font-size:15px;color:var(--accent)}
 .lnk b.red{color:var(--accent)}
+.mis{margin-top:12px;padding:14px 10px 12px;border-radius:12px;background:rgba(163,58,44,.06);text-align:center}
+.mis b{display:block;font-size:20px;font-weight:600;letter-spacing:.5px;line-height:1.4;color:var(--accent)}
+.mis p{display:flex;justify-content:center;align-items:baseline;gap:4px;margin-top:6px;font-size:15px;white-space:nowrap}
+.mis i{font-style:normal;font-size:21px;font-weight:600}.mis u{flex:none;align-self:center;width:1px;height:16px;margin:0 6px;background:rgba(60,50,40,.22)}
+.why{margin-top:12px;font-size:16px;line-height:1.6}.why,.co p{text-wrap:pretty}
 .co{border-bottom:1px solid var(--hair);padding:2px 0 10px}
 .co p{font-size:16px;line-height:1.7;margin-top:6px}
 .note.ver{text-align:center}
@@ -228,7 +232,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .pn{font-size:20px;font-weight:600;letter-spacing:1px}
 .pb>span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
 .badge{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;line-height:17px;font-family:var(--hei)}
-.pbtn{display:flex;gap:8px;padding:0 0 12px 44px}
+.pbtn{display:flex;gap:8px;padding:0 0 12px 52px}
 .pbtn .btn{padding:7px 0;font-size:15px}
 .tr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--hair);cursor:pointer}
 .tr .tm{width:34px;height:34px;border-radius:6px;background:var(--accent);color:#f6efe2;font-style:normal;font-size:17px;line-height:34px;text-align:center;flex:none}
@@ -317,7 +321,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .peek+.lend1,.lend1+.lend1{margin-top:0}.peek+.big-s{margin:0;line-height:48px}.big-s+.lend1{margin-top:0}
 .full.start .goback{display:none}
 .look #btnSet{display:none}
-/* 进入页：盖住整个手机，3 秒后淡出。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */
+/* 进入页：盖住整个手机，5 秒后淡出。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */
 .splash{display:none;position:absolute;inset:0;z-index:20;background:var(--paperImg),url(splash.jpg) 50% 72%/cover #e9e6dd;opacity:1;transition:opacity .4s}
 .splash.on{display:block}.splash.off{opacity:0}
 .land .splash{background-position:0 0,50% 55%}
@@ -326,7 +330,18 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .hello b{margin:14px 0 0 12px;font-size:38px;font-weight:600;letter-spacing:12px;line-height:1.3}
 .hello p{margin-top:16px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
 .hello span{margin-top:6px;font-size:15px;letter-spacing:1px;color:#5c5248}
-.land .hello{top:38%}.land .hello svg{width:60px;height:60px}.land .hello b{margin-top:6px;font-size:30px}.land .hello p{margin-top:8px}
+/* 加入的家庭和人数：两栏，左边全国，右边本市 */
+.joined{position:absolute;isolation:isolate;left:0;right:0;bottom:40px;display:flex;justify-content:center;text-align:center;animation:spIn .7s .25s ease-out backwards}
+/* 字底下漫上来的云雾：山色深，没有它数字看不清 */
+.joined::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;bottom:-40px;background:linear-gradient(to top,#ebe5d7 0,rgba(235,229,215,.97) 40%,rgba(235,229,215,.88) 58%,rgba(235,229,215,.5) 78%,rgba(235,229,215,.16) 91%,rgba(235,229,215,0))}
+.joined>div{flex:0 1 156px;padding:0 6px}.joined>div+div{border-left:1px solid rgba(60,50,40,.22)}
+.joined i{display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-size:15px;color:#4a4038}
+.joined i svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.4}
+.joined b{display:block;margin-top:4px;font-size:25px;font-weight:600;line-height:1.3;white-space:nowrap}.joined em{margin-left:3px;font-style:normal;font-size:14px;font-weight:400}
+.joined b.no{font-size:16px;line-height:32px}
+.joined span{display:block;margin-top:2px;font-size:15px;color:#4a4038}
+.land .joined{bottom:18px}.land .joined::before{top:-40px;bottom:-18px}
+.land .hello{top:34%}.land .hello svg{width:60px;height:60px}.land .hello b{margin-top:6px;font-size:30px}.land .hello p{margin-top:8px}
 @keyframes spIn{from{opacity:0}}
 /* 帮别人建、只给看的：收起拍照和打印，底下一条是下一步 */
 .lend #btnCam,.lend #btnOut{display:none}
@@ -407,3 +422,5 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 @media (max-width:660px){
   .phone:not(.land){width:100%;height:100vh;height:100dvh;border:none;border-radius:0}
 }
+/* 很窄的手机（宽 340 以下）。要放在最后，不然会被前面的通用样式盖掉 */
+@media (max-width:340px){.mis{padding-left:4px;padding-right:4px}.mis b{font-size:19px}.mis p{font-size:14px;gap:3px}.mis i{font-size:18px}.mis u{margin:0 3px}.mis{margin-top:8px;padding-top:10px;padding-bottom:9px}.why{margin-top:9px;line-height:1.5}.tips{margin-top:11px}.nav .t{letter-spacing:1px}.nav .ttl{padding:0 20px}.nav .chev{right:4px}.prof{gap:10px;padding:14px 12px}.prof>:first-child{zoom:.82}.pb>span{font-size:13px;white-space:nowrap}.prof .mini{padding-left:9px;padding-right:9px}}
