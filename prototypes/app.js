@@ -194,8 +194,8 @@ const SU_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='480' heig
   <filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='21' stitchTiles='stitch'/>
     <feColorMatrix values='0 0 0 0 .62  0 0 0 0 .49  0 0 0 0 .30  0 0 0 .34 -.13'/></filter>
   <rect width='480' height='480' fill='#f5eddd'/><rect width='480' height='480' filter='url(#c)'/><rect width='480' height='480' filter='url(#g)'/></svg>`);
-// ---------- 进入页：每次打开先看 5 秒，盖在最上面；背后同时把要进的那一页准备好 ----------
-const SPLASH = 5000; let splashT = 0;
+// ---------- 进入页：每次打开先看 3.5 秒，盖在最上面；背后同时把要进的那一页准备好 ----------
+const SPLASH = 3500; let splashT = 0;
 // 口号词库：大字、小字。每次打开换下一条，轮完一圈才重复；第一次打开的人看到的是第一条
 const SLOS = [['再远的亲戚，也在一本谱里', '多年没走动，也还是一家人'], ['一家人，一本谱', '全家一起修的电子族谱'], ['我从哪里来，翻开就知道', '一家几代人，一张图看清'],
   ['把家里人，都写进一本谱', '手机上修族谱，全家一起填'], ['修一本谱，留给孩子', '全家一起填，还能印成书']];
@@ -203,95 +203,71 @@ const nextSlo = () => { let i = 0; try { i = (+localStorage.slo || 0) % SLOS.len
 // 加入的家庭和人数：全国、用户所在的市（按网络位置估，不弹授权框；估不出市就用省，都估不出只显示全国）。demo 里是示例数，上线后取真实数字
 let JOIN = { all: [12860, 96420], city: '潍坊市', here: [326, 2415] };
 const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
-const joined = ({ all, city, here }) => `<div class="joined"><div><i>全国</i><b>${num(all[0])}<em>个家庭</em></b><span>${num(all[1])} 人加入</span></div>${!city ? '' : `<div><i><svg viewBox="0 0 16 16"><path d="M8 14.4C5 10.9 3.4 8.6 3.4 6.3a4.6 4.6 0 0 1 9.2 0C12.6 8.6 11 10.9 8 14.4Z"/><circle cx="8" cy="6.3" r="1.6"/></svg>${city}</i>${here[0] ? `<b>${num(here[0])}<em>个家庭</em></b><span>${num(here[1])} 人加入</span>` : '<b class="no">还没有家庭加入</b><span>你来做第一个</span>'}</div>`}</div>`;
+// 滚动的数字：标签里的字是真的（读屏、复制都对），看得见的是盖在上面的 0～9 长条（app.css 的 .roll）。k 是 all0 / all1 / here0 / here1
+const roll = (o, k) => `<var class="roll" data-n="${k}">${digits(rollN(o, k))}</var>`, rollN = (o, k) => num(o[k.slice(0, -1)][k.slice(-1)]), digits = t => t.replace(/\d/g, '<s style="--r:1$&">$&</s>');
+// 打开时先转一圈再停到现在的数；停着看的时候，有人加入就往上跳。demo 隔两秒模拟一次，正式版只在服务器的真实数字变了才跳
+const ROLL = 2000; let rollT, rollC = 0;
+function rollIn(root, o = JOIN, spin = true) {
+  clearInterval(rollT);
+  const to = (e, row, sec) => { e.style.setProperty('--t', sec + 's'); e.style.setProperty('--r', row); };
+  if (spin) { const a = [...root.querySelectorAll('.roll')].map(v => [...v.children]); a.flat().forEach(e => to(e, 0, 0)); root.offsetWidth; a.forEach(v => v.forEach((e, i) => to(e, 10 + +e.textContent, 1 + i * .12))); }
+  rollT = setInterval(() => {
+    if (!root.classList.contains('on') || !root.querySelector('.roll')) return clearInterval(rollT);
+    const c = rollC++ % 3; o.all[1] += c + 1; if (c === 1) o.all[0]++; if (c === 2 && o.here[0]) { o.here[1]++; }
+    root.querySelectorAll('.roll').forEach(v => { const t = rollN(o, v.dataset.n), d = t.replace(/\D/g, ''), es = [...v.children]; if (d.length !== es.length) return v.innerHTML = digits(t); // 多了一位，直接换
+      es.forEach((e, i) => { const a = +e.textContent, b = +d[i]; if (a === b) return; to(e, 10 + a, 0); e.offsetWidth; to(e, (b > a ? 10 : 20) + b, .6); e.textContent = b; }); }); }, ROLL);
+}
+const joined = o => { const { city, here } = o; return `<div class="joined"><div><i>全国</i><b>${roll(o, 'all0')}<em>个家庭</em></b><span>${roll(o, 'all1')} 人加入</span></div>${!city ? '' : `<div><i><svg viewBox="0 0 16 16"><path d="M8 14.4C5 10.9 3.4 8.6 3.4 6.3a4.6 4.6 0 0 1 9.2 0C12.6 8.6 11 10.9 8 14.4Z"/><circle cx="8" cy="6.3" r="1.6"/></svg>${city}</i>${here[0] ? `<b>${roll(o, 'here0')}<em>个家庭</em></b><span>${roll(o, 'here1')} 人加入</span>` : '<b class="no">还没有家庭加入</b><span>你来做第一个</span>'}</div>`}</div>`; };
 function splash(t, join = JOIN) { // t：只看词库里的这一条，停住不收
   const e = $('#splash'), [big, small] = t || nextSlo(); clearTimeout(splashT); e.className = 'splash on';
   e.innerHTML = `<div class="capsule">···<i></i>◎</div><div class="hello"><svg viewBox="0 0 80 80">
     <filter id="spRough"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-    <g filter="url(#spRough)"><rect x="4" y="4" width="72" height="72" rx="8" fill="#a33a2c"/><text x="40" y="58.5" text-anchor="middle" font-size="50" font-weight="700" fill="#f6efe2">谱</text></g></svg><b>族谱</b><p>${big}</p><span>${small}</span></div>${joined(join)}`;
+    <g filter="url(#spRough)"><rect x="4" y="4" width="72" height="72" rx="8" fill="#a33a2c"/><text x="40" y="58.5" text-anchor="middle" font-size="50" font-weight="700" fill="#f6efe2">谱</text></g></svg><b>族谱</b><p>${big}</p><span>${small}</span></div>${joined(join)}`; rollIn(e, join);
   if (!t) splashT = setTimeout(() => { e.classList.add('off'); splashT = setTimeout(splashOff, 400); }, SPLASH);
 }
 function splashOff() { clearTimeout(splashT); $('#splash').className = 'splash'; $('#splash').innerHTML = ''; }
 
 // ---------- 头像：demo 用画的头像代替照片；没头像（photo:false）时显示名字最后一个字 ----------
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-// 默认头像：不画五官，只靠发型和衣服认人，像挂在家里的无脸全家福。按年龄、性别分八类，发型、衣服颜色按人固定
-// 两套候选，AV 选用哪套：a 正面、c 两色侧影（嫁娶进来的那位脸朝左，夫妻脸对着脸）
-let AV = 'a';
+// 默认头像：按年龄、性别分八类，发型、衣服颜色按人固定
 const hasPhoto = p => p.photo !== false;
-const AVS = (() => {
-const hash2 = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const kindOf = p => { const h = hash(p.id + 'av'), born = p.b || 1970, age = (p.d > 1 ? p.d : 2026) - born;
-  return { f: p.g === 'f', v: h >>> 5, h, past: born < 1935, old: age >= 60 || born < 1935, mid: age >= 38 && age < 60 && born >= 1935, kid: age < 15 }; };
-const pt = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`, ln = (d, c, w = .8, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x}/>`;
-// ---- 正面小像的外形：头比肩小，按真人的比例
-const G = {
-  bodyM: 'M2.4,42 C2.6,36.6 6.4,34 12.4,32.3 L17,30.4 H23 L27.6,32.3 C33.6,34 37.4,36.6 37.6,42Z',
-  bodyF: 'M4.8,42 C5,37 8,34.7 13.4,32.9 L17.2,30.8 H22.8 L26.6,32.9 C32,34.7 35,37 35.2,42Z',
-  bodyK: 'M7.6,42 C7.8,38 10.4,35.8 14.8,34.6 L18,33.2 H22 L25.2,34.6 C29.6,35.8 32.2,38 32.4,42Z',
-  headM: 'M13.7,14.6 C13.7,8.6 26.3,8.6 26.3,14.6 V18.2 C26.3,22.6 23.6,26 20,26 C16.4,26 13.7,22.6 13.7,18.2Z',
-  headF: 'M14,14.6 C14,8.6 26,8.6 26,14.6 V18 C26,22 22.9,26 20,26 C17.1,26 14,22 14,18Z',
-  headK: 'M13,17.4 C13,10.4 27,10.4 27,17.4 V20.2 C27,25 24,28 20,28 C16,28 13,25 13,20.2Z',
-  neck: 'M17.2,23 H22.8 V30.6 C22,32.6 18,32.6 17.2,30.6Z', neckK: 'M17.9,26 H22.1 V33 C21.5,34.4 18.5,34.4 17.9,33Z' };
-function hairOf(k) { const { f, v, past, old, mid, kid } = k; let back = [], front = [];
-  if (kid && !f) front = [v % 2 ? 'M12.6,20 C11.2,12.2 13.8,7.8 20,7.8 C26.2,7.8 28.8,12.2 27.4,20 C27,18 26.5,16.8 25.7,15.8 C22,16.8 18,16.8 14.3,15.8 C13.5,16.8 13,18 12.6,20Z' : 'M12.7,19.6 C11.2,12.6 13.6,8.2 18.8,7.8 C24,6.4 28.6,9.4 28.2,14.6 C28.1,16.6 27.7,18.2 27.3,19.6 C27,17.6 26.6,16.2 25.8,15 C22.6,15.2 18.8,14.2 16.8,12.6 C16,14.2 14.6,15.4 13.8,16.6 C13.2,17.6 12.9,18.6 12.7,19.6Z'];
-  else if (kid) { back = v % 2 ? ['M9.2,10.4 a3.7,3.7 0 1,0 7.4,0 a3.7,3.7 0 1,0 -7.4,0Z', 'M23.4,10.4 a3.7,3.7 0 1,0 7.4,0 a3.7,3.7 0 1,0 -7.4,0Z', 'M12,20 C11,11.4 14.2,7.6 20,7.6 C25.8,7.6 29,11.4 28,20 L27,23 H13Z'] : ['M12,20 C11,11.4 14.2,7.6 20,7.6 C25.8,7.6 29,11.4 28,20 L27,23 H13Z', 'M12.6,20.4 C9.4,22 8.6,27 10,31.4 C12.4,30.8 13.8,26.6 14,22.4Z', 'M27.4,20.4 C30.6,22 31.4,27 30,31.4 C27.6,30.8 26.2,26.6 26,22.4Z'];
-    front = ['M12.7,20.4 C11.8,12.8 14.8,8.8 20,8.8 C25.2,8.8 28.2,12.8 27.3,20.4 C27,18.4 26.5,17 25.8,16 C22,17 18,17 14.2,16 C13.5,17 13,18.4 12.7,20.4Z']; }
-  else if (!f && past) front = v % 2 ? ['M13.4,18.2 C12.2,12.4 13.6,8 20,7.6 C26.4,8 27.8,12.4 26.6,18.2 C26.5,15.8 26.2,13.8 25.6,12.6 C24,10.6 22.2,9.9 20,9.9 C17.8,9.9 16,10.6 14.4,12.6 C13.8,13.8 13.5,15.8 13.4,18.2Z'] : ['M13.4,18.4 C12.6,12 14.4,8 20,7.8 C25.6,8 27.4,12 26.6,18.4 C26.3,16 25.8,14 24.8,12.6 C21.8,11.6 18.2,11.6 15.2,12.6 C14.2,14 13.7,16 13.4,18.4Z'];
-  else if (!f && old) front = v % 2 ? ['M13.1,17.8 C12,11.4 13.8,7 20.4,6.8 C27,6.8 28,11.6 26.9,17.8 C26.6,15.8 26.1,14.2 25.3,13 C22.4,13.4 18.8,12.8 16.8,11.2 C16.2,12.8 14.8,13.8 14.2,15 C13.6,16 13.3,16.8 13.1,17.8Z'] : ['M13.3,19 C12.3,16.4 12.5,13.4 13.8,11.6 C14.4,13.6 14.5,16.4 14.2,19.2Z', 'M26.7,19 C27.7,16.4 27.5,13.4 26.2,11.6 C25.6,13.6 25.5,16.4 25.8,19.2Z', 'M13.8,12.6 C14.6,8.8 17,7.2 20,7.2 C23,7.2 25.4,8.8 26.2,12.6 C24.4,10.8 22.4,10.1 20,10.1 C17.6,10.1 15.6,10.8 13.8,12.6Z'];
-  else if (!f && mid) front = v % 2 ? ['M13.2,17.6 C12,10.8 13.8,6.4 20,6.2 C26.2,6.4 28,10.8 26.8,17.6 C26.5,15.6 26.1,14 25.3,12.8 C22,11.9 18,11.9 14.7,12.8 C13.9,14 13.5,15.6 13.2,17.6Z'] : ['M13.1,17.8 C11.8,10.6 13.6,6 20.4,5.8 C27.2,5.8 28.3,10.8 26.9,17.8 C26.6,15.8 26.1,14.2 25.3,13 C22.4,13.4 18.6,12.8 16.6,11 C16,12.6 14.8,13.8 14.2,15 C13.6,16 13.3,16.8 13.1,17.8Z'];
-  else if (!f) front = [v % 3 === 0 ? 'M13,17.8 C11.4,10.4 13.6,5.2 20.8,5.2 C27.6,5.2 28.8,10.6 27,17.8 C26.7,15.8 26.2,14.4 25.4,13.2 C23.8,13 22.9,12.2 22.2,11 C20.6,13 17.4,13.8 14.8,13.4 C13.8,14.6 13.3,16.2 13,17.8Z' : v % 3 === 1 ? 'M13.1,17.6 C11.4,11.4 13.2,7 17.4,6 C21.8,3.8 27.6,5.8 27.9,10.8 C28,13.4 27.4,15.6 26.9,17.6 C26.6,15.4 26,13.6 25,12.4 C21.8,13 18,12.2 16,10.6 C15,12.2 14,13.6 13.7,15 C13.4,15.8 13.2,16.8 13.1,17.6Z' : 'M13.2,17.4 C12,10.6 14,5.8 20,5.8 C26,5.8 28,10.6 26.8,17.4 C26.5,15.2 26,13.6 25.2,12.4 L23.2,13 L21.4,11.9 L19.4,13 L17.4,11.9 L15,12.8 C14,14 13.5,15.6 13.2,17.4Z'];
-  else if (past || (old && v % 2)) { back = ['M12.4,22 C10.8,10.8 14,6.4 20,6.4 C26,6.4 29.2,10.8 27.6,22 C27.2,24 25.6,24.2 25,23 H15 C14.4,24.2 12.8,24 12.4,22Z']; front = ['M13.6,18.6 C12.8,11.8 15.4,7.8 20,7.8 C24.6,7.8 27.2,11.8 26.4,18.6 C25.8,14.8 23.8,12 20,10.6 C16.2,12 14.2,14.8 13.6,18.6Z']; }
-  else if (old) { back = ['M11.6,21.4 C9.6,20 10,16.8 11.4,15.8 C10.8,12.4 12.8,9.8 15,9.6 C16.2,7 19,6 21,6.8 C23.6,6 26.2,7.6 26.8,9.8 C29,10.8 30,13.4 29,15.8 C30.4,17.2 30.2,20.2 28.4,21.4 C27.4,22.8 26,22.4 25.4,21.4 H14.6 C14,22.6 12.6,22.6 11.6,21.4Z']; front = ['M13.6,17.4 C12.4,13.8 14.4,10.6 17.2,10.2 C19.4,9 23.4,9.4 24.8,11.2 C26.8,12.2 27.2,15 26.4,17.4 C25.8,15.6 24.8,14.6 23.6,14.4 C22.2,13.4 20.6,13.2 19.4,13.8 C17.2,13.4 15.4,14.4 14.8,15.6 C14.2,16 13.8,16.6 13.6,17.4Z']; }
-  else if (mid) { back = v % 2 ? ['M11.8,25 C10.2,12.8 13.2,6 20.2,6 C27.2,6 29.8,12.8 28.2,25 C27.4,26.6 25.8,26.6 25,25.6 H15 C14.2,26.6 12.6,26.6 11.8,25Z'] : ['M15.6,5.6 a4.4,3.5 0 1,0 8.8,0 a4.4,3.5 0 1,0 -8.8,0Z', 'M12.8,19.4 C11.6,10.2 14.6,6.2 20,6.2 C25.4,6.2 28.4,10.2 27.2,19.4 L26.2,22.6 H13.8Z']; front = ['M13.6,19.4 C12.6,11.6 15.8,7.6 21.2,7.8 C25.6,8 27.4,12.6 26.4,19.4 C26,15.8 24.6,13.2 22,11.4 C19.8,13.8 16.4,14.8 14.6,15.4 C14,16.6 13.7,18 13.6,19.4Z']; }
-  else { back = v % 3 === 0 ? ['M11,34 C10.4,27.6 10.2,20.8 11.4,14.8 C12.6,8.8 15.6,5.6 20.2,5.6 C24.8,5.6 27.8,8.8 28.8,14.8 C29.8,20.8 29.6,27.6 29,34 C26,35.4 14,35.4 11,34Z'] : v % 3 === 1 ? ['M12.6,19.6 C11.2,10 14.4,5.8 20,5.8 C25.6,5.8 28.8,10 27.4,19.6 L26.4,23 H13.6Z', 'M25.8,18.6 C31.2,21 31.6,29 28.8,35.6 C26.4,34.6 24.6,30.6 24.8,25.6Z'] : ['M11.4,27.4 C9.6,13 13,5.8 20,5.8 C27,5.8 30.4,13 28.6,27.4 C27.2,28.6 25.6,28.4 25,27.4 H15 C14.4,28.4 12.8,28.6 11.4,27.4Z'];
-    front = [v % 2 ? 'M13.5,20.4 C12.6,12 15.4,7.4 20.6,7.4 C25.4,7.4 27.4,12.2 26.5,20.4 C26,16.4 24.6,13.6 22.4,11.8 C20.2,14 16.8,15 14.6,15.2 C13.9,16.6 13.6,18.6 13.5,20.4Z' : 'M13.5,20.6 C12.6,12 15.4,7.4 20,7.4 C24.6,7.4 27.4,12 26.5,20.6 C25.9,16 23.8,12.4 20,10 C16.2,12.4 14.1,16 13.5,20.6Z']; }
-  return { back, front }; }
-const beard = 'M17,23.4 C18.2,22.4 21.8,22.4 23,23.4 C24.2,26.6 22.2,30.8 20,33 C17.8,30.8 15.8,26.6 17,23.4Z';
-const all = {
-  // 素面小像：只有发型和衣服，不画五官；颜色取国画颜料，压低饱和度
-  a(p) { const k = kindOf(p), { f, v, h, past, old, mid, kid } = k, H = hairOf(k), skin = ['#e9c8aa', '#e3bd9c', '#edd0b6'][h % 3], sh = 'rgba(128,72,44,.2)';
-    const hair = old ? ['#b3aca1', '#a39c91'][v % 2] : mid ? '#413a38' : '#35302f', bg = f ? '#ead9cd' : '#d6dbd6', pale = '#f6efe2';
-    const wear = kid ? (f ? ['#c98a72', '#cda75f'] : ['#7f9a8a', '#6f8fa0'])[v % 2] : past ? (f ? ['#5d6a72', '#7a5a58'] : ['#4a5158', '#5b5048'])[v % 2] : f ? ['#a4605a', '#7d8f7a', '#b08a56', '#8a6f86', '#5f7f86'][v % 5] : ['#4b6274', '#6d7f6b', '#8a6a50', '#59606a', '#7b8a90'][v % 5];
-    const body = kid ? G.bodyK : f ? G.bodyF : G.bodyM, head = kid ? G.headK : f ? G.headF : G.headM;
-    const neck = pt(kid ? G.neckK : G.neck, skin) + (kid ? pt('M17.9,28 C19,29.2 21,29.2 22.1,28 V29.6 C21,31 19,31 17.9,29.6Z', sh) : pt('M17.2,25.4 C18.6,27.2 21.4,27.2 22.8,25.4 V27.4 C21.4,29.6 18.6,29.6 17.2,27.4Z', sh));
-    let col; // 领口
-    if (kid) col = f ? pt('M15,34.4 C15.6,37.4 19,38 20,36 C21,38 24.4,37.4 25,34.4 L22,33.2 C21.4,34.8 18.6,34.8 18,33.2Z', pale) : ln('M16.4,34 C17.2,36.6 22.8,36.6 23.6,34', pale, 1.5);
-    else if (past) col = pt('M16.4,29.4 C17.6,31.6 19.2,32.8 20,33.4 C20.8,32.8 22.4,31.6 23.6,29.4 L24.6,31.6 C23,33.8 21.2,35 20,35.8 C18.8,35 17,33.8 15.4,31.6Z', wear) + pt('M16.4,29.4 C17.6,31.6 19.2,32.8 20,33.4 C20.8,32.8 22.4,31.6 23.6,29.4 L24.6,31.6 C23,33.8 21.2,35 20,35.8 C18.8,35 17,33.8 15.4,31.6Z', 'rgba(255,255,255,.2)') + (f ? ln('M20,35.8 C24.4,36.6 28,38.6 29.4,42', 'rgba(255,255,255,.42)', .9) + ln('M23.2,35.4l1.6,2M26.8,37.2l1.6,2', pale, 1) : ln('M20,35.8V42', 'rgba(0,0,0,.24)', .7) + ln('M18.2,38.4H21.8', pale, 1));
-    else if (f) col = v % 3 === 0 ? pt('M14.4,32.5 L20,39.4 L25.6,32.5 L22.8,30.6 H17.2Z', skin) : v % 3 === 1 ? pt('M14.6,32.4 C15.6,36.8 24.4,36.8 25.4,32.4 L22.8,30.4 H17.2Z', skin) : pt('M16.4,27.4 C18,29.2 22,29.2 23.6,27.4 L24.8,33.4 C22.4,35 17.6,35 15.2,33.4Z', wear) + pt('M16.4,27.4 C18,29.2 22,29.2 23.6,27.4 L24.8,33.4 C22.4,35 17.6,35 15.2,33.4Z', 'rgba(255,255,255,.18)');
-    else col = old || v % 3 === 0 ? pt('M16.4,30.6 L20,35.8 L23.6,30.6 L22.4,42 H17.6Z', pale) + ['M16.8,29.6 L20,35.4 L16.4,38.6 L13.6,32.2Z', 'M23.2,29.6 L20,35.4 L23.6,38.6 L26.4,32.2Z'].map(d => pt(d, wear) + pt(d, 'rgba(255,255,255,.17)')).join('') : v % 3 === 1 ? ['M16.8,29.6 L20,34 L17,36.8 L14,32Z', 'M23.2,29.6 L20,34 L23,36.8 L26,32Z'].map(d => pt(d, pale)).join('') : ln('M15.6,32 C16.6,35.6 23.4,35.6 24.4,32', 'rgba(255,255,255,.34)', 1.7);
-    const shade = pt(kid ? 'M25.2,34.6 C29.6,35.8 32.2,38 32.4,42 H26.4 C27,39 26.6,36.6 25.2,34.6Z' : f ? 'M26.6,32.9 C32,34.7 35,37 35.2,42 H28 C28.8,38.4 28.2,35.2 26.6,32.9Z' : 'M27.6,32.3 C33.6,34 37.4,36.6 37.6,42 H29.4 C30.2,38 29.4,34.8 27.6,32.3Z', 'rgba(40,24,14,.13)');
-    const cheek = pt(kid ? 'M23.4,11.6 C26,12.8 27,14.8 27,17.4 V20.2 C27,25 24,28 20,28 C24.4,25 25.6,17.6 23.4,11.6Z' : 'M23.2,10.4 C25.4,11.4 26.2,12.8 26.2,14.6 V18.1 C26.2,22.5 23.4,26 20,26 C23.8,22.8 25,16 23.2,10.4Z', 'rgba(150,84,50,.14)');
-    const ears = f ? '' : (kid ? '<circle cx="12.9" cy="20.4" r="1.7"/><circle cx="27.1" cy="20.4" r="1.7"/>' : '<ellipse cx="13.6" cy="18.6" rx="1.3" ry="1.9"/><ellipse cx="26.4" cy="18.6" rx="1.3" ry="1.9"/>');
-    const glass = !kid && !past && (old ? v % 3 !== 1 : v % 6 === 2);
-    return `<rect width="40" height="40" fill="${bg}"/><g transform="translate(-2.4 ${kid ? -4.6 : -1.2}) scale(1.12)">${H.back.map(d => pt(d, hair)).join('')}${pt(body, wear)}${shade}${neck}${col}<g fill="${skin}">${ears}</g>${pt(head, skin)}${cheek}${H.front.map(d => pt(d, hair)).join('')}${past && !f ? pt(beard, '#e6e2d9') : ''}${glass ? '<g fill="none" stroke="#5a4a40" stroke-width=".7"><circle cx="17" cy="18.4" r="2.4"/><circle cx="23" cy="18.4" r="2.4"/><path d="M19.4,18.1h1.2"/></g>' : ''}</g>`; },
-  // 侧影：一整块颜色的侧脸剪影，靠轮廓认人；夫妻脸对着脸
-  c(p, left) { const { f, v, past, old, mid, kid } = kindOf(p), bg = '#f3ead9', cut = bg; // cut：剪开的缝，露出底色
-    const c = p.d ? '#6d675f' : f ? '#8f4e47' : '#3d5868', skin = p.d ? '#a39c91' : f ? '#cf9d8c' : '#8fa5ae';
-    const FM = 'M12.4,31 C11.8,28.4 10.4,26.6 9.8,23.4 C8.4,16.4 10.6,8.6 19,7.4 C25,6.6 28.4,10 28.9,14.2 C29.1,15.6 28.7,16.4 28.8,17 C29.3,18.4 30.7,20 31.2,21.1 C31.3,21.8 30.5,22.1 29.8,22.2 C29.6,22.7 30.1,23.2 30.1,23.7 C30.1,24.1 29.6,24.3 29.5,24.5 C29.7,24.8 29.8,25.2 29.5,25.6 C29.1,26 29.1,26.5 29.3,27.1 C29.3,28.8 27.5,29.6 25.5,29.3 C24.2,29.1 23.4,29.6 23.2,31 L23.4,33 H12.2Z';
-    const FF = 'M13.2,31 C13,28.6 11.6,26.6 11,23.4 C9.8,16.4 11.6,9 19.2,8 C24.8,7.2 28,10.6 28.3,14.6 C28.4,16 28,16.8 28.1,17.4 C28.5,18.6 30,20.2 30.4,21.2 C30.5,21.8 29.7,22 29,22.1 C28.9,22.6 29.4,23 29.4,23.5 C29.4,23.9 28.9,24.1 28.8,24.3 C29,24.6 29,25 28.7,25.4 C28.4,25.8 28.4,26.2 28.5,26.8 C28.3,28.4 26.4,29 24.4,28.7 C23.2,28.6 22.4,29.2 22.2,30.8 L22.4,33 H13Z';
-    const FK = 'M13.6,32 C13.4,30 11.6,28.4 10.8,25.4 C9.2,18.4 11.8,10.8 19.6,10 C26,9.4 29.2,13.6 29,18 C29,19.4 28.7,20 28.8,20.5 C29.2,21.4 30.3,22.6 30.4,23.4 C30.4,23.9 29.7,24 29.1,24.1 C29.1,24.6 29.5,24.9 29.4,25.4 C29.4,25.8 28.9,25.9 28.8,26.2 C28.9,26.8 28.9,27.2 28.8,27.6 C28.2,29.2 26,29.8 24,29.4 C22.8,29.4 22.2,30 22,31.4 L22.2,34 H13.4Z';
-    const bodyC = kid ? 'M7.6,42 C7.8,37.6 9.4,35 13.4,33.4 L22.2,33.2 C26.6,34.2 29,37 29.4,42Z' : f ? 'M5,42 C5.2,37 7.6,34 13,32.2 L22.4,32 C28,33.4 31.6,36.6 32,42Z' : 'M2.6,42 C2.8,36.8 6,33.8 12.2,32.2 L23.4,32 C30,33.4 34.4,36.4 34.8,42Z';
-    let add = '', hole = '';
-    if (kid && f) add = pt('M10.6,24 C8.8,15.4 12.4,9.2 19.6,9 C25.4,8.6 29,12 29.1,16.4 C24.6,16 20.4,17 18.4,19.6 C17.8,22.4 16.4,24.8 13.8,25.4 C12.4,25.6 11,25.2 10.6,24Z', c) + (v % 2 ? '<circle cx="12.4" cy="11.4" r="4"/>' : pt('M11.4,16.6 C6.4,17.6 4.6,23.6 6.6,28.6 C9.6,27.6 11.8,23.6 12.4,20Z', c));
-    else if (kid) add = pt('M10.4,20.4 C9.4,13 13,8.6 19.4,8.4 C19.6,7.4 20.8,6.6 22,7 C21.4,7.6 21.6,8.2 22,8.6 C26.4,9.2 29.4,12.6 29.4,16.8 C25,15.6 21.4,15.6 18.6,16.6 C17.6,18.4 17.2,20 17,22 L15,22.6 C14.4,21.4 13,21.6 12.8,23 C11.4,22.4 10.6,21.4 10.4,20.4Z', c);
-    else if (f && (past || (old && v % 2))) { add = '<circle cx="9.4" cy="21" r="4.6"/>'; add += pt('M9.8,21 C9,13.4 12.4,7.4 19.2,7 C24.4,6.8 27.6,9.4 28.3,13.4 C22.6,13 17,16 15.4,21.6 C13.6,23.4 10.6,23.4 9.8,21Z', c); hole = ln('M5.4,17.4 L13,23.8', '#e9d9bd', 1.1); }
-    else if (f && old) { add = pt('M12,24.6 C8.4,24.8 7.2,21.4 8.8,19.4 C6.6,17 7.8,13.6 10.2,13 C10,9.6 13,7.2 15.8,7.8 C17.6,5.4 21.6,5.4 23.2,7.2 C26.4,7 28.8,9.4 28.4,12.4 C24.6,15.6 18.8,16.6 15.6,16.6 C15.6,20.4 14.6,23.6 12,24.6Z', c); hole = ln('M12.6,13.6c1.6,.6 2.8,-.6 2.6,-2M18.4,10.6c1.2,1.2 3,.8 3.4,-.8M11,19.6c1.4,.4 2.4,-.4 2.6,-1.6', cut, .7); }
-    else if (f && mid) { add = v % 2 ? pt('M9.4,26.8 C7.4,14 11,6.8 19.4,6.6 C25.2,6.6 28.4,10 28.4,13.6 C24.4,14.6 21,16.2 19.4,19 C18.6,22.6 18.2,25.4 17.2,27.8 C14.4,28.6 11,28.4 9.4,26.8Z', c) : '<ellipse cx="10.6" cy="10.4" rx="4.2" ry="3.9"/>' + pt('M10.4,22.6 C9,13.4 12.6,7 19.6,6.8 C25,6.8 28,9.8 28.4,13.6 C23,13.4 18.6,16 17.2,20.6 C15.4,23.6 11.6,24.6 10.4,22.6Z', c); hole = ''; }
-    else if (f) { add = v % 3 === 0 ? pt('M7.6,35 C6.8,27 7,18.6 9.4,13.4 C11.4,8.8 15,6.6 19.4,6.6 C25.2,6.6 28.4,10 28.4,13.6 C24.4,14.4 21,16.4 19.6,19.6 C18.8,24.8 18.4,30 17,35.6Z', c) : v % 3 === 1 ? pt('M12,11.4 C6.6,10.6 3.8,16 5,22.6 C5.4,26 6.8,29 8.8,30.6 C10.2,26.8 11,22 13.4,16.4Z', c) + pt('M10.4,22 C9.4,13 12.8,6.8 19.6,6.6 C25,6.6 28,9.8 28.4,13.6 C23,13.4 18.8,16 17.4,20.4 C15.6,23 11.4,24 10.4,22Z', c) : pt('M8.6,29.4 C6.8,14.6 10.8,6.6 19.4,6.6 C25.2,6.6 28.4,10 28.4,13.6 C24.4,14.4 21,16.2 19.4,19 C18.8,23.4 18.4,27.4 17,30.4 C14,31.2 10.4,31 8.6,29.4Z', c); hole = v % 3 === 1 ? ln('M10.4,12.2 L12.8,16', cut, 1.1) : ''; }
-    else if (past) { add = pt('M21.4,25 C24,26.2 27.6,25.8 29.7,24.6 C31.2,28 30.4,32.6 28,36.2 C24.8,34.4 22,30 21.4,25Z', c); hole = ln('M24.6,28.4 C25.4,30.6 26.4,32.2 27.6,33.6M27.4,28 C27.8,29.8 28,31.2 28.2,32.4', cut, .6); }
-    else { add = old ? '' : pt(v % 2 ? 'M10,17 C9,9.4 13.4,5.6 19.8,5.4 C25,5 29.6,7.6 29.6,12.6 C27,13.6 23,13.2 19.6,12.4 C18.4,14.8 17.4,16.4 17.2,19 L15,19.6 C14.4,18.4 13,18.6 12.8,20 C11.6,19.6 10.4,18.4 10,17Z' : 'M9.8,17 C8.8,9.8 12.8,6 19.4,5.8 C25.6,5.8 29,9.2 29.2,13.8 C25.4,12.6 21.4,12.4 18.6,13.4 C17.6,15.2 17.2,16.6 17,19 L15,19.6 C14.4,18.4 13,18.6 12.8,20 C11.4,19.4 10.2,18.4 9.8,17Z', c); hole = ''; }
-    const collar = kid ? ln('M12.6,33.8 C15.6,35.8 19.6,35.8 22.8,33.4', cut, 1) : f ? ln('M12,32.6 C15.6,35.2 19.6,35.2 23,32.2', cut, 1) : ln('M11.2,32.6 C15.6,35.4 20,35.2 24.4,32.2', cut, 1) + (past ? '' : ln('M22.4,34.2 L24.6,42', cut, .8));
-    const glass = !kid && !past && (old ? v % 3 !== 1 : v % 6 === 2) ? `<g fill="none" stroke="${cut}" stroke-width=".8"><circle cx="26" cy="18.4" r="2.2"/><path d="M23.8,18 L17,17.2"/></g>` : '';
-    const oldM = !f && old && !past ? pt('M10,21 C8.6,13 11.4,8 18.6,7.2 C15.6,9.6 14.6,12.4 15.2,16.2 C15.4,18.4 14.4,20.4 12.6,21.4 C11.6,22 10.4,22 10,21Z', c) : !f && past ? pt('M9.9,20.4 C8.4,13.4 11,8.2 17.4,7.4 C14.6,10 13.8,13 14.4,16.4 C14.6,18.8 13.6,21 11.8,22 C10.8,22 10.1,21.4 9.9,20.4Z', c) : '';
-    const g = `<g fill="${c}">${pt(bodyC, c)}${pt(kid ? FK : f ? FF : FM, skin)}${oldM}${add}</g>${hole}${collar}${glass}`;
-    return `<rect width="40" height="40" fill="${bg}"/><g transform="${left ? 'translate(41.6 -1.4) scale(-1.08 1.08)' : 'translate(-1.6 -1.4) scale(1.08)'}">${g}</g>`; } };
-return all; })();
-const avatarArt = p => p.face ? `<image href="${p.face}" width="40" height="40" preserveAspectRatio="xMidYMid slice"/>` : AVS[AV](p, !isHost(p)); // 上传过照片的用照片
-const AV_DEFS = `<clipPath id="avClip"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avOld"><feColorMatrix type="saturate" values="0.18"/></filter>`;
+// 圆脸、短脖子、两点小眼睛、一点小鼻头、笑着的嘴。脸上不打阴影、不画眉毛、眼睛不点白光：一写实就瘆人
+const drawAv = (() => {
+const pt = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`, ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, ball = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const HEAD = 'M10.2,18.4 C10.2,11.8 14,8.4 20,8.4 C26,8.4 29.8,11.8 29.8,18.4 C29.8,24.8 25.8,28.6 20,28.6 C14.2,28.6 10.2,24.8 10.2,18.4Z';
+const CAP = { // 盖在额头上的头发
+  side: 'M9.7,18.2 C8.4,10.2 12.6,5.2 20.4,5.2 C27.8,5.2 31.6,10.2 30.3,18.2 C29.9,16 29.2,14.4 27.8,13.2 C23.4,13.8 18,12.8 15,10.6 C13.8,13.2 10.8,14.6 9.7,18.2Z',
+  crop: 'M9.7,17.8 C8.4,10.2 13,5.4 20,5.4 C27,5.4 31.6,10.2 30.3,17.8 C29.9,15.8 29.3,14.4 28.4,13.4 C23,12 17,12 11.6,13.4 C10.7,14.4 10.1,15.8 9.7,17.8Z',
+  thin: 'M9.8,17.6 C8.8,10.4 13,6.2 20,6.2 C27,6.2 31.2,10.4 30.2,17.6 C29.8,14.8 28.8,12.6 27,11.2 C22.6,9.6 17.4,9.6 13,11.2 C11.2,12.6 10.2,14.8 9.8,17.6Z',
+  part: 'M9.8,20 C8.6,11.4 12.8,6 20,6 C27.2,6 31.4,11.4 30.2,20 C29.2,15.8 25.4,13.4 20.6,9.8 C17.4,13.4 11.4,15 9.8,20Z',
+  sweep: 'M9.8,20 C8.6,11.4 12.8,6 20,6 C27.2,6 31.4,11.4 30.2,20 C29.6,16.4 27.4,13.4 24.4,11 C20.6,14.2 13.2,14.4 9.8,20Z',
+  bang: 'M9.8,18.8 C8.8,10.8 13,6 20,6 C27,6 31.2,10.8 30.2,18.8 C29.8,17 29.2,15.8 28.4,15 C23,16.2 17,16.2 11.6,15 C10.8,15.8 10.2,17 9.8,18.8Z' };
+return p => { const h = hash(p.id + 'av'), v = h >>> 5, born = p.b || 1970, age = (p.d > 1 ? p.d : 2026) - born, f = p.g === 'f', past = born < 1935, old = age >= 60 || past, kid = age < 15 && !past, mid = age >= 38 && !old;
+  const skin = ['#f6d8bd', '#f3d0b2', '#f8dfc8'][h % 3], hair = old ? ['#d3cdc3', '#c4bdb2'][v % 2] : ['#4a3f3a', '#54463e'][v % 2], bg = f ? '#f0ddd2' : '#dbe3dc', pale = '#fbf4e8';
+  const wear = kid ? (f ? ['#dd9c86', '#dcb871'] : ['#8fb0a0', '#86a9bb'])[v % 2] : past ? (f ? '#8f7a83' : '#6f7f8a') : f ? ['#c07d74', '#93a68d', '#c79f69', '#a188a0', '#7a9fa3'][v % 5] : ['#6c8799', '#8aa088', '#ab8a6c', '#7f8a94', '#94a3a4'][v % 5];
+  let back = '', cap; // 脑后的头发、额头上的头发
+  if (!f) cap = kid ? CAP[v % 2 ? 'bang' : 'side'] : old ? CAP.thin : CAP[v % 2 ? 'crop' : 'side'];
+  else if (kid) { cap = CAP.bang; back = v % 2 ? ball(10.6, 8, 4, hair) + ball(29.4, 8, 4, hair) : pt('M10.8,19 C6.4,19.6 4.6,25 6.6,30.4 C10,29.6 12,25.4 12.4,21Z', hair) + pt('M29.2,19 C33.6,19.6 35.4,25 33.4,30.4 C30,29.6 28,25.4 27.6,21Z', hair); }
+  else if (past) { cap = CAP.part; back = ball(20, 5.4, 4, hair); }
+  else if (old) { cap = CAP.sweep; back = [[10.4, 12.6, 4.4], [9, 18.4, 4], [10.4, 23.6, 3.4], [29.6, 12.6, 4.4], [31, 18.4, 4], [29.6, 23.6, 3.4], [14.6, 8, 4.4], [25.4, 8, 4.4], [20, 6.6, 4.4]].map(a => ball(...a, hair)).join(''); }
+  else if (mid) { cap = CAP.sweep; back = v % 2 ? pt('M9.4,25.4 C6.6,12.6 11.4,5 20,5 C28.6,5 33.4,12.6 30.6,25.4 C29.6,27.4 27.4,27.2 26.6,26 H13.4 C12.6,27.2 10.4,27.4 9.4,25.4Z', hair) : ball(20, 4.8, 4.2, hair); }
+  else { cap = CAP[['part', 'bang', 'sweep'][v % 3]]; back = v % 3 === 2 ? pt('M27.4,10 C34.6,11.4 36.2,21 32.2,29 C29.4,27.6 28,22 28.6,17Z', hair) : pt(v % 3 ? 'M9.2,27.4 C6,12.4 11,5 20,5 C29,5 34,12.4 30.8,27.4 C29.6,29.2 27.2,28.8 26.4,27.4 H13.6 C12.8,28.8 10.4,29.2 9.2,27.4Z' : 'M8.2,34.6 C6.6,27 6.8,18.4 8.8,13 C10.8,7.6 14.6,5 20,5 C25.4,5 29.2,7.6 31.2,13 C33.2,18.4 33.4,27 31.8,34.6 C28,36.4 12,36.4 8.2,34.6Z', hair); }
+  const body = pt(kid ? 'M8.6,42 C8.8,35 12.6,31.6 20,31.6 C27.4,31.6 31.2,35 31.4,42Z' : f ? 'M6.4,42 C6.6,34.4 11.4,31 20,31 C28.6,31 33.4,34.4 33.6,42Z' : 'M4,42 C4.2,34.2 9.8,30.8 20,30.8 C30.2,30.8 35.8,34.2 36,42Z', wear);
+  const neck = pt('M16.6,26 H23.4 V31.4 C22.6,33.8 17.4,33.8 16.6,31.4Z', skin), collar = kid || (f && v % 2) ? ln('M15.6,31.4 C16.6,35.2 23.4,35.2 24.4,31.4', pale, 1.7) : f ? '' : pt('M16.2,30.4 L20,34.8 L16.8,37.4 L13.4,31.6Z', pale) + pt('M23.8,30.4 L20,34.8 L23.2,37.4 L26.6,31.6Z', pale);
+  const ears = f ? '' : ball(10.4, 19.8, 2, skin) + ball(29.6, 19.8, 2, skin), ey = kid ? 20.4 : 19.8, ink = '#54433b';
+  const eyes = [15.9, 24.1].map(x => `<ellipse cx="${x}" cy="${ey}" rx="${kid ? 1.15 : 1}" ry="${kid ? 1.4 : 1.2}" fill="${ink}"/>`).join(''), blush = [13.4, 26.6].map(x => `<ellipse cx="${x}" cy="${ey + 2.8}" rx="1.9" ry="1.2" fill="#f0a48c" fill-opacity="${old ? .4 : .55}"/>`).join('');
+  const beard = past && !f ? pt('M11.4,22.6 C13.4,24.4 16.4,22.8 20,23 C23.6,22.8 26.6,24.4 28.6,22.6 C28.6,29 25,32.6 20,32.6 C15,32.6 11.4,29 11.4,22.6Z', '#f3efe7') : '';
+  const nose = ln(`M19.4,${ey + 1.9} Q20,${ey + 2.5} 20.6,${ey + 1.9}`, '#dd9f80', .75), smile = ln(`M17.7,${ey + 4.2} Q20,${ey + 6.4} 22.3,${ey + 4.2}`, '#b9664f', .85);
+  const glass = !kid && !past && (old ? v % 3 !== 1 : v % 6 === 2) ? `<g fill="#fff" fill-opacity=".35" stroke="#8d7767" stroke-width=".7"><circle cx="15.9" cy="${ey}" r="3"/><circle cx="24.1" cy="${ey}" r="3"/><path d="M18.9,${ey - .3}Q20,${ey - .9} 21.1,${ey - .3}" fill="none"/></g>` : '';
+  return `<rect width="40" height="40" fill="${bg}"/><g transform="translate(0 ${kid ? 1.4 : .8})">${back}${body}${neck}${collar}${ears}${pt(HEAD, skin)}${blush}${pt(cap, hair)}${beard}${glass}${eyes}${nose}${smile}</g>`; };
+})();
+const avatarArt = p => p.face ? `<image href="${p.face}" width="40" height="40" preserveAspectRatio="xMidYMid slice"/>` : drawAv(p); // 上传过照片的用照片
+// 过世的人：暖黄的老照片色。不用黑白，黑白的像遗像
+const OLD = '<feColorMatrix color-interpolation-filters="sRGB" values=".48 .46 .08 0 0  .3 .58 .07 0 0  .22 .38 .26 0 0  0 0 0 1 0"/>';
+const AV_DEFS = `<clipPath id="avClip"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avOld">${OLD}</filter>`;
 let avN = 0;
 const avatarSVG = p => { const k = ++avN;
-  return `<svg viewBox="0 0 40 40"><defs><clipPath id="avc${k}"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avo${k}"><feColorMatrix type="saturate" values="0.18"/></filter></defs><g clip-path="url(#avc${k})"${p.d ? ` filter="url(#avo${k})"` : ''}>${avatarArt(p)}</g></svg>`; };
+  return `<svg viewBox="0 0 40 40"><defs><clipPath id="avc${k}"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avo${k}">${OLD}</filter></defs><g clip-path="url(#avc${k})"${p.d ? ` filter="url(#avo${k})"` : ''}>${avatarArt(p)}</g></svg>`; };
 
 // ---------- 通用：按支系排布 ----------
 function layoutTree(opt) {
@@ -442,7 +418,7 @@ const A = (() => {
     const clip = (id, inner) => `<g clip-path="url(#${id})"${dead && hasPhoto(p) ? ' filter="url(#avOld)"' : ''}>${inner}</g>`;
     const face = (cx, cy, d) => `<g class="face" transform="translate(${cx - d / 2},${cy - d / 2}) scale(${d / 40})">${clip('avClip', hasPhoto(p) ? avatarArt(p) : init(40, 40, 40))}${hasPhoto(p) ? '<circle cx="20" cy="20" r="19.6" fill="none" stroke="rgba(70,50,30,.18)"/>' : ''}</g>`;
     // 画的头像是方的，放进宽一点的相片格子：两边用它自己的底色补上
-    const wide = a => `<rect width="${CW}" height="${PH}" fill="${a.match(/fill="([^"]+)"/)[1]}"/><g transform="translate(${CW / 2 - 32},${PH - 62.7}) scale(1.6)">${a.replace(/^<rect[^>]*\/>/, '')}</g>`;
+    const wide = a => `<rect width="${CW}" height="${PH}" fill="${a.match(/fill="([^"]+)"/)[1]}"/><g transform="translate(${CW / 2 - 31},-1) scale(1.55)">${a.replace(/^<rect[^>]*\/>/, '')}</g>`;
     const pic = () => `<g class="face">${clip('avBox', !hasPhoto(p) ? init(CW, PH, 64) : p.face ? `<image href="${p.face}" width="${CW}" height="${PH}" preserveAspectRatio="xMidYMid slice"/>` : wide(avatarArt(p)))}<path d="M0,${PH}H${CW}" stroke="${T.cardStroke}" stroke-width=".8"/></g>`;
     const tx = (c, y, size, t, fill, w = 400) => `<text class="${c}" x="${X}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="${fill}">${t}</text>`;
     const y1 = ph ? 78 : 43, y2 = ph ? 93 : 64;
@@ -814,7 +790,7 @@ function openSheet(id) {
   const edit = claimed(p) && !p.me ? ['编辑', `toast:${p.name}已认领，你改完要等${ta(p)}本人确认才生效`] : ['编辑', p.me ? 'toast:编辑自己的信息，直接生效' : 'toast:树上的人都可以改'];
   const says = own(p) ? '这是我' : p.me ? `这是${ta(p)}本人` : `${BOOK.gift && !BOOK.ro ? esc(byId[ME].name) : '我'}叫${ta(p)}「${esc(p.call)}」`, bare = !!(BOOK.gift || BOOK.ro); // bare：帮别人建的、只给看的，不能换头像、不能拨号
   const head = st => `<div class="sh-head"><div class="avw"${bare ? '' : ` data-act="face:${id}"`}>${hasPhoto(p) ? `<div class="av">${avatarSVG(p)}</div>` : `<div class="av" style="background:${p.d ? T.dead : (p.g === 'm' ? T.male : T.female)};color:${T.avInk}">${esc(p.name.slice(-1))}</div>`}${bare ? '' : `<i>${CAM}</i>`}</div>
-    <div><div class="sh-name">${esc(p.name)}</div><div class="sh-st">${says} · ${st}</div></div>${p.phone && !p.d && !p.me && !hid && !bare ? `<span class="dial one" title="拨号" data-act="dial:${id}">${icon('tel')}</span>` : ''}</div>`;
+    <div><div class="sh-name">${esc(p.name)}</div><div class="sh-st"><i>${says}</i> · <i>${st}</i></div></div>${p.phone && !p.d && !p.me && !hid && !bare ? `<span class="dial one" title="拨号" data-act="dial:${id}">${icon('tel')}</span>` : ''}</div>`;
   const life = cell(p.d ? '生卒' : '出生日期', p.d ? (p.d === true ? `${birthOf(p)}（已故）` : `${p.b ? birthOf(p) : '生年不详'} – ${dated(p.d, p.dd)}`) : born, !!p.d), mateCell = cell('配偶', sp ? esc(sp.name) : '未填写', p.rel && !!p.d), rank = rankOf(p);
   if (bare) return show(head(p.rel ? '亲戚' : p.d ? '已故' : genText(p)) + `<div class="sh-grid">${BOOK.gift ? rank ? cell('排行', rank) + mateCell : cell('配偶', sp ? esc(sp.name) : '未填写', true) : life + mateCell}</div>${BOOK.ro ? '' : famLine(p)}` + (BOOK.ro ? btns(['完成', 'close', 1]) : btns(['编辑', 'toast:改姓名'], ['完成', 'close', 1])));
   if (p.rel) { // 亲戚：不认领、不算世代，只看生卒、手机号、家人、介绍
@@ -1348,25 +1324,25 @@ const row3 = (t, d, act, tag) => `<div class="bigrow" data-act="${act}"><b>${t}$
 
 // ---------- 打赏 / 反馈 / 隐私 / 字辈和记录 ----------
 // 使命：打赏页和关于我们都放在最上面；数字和进入页是同一份（JOIN）
-const mission = () => `<div class="mis"><b>让每个家，都有自己的族谱</b><p>全国 <i>${num(JOIN.all[0])}</i> 个家庭<u></u><i>${num(JOIN.all[1])}</i> 人加入</p></div>`;
+const mission = () => `<div class="mis"><b>让每个家，都有自己的族谱</b><p>全国 <i>${roll(JOIN, 'all0')}</i> 个家庭<u></u><i>${roll(JOIN, 'all1')}</i> 人加入</p></div>`;
 let tip = '6';
-ACT.tip = v => { if (v) tip = v;
+ACT.tip = v => { const again = v && $('#sheet').classList.contains('on') && !!$('#sheet .tips'); if (v) tip = v; // again：在弹框里换金额，数字不用再转一圈
   show(title('支持我们') + mission() + `<div class="why">从自己家用，到一家传一家。你的支持，能让它走进更多家庭。</div><div class="tips">${['1', '6', '18', '66', '100'].map(n => `<span class="${tip === n ? 'on' : ''}" data-act="tip:${n}">${n} 元</span>`).join('')}<span class="${tip === 'x' ? 'on' : ''}" data-act="tip:x">其他</span></div><div class="note">金额随意。不打赏，所有功能也照常用</div>`
-    + (tip === 'x' ? field('自己填（整数）', input('tipN', '', '例如 20', 'inputmode="numeric" maxlength="4"')) : '') + btns(['下次吧', 'close'], ['打赏', 'tipPay', 1])); };
+    + (tip === 'x' ? field('自己填（整数）', input('tipN', '', '例如 20', 'inputmode="numeric" maxlength="4"')) : '') + btns(['下次吧', 'close'], ['打赏', 'tipPay', 1])); rollIn($('#sheet'), JOIN, !again); };
 ACT.tipPay = () => { const n = tip === 'x' ? val('tipN') : tip; if (!/^[1-9]\d{0,3}$/.test(n)) return toast('请填整数金额，最少 1 元'); toast(`demo：调起微信支付 ${n} 元`); };
-// 公司介绍：名称、电话、地址都是示例，等真实资料
-const VER = '26.12.24', CO = { name: '示例文化科技有限公司', tel: '400-000-0000', addr: '山东省潍坊市示例路 1 号',
-  text: ['一开始，我们只想给自己家修一本谱，就动手做了。', '做出来挺好用，就给亲戚朋友用。朋友又告诉朋友，一家传一家，越来越多的家有了自己的族谱。', '族谱是老祖宗传下来的。我们把它搬到手机上，让它接着一代一代传下去。'] };
-ACT.about = () => show(title('关于我们', CO.name) + mission() + `<div class="co">${CO.text.map(t => `<p>${t}</p>`).join('')}</div>
+// 公司介绍：电话、地址是示例，等真实资料
+const VER = '26.12.24', CO = { name: '一脉相承文化科技有限公司', tel: '400-000-0000', addr: '山东省潍坊市示例路 1 号',
+  text: ['最初，只想给自己家修一本谱。', '亲友用了都说好，一家传一家。', '把老祖宗的族谱搬上手机，代代相传。'] };
+ACT.about = () => { show(title('关于我们', CO.name) + mission() + `<div class="co">${CO.text.map(t => `<p>${t}</p>`).join('')}</div>
   <div class="tel"><div><em>电话</em>${CO.tel}</div><span class="dial" data-act="toast:拨打 ${CO.tel}">${icon('tel')}拨号</span></div><div class="ln"><em>地址</em><b>${CO.addr}</b></div>
-  ${['用户协议', '隐私政策'].map(t => `<div class="lnk" data-act="toast:打开《${t}》"><b>${t}</b><span></span><em>›</em></div>`).join('')}<div class="note ver">版本 ${VER}</div>` + btns(['完成', 'close', 1]));
+  ${['用户协议', '隐私政策'].map(t => `<div class="lnk" data-act="toast:打开《${t}》"><b>${t}</b><span></span><em>›</em></div>`).join('')}<div class="note ver">版本 ${VER}</div>` + btns(['完成', 'close', 1])); rollIn($('#sheet')); };
 let fbPic = 0;
 ACT.feedback = () => { fbPic = 0; drawFb(''); };
-const drawFb = t => show(title('意见反馈', '哪里不好用、想要什么，都可以说') + `<textarea id="fbT" rows="5" maxlength="500" placeholder="请写在这里">${esc(t)}</textarea>
+const drawFb = t => show(title('意见反馈', '哪里不好用，您说我听。今天说，明天就回您') + `<textarea id="fbT" rows="5" maxlength="500" placeholder="想到什么写什么，几个字也行">${esc(t)}</textarea>
   <div class="pics">${[...Array(fbPic).keys()].map(() => '<i class="shot">截图</i>').join('')}<span class="padd" data-act="fbPic">＋ 截图</span></div>`
-  + `<div class="alt" data-act="toast:打开微信客服聊天">不想打字？直接找客服聊 ›</div>` + btns(['提交', 'fbSend', 1]));
+  + `<div class="alt" data-act="toast:打开微信客服聊天">不想打字？直接跟我们聊 ›</div>` + btns(['提交', 'fbSend', 1]));
 ACT.fbPic = () => { const t = val('fbT'); fbPic = Math.min(3, fbPic + 1); drawFb(t); };
-ACT.fbSend = () => { if (!val('fbT')) return toast('请先写几个字'); show(title('收到了，谢谢你', '有回复会用微信通知你') + btns(['好的', 'close', 1])); };
+ACT.fbSend = () => { if (!val('fbT')) return toast('请先写几个字'); show(title('收到了，谢谢您', '我们会认真看，明天在微信里回您') + btns(['好的', 'close', 1])); };
 const PV = { birth: true, call: true };
 ACT.pv = k => { PV[k] = !PV[k]; ACT.privacy(); };
 const dated = (y, md) => `${y} 年${md ? ` ${md[0]} 月 ${md[1]} 日` : ''}`;
@@ -1599,7 +1575,6 @@ const SCENE = {
   genC: () => { closeSheet(); go('C'); C.open(); mark('genC'); }, genPan: () => { closeSheet(); go('C'); C.pan('p8'); mark('genPan'); }, noPhoto: tryBook(kids), flash: tryBook((me, add) => { const p = add('son', me, '李强', 1990, 0); clearTimeout(pressT); pressT = setTimeout(() => { if (byId[p.id]) A.added(p.id); }, 400); }),
   near: mine(() => A.near(true)), nearC: () => { closeSheet(); go('C'); C.near(true); }, cam: mine(() => ACT.pages()),
   cardNew: mine(() => A.setMode('focus', ME, false)),
-  ...Object.fromEntries(['a', 'c'].map(v => ['av' + v.toUpperCase(), mine(() => { AV = v; A.redraw(); A.setMode('focus', ME, false); mark('av' + v.toUpperCase()); })])),
   cardAll: inTree(() => A.setMode('all', null, false, ME)), cardFar: inTree(() => { A.setMode('all', null, false, ME); A.fit(false); }), cardNoAv: setting({ photo: false }, () => A.setMode('focus', ME, false)),
   splash: () => { go('A'); splash(); mark('splash'); }, splashNew: newbie(() => splash()), fresh: newbie(() => {}), freshPeek: () => { his('朋友'); ACT.introPeek(); }, freshCard: () => { his('朋友'); ACT.introPeek(); openSheet('d2'); },
   ...Object.fromEntries(SLOS.map((t, i) => ['slo' + i, () => splash(t)])), joinFirst: () => splash(SLOS[0], { ...JOIN, here: [0, 0] }), joinNone: () => splash(SLOS[0], { ...JOIN, city: '' }),
@@ -1609,7 +1584,7 @@ const SCENE = {
   giftNew: () => { ACT.newBook(); ACT.giftNew(); }, giftTree: tryGift(() => {}), giftCard: tryGift(() => openSheet(byId[ME].father)), giftSend: tryGift(() => ACT.giftSend()), giftPeek: tryGift(() => ACT.giftPeek()), giftYes: tryGift(() => { ACT.giftPeek(); ACT.giftYes(); }),
   giftTake: tryGift(() => { ACT.giftPeek(); ACT.giftTake(); }), giftBack: tryGift(() => { ACT.giftGo(); ACT.book('zhang'); ACT.books(); }), giftOff: tryGift(() => ACT.giftOff()), books: mine(() => ACT.books()), xu: inTree(() => useBook('xu')), todo: () => { BOOK.pending = [PEND]; drawTodo(); setTab('feed'); }, dead: inTree(() => openSheet('p1')), grave: inTree(() => openGrave('p1')), graveNew: inTree(() => ACT.graveEdit('p2')), serve: inTree(() => ACT.serve()),
   priv: inTree(() => openSheet('p9')), privacy: inMe(() => ACT.privacy()), pages: mine(() => ACT.pages()),
-  tip: inMe(() => ACT.tip()), tipX: inMe(() => ACT.tip('x')), feedback: inMe(() => ACT.feedback()),
+  tip: inMe(() => ACT.tip()), tipX: inMe(() => ACT.tip('x')), feedback: inMe(() => ACT.feedback()), fbDone: inMe(() => { ACT.feedback(); $('#fbT').value = '字能不能再大一点'; ACT.fbSend(); }),
 };
 function go(v) {
   if (v === 'feed' || v === 'me') return setTab(v);

@@ -62,7 +62,7 @@ function famPhoto() {
   const ps = near3().all.flatMap(p => [p, partnerOf(p)]).filter(p => p && !p.d && !p.blank && !p.face), age = p => 2026 - (p.b || 1980);
   const front = ps.filter(p => age(p) > 60 || age(p) < 18), back = ps.filter(p => !front.includes(p));
   const row = (r, y, s) => r.map((p, i) => `<g transform="translate(${150 - r.length * 25 * s / 1.5 + i * 50 * s / 1.5 - (40 * s - 50 * s / 1.5) / 2},${y}) scale(${s})">${avatarArt(p).replace(/^<rect[^>]*\/>/, '')}</g>`).join('');
-  return `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#d9cbb2"/><rect y="0" width="300" height="150" fill="#e6dcc8"/><path d="M40,0V150M260,0V150" stroke="#cdbd9f" stroke-width="3"/><rect x="118" y="14" width="64" height="26" fill="#a33a2c"/><text x="150" y="33" text-anchor="middle" font-size="17" fill="#f3dfae">家和</text>${row(back, 54, 1.7)}${row(front, 112, 2.2)}</svg>`;
+  return `<svg viewBox="0 0 300 200"><rect width="300" height="200" fill="#d9cbb2"/><rect y="0" width="300" height="150" fill="#e6dcc8"/><path d="M40,0V150M260,0V150" stroke="#cdbd9f" stroke-width="3"/><rect x="118" y="14" width="64" height="26" fill="#a33a2c"/><text x="150" y="33" text-anchor="middle" font-size="17" fill="#f3dfae">家和</text>${row(back, 79, 1.7)}${row(front, 112, 2.2)}</svg>`;
 }
 const photoArt = f => f.url ? `<img src="${f.url}" alt="">` : f.k === 'fam' ? famPhoto() : oldPhoto(f.k).replace(' class="ph"', '');
 
