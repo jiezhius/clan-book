@@ -21,8 +21,8 @@ document.getElementById('app').outerHTML = `<div class="phone bg-dawn" id="phone
     </div>
   </div>
   <div class="stage">
-    <div class="view" id="vA"><svg class="pz" id="svgA"><defs><linearGradient id="edgeG" gradientUnits="userSpaceOnUse" x1="30" x2="50" y1="0" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="treeFade" maskUnits="userSpaceOnUse" x="0" y="0" width="4000" height="4000"><rect width="4000" height="4000" fill="url(#edgeG)"/></mask></defs><g mask="url(#treeFade)"><g id="gA" class="instant"></g></g></svg></div>
-    <div class="view" id="vC"><svg class="pz" id="svgC"><g id="gC"></g></svg></div>
+    <div class="view" id="vA"><div class="fade mist"><svg class="pz" id="svgB"><g class="gband"></g></svg></div><div class="fade cut"><svg class="pz" id="svgA"><g id="gA" class="instant"></g></svg></div></div>
+    <div class="view" id="vC"><div class="fade"><svg class="pz" id="svgC"><g id="gC"></g></svg><svg class="pz" id="svgG"><g id="gG" class="gens off"></g></svg></div></div>
     <span class="ibtn" id="btnTurn" title="横过来看"><svg viewBox="0 0 24 24"><g stroke-width="2.25"><rect x="1.8" y="3.5" width="11.2" height="16.9" rx="1.4"/><path d="M6 15.6h2.8" stroke-width="2"/><path d="M15.7 10.8h5.2a1.2 1.2 0 0 1 1.2 1.2v7.2a1.2 1.2 0 0 1-1.2 1.2h-5.2" stroke-linecap="butt" opacity=".5"/></g></svg></span>
     <span class="ibtn" id="btnOut" data-act="export" title="导出和打印"><svg viewBox="0 0 16 16"><path d="M4.2 5.5v-4h7.6v4M4.2 11.5H2.5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1.7"/><path d="M4.2 9.3h7.6v5.2H4.2z"/></svg></span>
   </div>
@@ -191,15 +191,13 @@ const PAPER_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='240' h
   <filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='21' stitchTiles='stitch'/>
     <feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .30  0 0 0 .5 -.2'/></filter>
   <rect width='240' height='240' filter='url(#c)'/><rect width='240' height='240' filter='url(#a)'/></svg>`);
-// 素纸：手工宣纸。主要看一根根长纤维；底子只有很淡的深浅和零星几点，颗粒不能密，密了看着难受
-const SU_DATA = (() => { let x = 7; const r = () => (x = x * 16807 % 2147483647) / 2147483647, n = v => v.toFixed(1);
-  const hair = Array.from({ length: 40 }, () => { const a = r() * 480, b = r() * 480, t = r() * 6.3, l = 10 + r() * 34, k = (r() - .5) * 16, c = Math.cos(t), d = Math.sin(t);
-    return `<path d='M${n(a)} ${n(b)}q${n(c * l / 2 - d * k)} ${n(d * l / 2 + c * k)} ${n(c * l)} ${n(d * l)}' stroke='${r() < .6 ? '#a58d66' : '#fffdf6'}' stroke-opacity='${(.28 + r() * .32).toFixed(2)}' stroke-width='${(.5 + r() * .5).toFixed(2)}'/>`; }).join('');
-  const dots = Array.from({ length: 26 }, () => `<ellipse cx='${n(r() * 480)}' cy='${n(r() * 480)}' rx='${n(.6 + r() * .9)}' ry='${n(.5 + r() * .5)}' fill='#9c8258' fill-opacity='${(.16 + r() * .2).toFixed(2)}'/>`).join('');
-  return svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'>
-  <filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='21' stitchTiles='stitch'/>
-    <feColorMatrix values='0 0 0 0 .62  0 0 0 0 .49  0 0 0 0 .30  0 0 0 .42 -.17'/></filter>
-  <rect width='480' height='480' fill='#f4ecdc'/><rect width='480' height='480' filter='url(#c)'/>${dots}<g fill='none' stroke-linecap='round'>${hair}</g></svg>`); })();
+// 素纸：干净的宣纸面，只有很淡的细颗粒和柔和的深浅。不画纤维、斑点：细线像毛发，点子密了难受
+const SU_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'>
+  <filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='11' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 .47  0 0 0 0 .37  0 0 0 0 .23  0 0 0 ${SOFT ? '.2 -.07' : '.3 -.11'}'/></filter>
+  <filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='21' stitchTiles='stitch'/>
+    <feColorMatrix values='0 0 0 0 .62  0 0 0 0 .49  0 0 0 0 .30  0 0 0 .34 -.13'/></filter>
+  <rect width='480' height='480' fill='#f5eddd'/><rect width='480' height='480' filter='url(#c)'/><rect width='480' height='480' filter='url(#g)'/></svg>`);
 // ---------- 进入页：每次打开先看 3 秒，盖在最上面；背后同时把要进的那一页准备好 ----------
 const SPLASH = 3000; let splashT = 0;
 // 口号词库：大字、小字。每次打开换下一条，轮完一圈才重复；第一次打开的人看到的是第一条
@@ -324,27 +322,35 @@ function zoomKey() { if (!cur) return; const w = (cur === 'C' ? C : A).whole(), 
 const isLand = () => $('#phone').classList.contains('land'), isRot = () => $('#phone').classList.contains('rot');
 const within = (el, x, y) => { const r = el.getBoundingClientRect(); return isRot() ? { x: y - r.top, y: r.right - x } : { x: x - r.left, y: y - r.top }; }; // 屏幕上的点，在 el 里的位置
 const boxIn = (el, host) => { const r = el.getBoundingClientRect(), a = within(host, r.left, r.top), b = within(host, r.right, r.bottom); return { left: Math.min(a.x, b.x), right: Math.max(a.x, b.x), top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y) }; };
-function panZoom(svg, g, onTap, onApply, least) { // least：缩到多小为止，就是正好看全整张图
-  const st = { s: 1, tx: 0, ty: 0 };
-  const pts = new Map(); let snap = null, moved = false, downNode = null;
-  const apply = () => { g.setAttribute('transform', `translate(${Math.round(st.tx)},${Math.round(st.ty)}) scale(${st.s})`); // 落在整像素上，字才不发虚
-    onApply(st); };
-  const local = e => within(svg, e.clientX, e.clientY);
-  const clamp = s => Math.min(2, Math.max(0.25, s)), limit = s => Math.min(2, Math.max(least(), s)); // 手指缩放有头：最大 2 倍，最小看全整张
-  const takeSnap = () => { snap = { s: st.s, tx: st.tx, ty: st.ty, p: [...pts.values()].map(v => ({ ...v })) }; };
-  svg.addEventListener('pointerdown', e => {
-    stop();
+// 拖动时只挪画好的图（svg 自己是一层，交给显卡挪），不重画；手指缩放时先把画好的图拉大拉小，停手了再按新的大小画一遍，字才清楚。
+// o：least 缩到多小为止（正好看全整张图）；box 图占多大；moved 跟着一起挪的层；scaled 大小在变；drawn 按新的大小画好了
+function panZoom(svg, g, onTap, o) {
+  const host = svg.closest('.view'), st = { s: 1, tx: 0, ty: 0 };
+  const pts = new Map(); let snap = null, moved = false, downNode = null, trail = [];
+  let drawn = 1, last = 0, wt = 0; // drawn：图现在是按多大画的
+  const px = v => Math.round(v * devicePixelRatio) / devicePixelRatio; // 落在屏幕的真实像素上：字不发虚，慢慢拖也不会一跳一跳
+  const put = (e, x, y) => { e.style.transform = `translate3d(${px(x)}px,${px(y)}px,0)` + (st.s === drawn ? '' : ` scale(${st.s / drawn})`); };
+  const apply = () => { put(svg, st.tx, st.ty); o.moved(st, put); if (st.s !== last) { last = st.s; o.scaled(st.s); } };
+  function settle() {
+    clearTimeout(wt); const b = o.box(), n = st.s; if (drawn !== n) { drawn = n; g.setAttribute('transform', `scale(${n})`); }
+    svg.style.width = Math.ceil(b.x1 * n) + 'px'; svg.style.height = Math.ceil(b.y1 * n) + 'px'; o.drawn(n); apply(); }
+  const local = e => within(host, e.clientX, e.clientY);
+  const clamp = s => Math.min(2, Math.max(0.25, s)), limit = s => Math.min(2, Math.max(o.least(), s)); // 手指缩放有头：最大 2 倍，最小看全整张
+  const takeSnap = () => { trail = []; snap = { s: st.s, tx: st.tx, ty: st.ty, p: [...pts.values()].map(v => ({ ...v })) }; };
+  host.addEventListener('pointerdown', e => {
+    e.caught = sliding; stop(); // 还在滑的时候点一下，只是让它停住，不算点中了谁
     if (pts.has(e.pointerId)) pts.clear(); // 上一次按下没收到抬起（比如中途切了视图），清掉残留
-    if (pts.size === 0) { moved = false; const n = e.target.closest('.node'); downNode = n && n.dataset.id; }
-    svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); takeSnap();
+    if (pts.size === 0) { moved = false; const n = e.target.closest('.node'); downNode = n && !e.caught && n.dataset.id; }
+    try { host.setPointerCapture(e.pointerId); } catch (err) {} pts.set(e.pointerId, local(e)); takeSnap();
   });
-  svg.addEventListener('pointermove', e => {
+  host.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, local(e)); const cur = [...pts.values()];
     if (cur.length === 1 && snap.p.length === 1) {
-      const dx = cur[0].x - snap.p[0].x, dy = cur[0].y - snap.p[0].y;
-      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
-      if (moved) { st.tx = snap.tx + dx; st.ty = snap.ty + dy; }
+      const c = cur[0], p = snap.p[0]; let dx = c.x - p.x, dy = c.y - p.y;
+      if (!moved) { const l = Math.hypot(dx, dy); if (l <= 5) return; moved = true; p.x += dx / l * 5; p.y += dy / l * 5; dx = c.x - p.x; dy = c.y - p.y; } // 动了 5 像素才算拖，从这里接着走，不往前跳
+      st.tx = snap.tx + dx; st.ty = snap.ty + dy;
+      trail.push({ t: e.timeStamp, ...c }); while (trail.length > 2 && e.timeStamp - trail[0].t > 100) trail.shift();
     } else if (cur.length >= 2 && snap.p.length >= 2) {
       moved = true;
       const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), m = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -357,31 +363,43 @@ function panZoom(svg, g, onTap, onApply, least) { // least：缩到多小为止�
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
-    if (pts.size === 0) { if (!moved && downNode) onTap(downNode); } else takeSnap();
+    if (pts.size) { settle(); return takeSnap(); }
+    if (!moved) { if (downNode) onTap(downNode); return; }
+    settle(); glide(e.timeStamp);
   };
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  svg.addEventListener('lostpointercapture', e => { if (pts.has(e.pointerId)) { pts.delete(e.pointerId); if (pts.size) takeSnap(); } });
-  svg.addEventListener('wheel', e => {
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  host.addEventListener('lostpointercapture', e => { if (pts.has(e.pointerId)) { pts.delete(e.pointerId); if (pts.size) takeSnap(); else settle(); } });
+  host.addEventListener('wheel', e => {
     e.preventDefault(); stop(); const p = local(e), ns = limit(st.s * Math.exp(-e.deltaY * 0.0015));
-    st.tx = p.x - (p.x - st.tx) / st.s * ns; st.ty = p.y - (p.y - st.ty) / st.s * ns; st.s = ns; apply();
+    st.tx = p.x - (p.x - st.tx) / st.s * ns; st.ty = p.y - (p.y - st.ty) / st.s * ns; st.s = ns; apply(); clearTimeout(wt); wt = setTimeout(settle, 140);
   }, { passive: false });
-  let raf = 0, goal = 0; // 正在走的镜头动画，和它最后要停在的大小；手指一按下、或者有了新的去处，就停掉旧的
-  function stop() { cancelAnimationFrame(raf); if (goal) { goal = 0; onApply(st); } }
+  let raf = 0, goal = 0, sliding = false; // 正在走的镜头动画，和它最后要停在的大小；松手后还在滑；手指一按下、或者有了新的去处，就停掉旧的
+  function stop() { cancelAnimationFrame(raf); sliding = false; if (goal) { goal = 0; o.scaled(st.s); } if (drawn !== st.s) settle(); }
+  const size = () => ({ w: host.clientWidth, h: host.clientHeight });
+  // 松手以后顺着劲再滑一段，慢慢停下。图至少有一边留在屏幕中间，不会滑没了；拖过头的，松手自己回来
+  function glide(now) {
+    const a = trail[0], b = trail[trail.length - 1], live = trail.length > 2 && b.t > a.t && now - b.t < 60, v = k => live ? Math.max(-3, Math.min(3, (b[k] - a[k]) / (b.t - a.t))) : 0; // 每毫秒几像素
+    const vs = size(), bx = o.box(), fast = Math.hypot(v('x'), v('y')) > .15, keep = (t, lo, hi, w) => Math.min(Math.max(t, w / 2 - hi * st.s), w / 2 - lo * st.s);
+    const gx = keep(st.tx + (fast ? v('x') * 325 : 0), bx.x0, bx.x1, vs.w), gy = keep(st.ty + (fast ? v('y') * 325 : 0), bx.y0, bx.y1, vs.h), x0 = st.tx, y0 = st.ty;
+    if (Math.hypot(gx - x0, gy - y0) < 1) return;
+    const t0 = performance.now(), step = t => { const k = Math.exp(-Math.max(0, t - t0) / 325), end = Math.hypot(gx - x0, gy - y0) * k < .4;
+      st.tx = end ? gx : gx - (gx - x0) * k; st.ty = end ? gy : gy - (gy - y0) * k; apply(); if (end) sliding = false; else raf = requestAnimationFrame(step); };
+    sliding = true; raf = requestAnimationFrame(step);
+  }
   function animateTo(s, tx, ty) {
-    cancelAnimationFrame(raf); goal = s; onApply(st);
+    stop(); goal = s; o.scaled(st.s);
     const a = { ...st }, t0 = performance.now();
     const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 450)), e = 1 - Math.pow(1 - k, 3);
-      st.s = a.s + (s - a.s) * e; st.tx = a.tx + (tx - a.tx) * e; st.ty = a.ty + (ty - a.ty) * e; if (k === 1) goal = 0; apply();
-      if (k < 1) raf = requestAnimationFrame(step); };
+      st.s = a.s + (s - a.s) * e; st.tx = a.tx + (tx - a.tx) * e; st.ty = a.ty + (ty - a.ty) * e;
+      if (k < 1) { apply(); raf = requestAnimationFrame(step); } else { goal = 0; last = 0; settle(); } };
     raf = requestAnimationFrame(step);
   }
   return {
-    st, clamp,
+    st, clamp, settle, size,
     aim: () => goal || st.s, // 镜头正在动时，按最后要停的大小算，右上角的键才不会中途变来变去
     pan(dx, dy) { animateTo(st.s, st.tx + dx, st.ty + dy); },
-    size() { const v = svg.parentNode; return { w: v.clientWidth, h: v.clientHeight }; },
-    centerOn(x, y, s, anim) { const r = this.size(); const tx = r.w / 2 - x * s, ty = r.h / 2 - y * s;
-      if (anim) animateTo(s, tx, ty); else { cancelAnimationFrame(raf); goal = 0; st.s = s; st.tx = tx; st.ty = ty; apply(); } },
+    centerOn(x, y, s, anim) { const r = size(); const tx = r.w / 2 - x * s, ty = r.h / 2 - y * s;
+      if (anim) animateTo(s, tx, ty); else { cancelAnimationFrame(raf); sliding = false; goal = 0; last = 0; st.s = s; st.tx = tx; st.ty = ty; settle(); } },
   };
 }
 
@@ -391,7 +409,7 @@ const A = (() => {
   const CW = 68, CH = 88, SG = 18, GAP = 28, RH = 126, TOP = 64, LEFT = 56, BAND = 38, PO = 7;
   const mate = p => TS.spouse ? partnerOf(p) : null;
   const unitW = p => mate(p) ? CW * 2 + SG : CW;
-  const svgEl = $('#svgA'), g = $('#gA');
+  const svgEl = $('#svgA'), g = $('#gA'), svgB = $('#svgB'), bandG = $('#svgB .gband'), view = $('#vA');
   let nodeEl = {};
   const all = () => [...P, ...REL];
   const avColor = p => p.d || !p.g ? T.dead : (p.g === 'm' ? T.male : T.female);
@@ -469,18 +487,19 @@ const A = (() => {
   }
   let FULL = compute(null);
   let mode = 'focus', focusId = ME, bounds = null;
-  // "几世 · 字辈"竖栏贴在屏幕左边：跟着上下拖动和缩放，不跟着左右拖走
-  const bandG = document.createElementNS('http://www.w3.org/2000/svg', 'g'); bandG.setAttribute('class', 'gband'); svgEl.appendChild(bandG);
   let spot = {}, lnT = 0; // 每个人现在的位置；连线等卡片走到位再换上的定时器
   const pz = panZoom(svgEl, g, id => {
     if (id[0] === '+') { const [dir, who] = id.slice(1).split(':'); tapPlus(dir, who); } // 先让人看清 ＋ 旁边的提示，再弹表单
     else openSheet(id);
-  }, st => {
-    svgEl.classList.toggle('far', st.s < .7); // 再小，年份和称呼就看不清了：只留大名字
-    g.style.setProperty('--k', Math.min(1, 1 / st.s)); // 放大看时 ＋ 不跟着变大
-    bandG.setAttribute('transform', `translate(0,${st.ty}) scale(${st.s})`); bandG.style.display = TS.band ? '' : 'none';
-    // 字辈栏是半透明的（透出远山），树拖到栏下面的部分剪掉，免得和字辈叠在一起
-    const e = $('#edgeG'), k = TS.band ? st.s : 0; e.setAttribute('x1', k ? 30 * k : -2); e.setAttribute('x2', k ? 50 * k : -1); zoomKey(); }, () => fitS());
+  }, {
+    least: () => fitS(), box: () => ({ x0: bounds.x0, y0: bounds.y0, x1: bounds.x1 + 20, y1: bounds.y1 + 20 }),
+    moved: (st, put) => put(svgB, 0, st.ty), // 「几世 · 字辈」贴在屏幕左边：只跟着上下走，不跟着左右走
+    scaled(s) { svgEl.classList.toggle('far', s < .7); svgB.classList.toggle('far', s < .7); zoomKey(); }, // 再小，年份和称呼就看不清了：只留大名字
+    drawn(s) {
+      g.style.setProperty('--k', Math.min(1, 1 / s)); // 放大看时 ＋ 不跟着变大
+      bandG.setAttribute('transform', `scale(${s})`); bandG.querySelectorAll('line').forEach(e => e.setAttribute('x2', Math.ceil($('#phone').clientWidth / s)));
+      view.classList.toggle('noband', !TS.band); view.style.setProperty('--bw', (TS.band ? s : 0) + 'px'); }, // 左边那层雾、树在哪里淡出，都按这个大小算
+  });
 
   // ＋ 按下去才亮；表单开着时一直亮，拖动或关掉表单就暗回去
   const light = key => { g.querySelectorAll('.plus').forEach(e => e.classList.toggle('on', e.dataset.id === '+' + key)); if (!key) $('#addTip').classList.remove('on'); };
@@ -496,10 +515,10 @@ const A = (() => {
     t.style.left = left + 'px'; t.style.top = (under ? y + 16 : flag ? up : y - 16 - h) + 'px'; t.style.setProperty('--tail', (flag && !under ? y - 9 - up - h : 0) + 'px'); t.style.setProperty('--ax', x - left + 'px'); t.classList.toggle('under', under); t.classList.add('on');
   }
   const tapPlus = (dir, who) => { tipT = setTimeout(() => tab === 'tree' && cur === 'A' && byId[who] ? openAdd(who, dir, dir === 'right' ? nextTo[who] : '') : light(''), 550); };
-  svgEl.addEventListener('pointerdown', e => { clearTimeout(tipT); const n = e.target.closest('.plus'); light(n ? n.dataset.id.slice(1) : ''); if (n) tip(n); dn = n && [e.clientX, e.clientY]; });
-  svgEl.addEventListener('pointermove', e => { if (dn && Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) > 5) { dn = null; light(''); } });
-  svgEl.addEventListener('pointerup', () => { dn = null; });
-  svgEl.addEventListener('pointercancel', () => { dn = null; light(''); });
+  view.addEventListener('pointerdown', e => { clearTimeout(tipT); const n = !e.caught && e.target.closest('.plus'); light(n ? n.dataset.id.slice(1) : ''); if (n) tip(n); dn = n && [e.clientX, e.clientY]; });
+  view.addEventListener('pointermove', e => { if (dn && Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) > 5) { dn = null; light(''); } });
+  view.addEventListener('pointerup', () => { dn = null; });
+  view.addEventListener('pointercancel', () => { dn = null; light(''); });
   ['animationend', 'animationcancel'].forEach(k => svgEl.addEventListener(k, e => e.target.classList.remove('fresh'))); // 新加的人只闪这一次，不清掉的话每次切回来都会重放
   // 以某张卡片为中心，但不让画面露出树外的空白
   function around(o, s, anim) {
@@ -529,17 +548,16 @@ const A = (() => {
   }
   function render() {
     const W = FULL.L.width + 20, H = TOP + maxGen() * RH + 40;
-    let deco = '', band = `<defs><linearGradient id="bandG"><stop stop-color="${T.band}" stop-opacity=".46"/><stop offset=".5" stop-color="${T.band}" stop-opacity=".38"/><stop offset="1" stop-color="${T.band}" stop-opacity="0"/></linearGradient></defs>
-      <rect x="0" y="-3000" width="${BAND + 26}" height="${H + 6000}" fill="url(#bandG)"/>`; // 左栏没有边：一层雾，往右渐渐散开
+    let band = '';
     for (let i = 0; i < maxGen(); i++) {
       const y = TOP + i * RH;
-      if (i) deco += `<line x1="-2000" x2="${W + 2000}" y1="${y - 13}" y2="${y - 13}" stroke="${T.rule}" stroke-dasharray="2 5"/>`;
+      if (i) band += `<line x1="0" x2="${W}" y1="${y - 13}" y2="${y - 13}" stroke="${T.rule}" stroke-dasharray="2 5"/>`;
       band += `<text x="${BAND / 2}" y="${y + CH / 2 - 6}" text-anchor="middle" font-size="13" fill="${T.bandInk}" class="bs">${GEN[i]}世</text>
         <text x="${BAND / 2}" y="${y + CH / 2 + 13}" text-anchor="middle" font-size="15" font-weight="600" fill="${T.zibei}" class="bs">${zi(i + 1)}</text>
         <text x="${BAND / 2}" y="${y + CH / 2 + 10}" text-anchor="middle" font-size="28" font-weight="600" fill="${T.zibei}" class="bn">${zi(i + 1) || GEN[i]}</text>`;
     }
-    bandG.innerHTML = band; svgEl.classList.toggle('faces', TS.photo);
-    g.innerHTML = `<defs>${AV_DEFS}</defs>` + deco + `<path id="lnH" class="fade" fill="none"/><path id="lnA" class="fade" stroke="${T.line}" stroke-width="1.2" fill="none"/>
+    bandG.innerHTML = band; svgB.style.height = H + 'px'; svgEl.classList.toggle('faces', TS.photo);
+    g.innerHTML = `<defs>${AV_DEFS}</defs><path id="lnH" class="fade" fill="none"/><path id="lnA" class="fade" stroke="${T.line}" stroke-width="1.2" fill="none"/>
       <path id="lnK" class="fade" stroke="${T.line}" stroke-width="1.1" stroke-dasharray="3 4" fill="none"/>` + all().map(card).join('');
     nodeEl = {};
     all().forEach(p => { nodeEl[p.id] = g.querySelector(`.node[data-id="${p.id}"]`); });
@@ -582,6 +600,7 @@ const A = (() => {
         if (fitS >= s) pz.centerOn((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, s, anim); else around(f, s, anim);
       } else if (roomy()) fit(anim); else if (centerId) around(place[centerId], Math.max(.75, fitS()), anim);
     }
+    else pz.settle();
     updateNav();
   }
   // 定位：镜头放大到我和上下各一代，别的人都还在，往上往下拖就能看到
@@ -682,11 +701,15 @@ const C = (() => {
     if (pad) L = at(left() + pad);
     return { L, RH, rank, W: w + pad * 2, H: TOP + Math.max(maxGen(), ...ps.map(p => p.gen)) * RH + 10, big: Math.min(30, Math.max(18, Math.floor((RH - 44) / long / 1.12))) };
   }
-  const pz = panZoom($('#svgC'), $('#gC'), id => openSheet(id), st => { const f = st.s < .75; if (f !== far) { far = f; paint(); } stick(); zoomKey(); }, () => fitS());
-  function stick() { // 往右看的时候，「几世 · 字辈」跟着贴在屏幕左边，和直系、全族一样
-    const e = $('#gC .gens'); if (!e) return; const { s, tx } = pz.st, d = Math.min(Math.max(0, -tx / s - 17), W - 80);
-    e.setAttribute('transform', `translate(${d},0)`); e.classList.toggle('off', !d); $('#genClip rect').setAttribute('x', d ? d + GX * 2 - 17 : -99999); }
-  function paint() { $('#gC').innerHTML = draw(Y, far); stick(); }
+  const svgG = $('#svgG'), gG = $('#gG');
+  const pz = panZoom($('#svgC'), $('#gC'), id => openSheet(id), {
+    least: () => fitS(), box: () => ({ x0: 0, y0: 0, x1: W, y1: H }),
+    moved(st, put) { // 往右看的时候，「几世 · 字辈」跟着贴在屏幕左边，和直系、全族一样
+      const d = Math.min(Math.max(0, -st.tx / st.s - 17), W - 80); put(svgG, st.tx + d * st.s, st.ty); if (gG.classList.contains('off') === !!d) gG.classList.toggle('off', !d); },
+    scaled(s) { if (s < .75 !== far) { far = !far; paint(); } zoomKey(); },
+    drawn(s) { gG.setAttribute('transform', `scale(${s})`); svgG.style.width = GX * 2 * s + 'px'; svgG.style.height = H * s + 'px'; },
+  });
+  function paint() { const d = draw(Y, far); $('#gC').innerHTML = d.main; gG.innerHTML = d.gens; }
   let close = 0;
   const fitS = () => { const vs = pz.size(); return pz.clamp(Math.min(1.3, vs.w / (W + 6), vs.h / (H + 8))); };
   // W、H 比图本身大时（打印），版框撑满整张纸，树放在正中
@@ -705,19 +728,19 @@ const C = (() => {
       <rect x="17" y="17" width="${W - 34}" height="${H - 34}" fill="none" stroke="${hc}" stroke-width=".6"/>
       <text x="${W / 2}" y="${far ? 58 : 50}" text-anchor="middle" font-size="${far ? 30 : 20}" fill="${T.cTitle}" font-weight="600" letter-spacing="6">${esc(tr(head()))}</text>
       ${far ? '' : `<text x="${W / 2}" y="72" text-anchor="middle" font-size="12" fill="${T.cSub}" letter-spacing="2">${esc(tr(sub()))}</text>`}`;
-    let gens = print ? '' : `<defs><linearGradient id="genG"><stop stop-color="var(--sheet)"/><stop offset="${((GX * 2 - 34) / (GX * 2 - 12)).toFixed(2)}" stop-color="var(--sheet)" stop-opacity=".95"/><stop offset="1" stop-color="var(--sheet)" stop-opacity="0"/></linearGradient></defs><path d="M17,-2000H${GX * 2 + 5}V${H + 2000}H17z" fill="url(#genG)"/>`; // 底色只在贴到屏幕左边时出现
+    let gens = print ? '' : `<defs><linearGradient id="genG"><stop stop-color="var(--sheet)" stop-opacity=".985"/><stop offset="${((GX * 2 - 34) / (GX * 2 - 12)).toFixed(2)}" stop-color="var(--sheet)" stop-opacity=".985"/><stop offset="1" stop-color="var(--sheet)" stop-opacity="0"/></linearGradient></defs><path d="M17,17.5H${GX * 2 + 5}V${H - 17.5}H17z" fill="url(#genG)"/>`; // 底色只在贴到屏幕左边时出现
     if (TS.band) for (let i = 0; i < maxGen(); i++) {
       const y = TOP + i * RH + dy, n = tr(GEN[i] + '世'), z = far ? 18 : 12, y1 = y + (far ? 20 : 16);
       deco += `<line x1="17" x2="${W - 17}" y1="${y - 10}" y2="${y - 10}" stroke="${print ? '#e3d8c5' : T.rule}" stroke-width=".8"/>`;
       gens += vtext(n, GX, y1, z, print ? '#5e4f3d' : T.bandInk) + vtext(tr(zi(i + 1)), GX, y1 + n.length * vstep(z) + z * .6, z + 4, T.zibei, 600);
     }
-    const main = deco + body; // 拖到这一栏下面的部分剪掉，免得和字辈叠在一起
-    return (print ? main : `<defs><clipPath id="genClip"><rect x="-99999" y="-99999" width="199999" height="199999"/></clipPath></defs><g clip-path="url(#genClip)">${main}</g>`) + (TS.band ? `<g class="gens off">${gens}</g>` : '');
+    const main = deco + body;
+    return print ? main + (TS.band ? `<g class="gens">${gens}</g>` : '') : { main, gens: TS.band ? gens : '' };
   }
   const render = () => { Y = lay(10); pos = Y.L.pos; W = Y.W; H = Y.H; paint(); };
   render();
   return {
-    render,
+    render() { render(); pz.settle(); },
     sheet(k) { // 印成一整张：k 是纸的长边比短边。留白摊进各家之间；人多、比高还宽的自动横放
       let y = lay(10, true); const wide = y.W > y.H, r = wide ? 1 / k : k, n = (y.W - RIGHT - left() + 10) / (UW + 10), want = y.H / r;
       if (n > 1 && want > y.W) y = lay(10 + Math.min(46, (want - y.W) / (n - 1)), true);
@@ -1339,18 +1362,17 @@ ACT.dial = id => toast(`demo：调起手机拨号盘，打给${byId[id].name}`);
 const PEND = { by: 'p9', field: '出生年份', from: '1985', to: '1986' }; // 待我确认的修改
 // 生日、忌日是两个独立的功能：各有各的卡片和开关，不混在一起
 const DAYS = {
-  birth: { t: '生日', icon: 'cake', on: false, of: () => BOOK.birth, line: () => '** 月 ** 日 · 快到了' }, // 在世的人不写日期和岁数
-  death: { t: '忌日', icon: 'candle', on: false, of: () => BOOK.death, line: r => `${r.date} · 还有 ${r.left} 天` },
+  birth: { t: '生日', icon: 'cake', to: '', of: () => BOOK.birth, line: () => '** 月 ** 日 · 快到了' }, // 在世的人不写日期和岁数
+  death: { t: '忌日', icon: 'candle', to: '', of: () => BOOK.death, line: r => `${r.date} · 还有 ${r.left} 天` },
 };
-// 提醒谁：默认只有直系，和「直系」图上是同一批人；可以改成全族。「动态」里的生日、忌日卡片也按这个来
-let dayFor = 'near';
-const DAYFOR = { near: ['直系', '长辈、配偶、兄弟姐妹、子女', '直系家人'], all: ['全族', '叔伯、堂兄弟这些也提醒', '全族'] };
+// 提醒谁：生日、忌日各选各的，to 是 '' 关、near 直系、all 全族。直系和「直系」图上是同一批人。「动态」里的卡片也按各自的范围列人，没打开的按直系列
+const DAYTO = { '': '关', near: '直系', all: '全族' };
 const nearIds = () => { const me = bloodOf(byId[ME]), s = new Set(), add = p => { if (!p) return; s.add(p.id); const w = partnerOf(p); if (w) s.add(w.id); }, down = p => { add(p); fullKids(p).forEach(down); };
   for (let q = byId[me.father]; q; q = byId[q.father]) add(q);
   if (me.father) fullKids(byId[me.father]).forEach(add);
   down(me); return s; };
-const daysOf = k => { const a = DAYS[k].of() || [], s = nearIds(); return dayFor === 'all' ? a : a.filter(r => s.has(r.id)); };
-const dayCard = k => { const D = DAYS[k], a = daysOf(k); return !a.length ? '' : `<div class="card ${k}"><div class="ch">${D.t}<small>${DAYFOR[dayFor][0]}</small><span class="mini" data-remind="${k}">${D.on ? '已打开提醒' : '提醒我'}</span></div>${a.map(r => `<div class="rm">${fav(r.id, 34)}<div class="rb"><div>${who(r.id)}</div><span>${D.line(r)}</span></div></div>`).join('')}</div>`; };
+const daysOf = k => { const a = DAYS[k].of() || [], s = nearIds(); return DAYS[k].to === 'all' ? a : a.filter(r => s.has(r.id)); };
+const dayCard = k => { const D = DAYS[k], a = daysOf(k); return !a.length ? '' : `<div class="card ${k}"><div class="ch">${D.t}<small>${DAYTO[D.to || 'near']}</small><span class="mini" data-remind="${k}">${D.to ? '已打开提醒' : '提醒我'}</span></div>${a.map(r => `<div class="rm">${fav(r.id, 34)}<div class="rb"><div>${who(r.id)}</div><span>${D.line(r)}</span></div></div>`).join('')}</div>`; };
 const FEED = [
   { day: '今天', items: [
     { by: 'p9', time: '10:24', text: '认领了自己', seal: true },
@@ -1388,7 +1410,6 @@ const who = id => id === ME ? `<b data-pid="${id}">你</b>` : `<span class="rel"
 const oldPhoto = i => `<svg viewBox="0 0 56 44" class="ph"><rect width="56" height="44" rx="3" fill="${['#cbb38c', '#bfa57d', '#d2bd98'][i]}"/><rect x="3" y="3" width="50" height="38" fill="none" stroke="#f3e9d6" stroke-width="1.4"/>
   ${(i === 1 ? [28] : [20, 36]).map((x, j) => `<circle cx="${x}" cy="${17 - j}" r="4.2" fill="#6b5640" opacity=".75"/><path d="M${x - 7},41 Q${x - 7},25 ${x},25 Q${x + 7},25 ${x + 7},41Z" fill="#6b5640" opacity=".75"/>`).join('')}</svg>`;
 const ICON = {
-  whom: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.9-3.4 3.1-5.2 6-5.2s5.1 1.8 6 5.2"/><path d="M15.6 5.5a3.3 3.3 0 0 1 0 6M17.4 14.8c1.9.8 3.1 2.4 3.6 4.7"/>',
   tel: '<path d="M7 4l3 4-2 2c1 2.6 3.4 5 6 6l2-2 4 3c0 2-1.5 3.5-3.5 3.5C9.5 20 4 14.5 3.5 7.5 3.5 5.5 5 4 7 4z"/>',
   say: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/>',
   tip: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
@@ -1430,8 +1451,7 @@ function renderMe() {
     <div class="card"><div class="ch pick" data-act="books:1">${esc(clan())}族谱${CHEV}</div>
       ${row('invite', '邀请家人', 'toast:生成分享卡片，发到家族群', `${n} 人未认领`)}${row('hist', '字辈和记录', 'records')}</div>
     <div class="card"><div class="ch">其他</div>
-      ${Object.entries(DAYS).map(([k, D]) => `<div class="mr">${icon(D.icon)}<b>${D.t}提醒</b><span></span><span class="sw2${D.on ? ' on' : ''}" data-remind="${k}"></span></div>`).join('')}
-      <div class="mr whom">${icon('whom')}<b>提醒谁<small>${DAYFOR[dayFor][1]}</small></b><div class="seg">${Object.entries(DAYFOR).map(([k, [t]]) => `<i data-dayfor="${k}" class="${dayFor === k ? 'on' : ''}">${t}</i>`).join('')}</div></div>
+      ${Object.entries(DAYS).map(([k, D]) => `<div class="mr">${icon(D.icon)}<b>${D.t}提醒</b><div class="seg">${Object.entries(DAYTO).map(([v, t]) => `<i data-remind="${k}" data-to="${v}" class="${D.to === v ? 'on' : ''}">${t}</i>`).join('')}</div></div>`).join('')}
       ${row('lock', '隐私', 'privacy')}${row('say', '意见反馈', 'feedback')}${row('tip', '支持我们', 'tip', '打赏')}${row('co', '关于我们', 'about', '公司介绍')}</div>`;
 }
 function openZibei() {
@@ -1450,7 +1470,7 @@ function openHistory() {
 }
 // 动态、我的两页里的点击：点人看详情、打开字辈表 / 修改记录、确认修改、订阅提醒
 ['#feed', '#mine'].forEach(sel => $(sel).addEventListener('click', e => {
-  const el = e.target.closest('[data-pid],[data-ok],[data-no],[data-remind],[data-dayfor],[data-t]'); if (!el) return;
+  const el = e.target.closest('[data-pid],[data-ok],[data-no],[data-remind],[data-t]'); if (!el) return;
   const d = el.dataset;
   if (d.pid) return openSheet(d.pid);
   if (d.ok !== undefined || d.no !== undefined) {
@@ -1458,8 +1478,7 @@ function openHistory() {
     toast(d.ok !== undefined ? `已同意：你的${c.field}改成 ${c.to}` : `已拒绝：${c.field}保持 ${c.from}，会告诉${byId[c.by].name}`);
     drawTodo(); return renderFeed();
   }
-  if (d.remind) { const D = DAYS[d.remind]; D.on = !D.on; toast(D.on ? `已打开：${DAYFOR[dayFor][2]}${D.t}前 3 天提醒你` : `已关闭${D.t}提醒`); return tab === 'feed' ? renderFeed() : renderMe(); }
-  if (d.dayfor) { dayFor = d.dayfor; return renderMe(); }
+  if (d.remind) { const D = DAYS[d.remind]; D.to = d.to ?? (D.to ? '' : 'near'); toast(D.to ? `${D.to === 'all' ? '全族' : '长辈、配偶、兄弟姐妹、子女'}的${D.t}，提前 3 天提醒` : `已关闭${D.t}提醒`); return tab === 'feed' ? renderFeed() : renderMe(); }
   if (d.t) toast('demo：' + d.t);
 }));
 
@@ -1534,6 +1553,7 @@ const press = (dir, id) => { clearTimeout(pressT); pressT = setTimeout(() => A.t
 const fourBro = f => () => { TS.order = 'dx'; undo = () => { TS.order = 'age'; redrawAll(); }; tryBook((me, add) => { const dad = add('father', me, '李国富', 1938); ['李亮 1968', '李强 1971', '李伟 1975'].forEach((t, i) => add('son', dad, ...t.split(' ').map((x, j) => j ? +x : x), i + 1)); setTimeout(f); })(); };
 const setting = (o, f) => mine(() => { const old = { ...TS }; Object.assign(TS, o); undo = () => { Object.assign(TS, old); redrawAll(); }; redrawAll(); f(); }); // 临时换一套显示设置，换别的场景就还原
 const withKin = f => setting({ kin: true }, () => { A.fit(false); f(); });
+const dayOff = () => { DAYS.birth.to = DAYS.death.to = ''; };
 let undo = null; // 场景临时改过的设置，换场景时还原
 const newbie = f => () => { his('朋友'); setTab('new'); f(); }; // 还没有族谱的人
 const SCENE = {
@@ -1542,7 +1562,7 @@ const SCENE = {
   bro: fourBro(() => {}), broC: fourBro(() => { go('C'); mark('broC'); }), kinOn: withKin(() => {}), kinAunt: mine(() => ACT.fam('p7')), kinMom: mine(() => ACT.fam('s6')), kinDeep: mine(() => ACT.fam('r11')), bio: mine(() => { openSheet('p2'); $('#sheet .sbody').scrollTop = 999; }), bioEdit: mine(() => ACT.bio('p2')),
   first: tryBook(() => {}), firstUp: tryBook((me, add) => add('father', me, '李国富', 1938)), upPick: tryBook(me => setTimeout(() => openAdd(me.id, 'up'))), upMom: tryBook((me, add) => add('mother', me, '赵英', 1940)), firstLeft: tryBook(me => setTimeout(() => { openAdd(me.id, 'left'); ACT.addRel('obro'); })),
   tabMe: mine(() => {}), order: mine(() => openAdd('p6', 'down')),
-  deadCard: mine(() => openSheet('p2')), hall: inMe(() => ACT.hall()), head: mine(() => {}), meCam: inMe(closeSheet), meDays: inMe(() => { closeSheet(); renderMe(); $('#mine').scrollTop = 999; }), meAll: inMe(() => { closeSheet(); dayFor = 'all'; undo = () => { dayFor = 'near'; }; renderMe(); $('#mine').scrollTop = 999; }), feedAll: mine(() => { dayFor = 'all'; undo = () => { dayFor = 'near'; }; setTab('feed'); }), added: mine(() => { closeSheet(); toast('已添加：张建民（叔叔）', true); }), camKey: mine(() => {}), hideDau: inTree(() => A.setMode('all', null, false, 'p7')),
+  deadCard: mine(() => openSheet('p2')), hall: inMe(() => ACT.hall()), head: mine(() => {}), meCam: inMe(closeSheet), meDays: inMe(() => { closeSheet(); renderMe(); $('#mine').scrollTop = 999; }), meAll: inMe(() => { closeSheet(); DAYS.birth.to = 'near'; DAYS.death.to = 'all'; undo = dayOff; renderMe(); $('#mine').scrollTop = 999; }), feedAll: mine(() => { DAYS.birth.to = 'near'; DAYS.death.to = 'all'; undo = dayOff; setTab('feed'); }), added: mine(() => { closeSheet(); toast('已添加：张建民（叔叔）', true); }), camKey: mine(() => {}), hideDau: inTree(() => A.setMode('all', null, false, 'p7')),
   sideL: tryBook(me => press('left', me.id)), sideR: tryBook(me => press('right', me.id)), tipUp: tryBook(me => press('up', me.id)), tipDown: mine(() => press('down', 'p6')), couple: mine(() => press('right', 'p6')),
   between: tryBook(kids), betweenAdd: tryBook((me, add) => { kids(me, add); press('right', P.find(p => p.name === '李强').id); }),
   add: mine(() => {}), addDown: mine(() => openAdd(ME, 'down')), addUp: mine(() => openAdd(BOOK.root, 'up')),
