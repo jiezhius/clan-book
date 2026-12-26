@@ -75,7 +75,7 @@ const gone9 = f => keepP(() => { const d = new Date(); d.setDate(d.getDate() - 2
 const inFeed = f => () => { if (BOOK.k !== 'zhang') useBook('zhang'); setTab('feed'); f(); };
 Object.assign(SCENE, {
   callPic: inMe(() => { ACT.calls(); ACT.callPic(); }), nianCard: inMe(() => ACT.card('nian')), nianNext: inMe(() => { ACT.calls(); ACT.card('nian', 0, 2); }),
-  dayBirth: inFeed(() => ACT.card('birth:p15')), dayOld: inFeed(() => ACT.card('birth:s6')), dayDeath: inFeed(() => ACT.card('death:p1')), feedFest: inFeed(() => { const t = NOW, B = BOOK, { birth, death } = B; undo = () => { NOW = t; Object.assign(B, { birth, death }); DAYS.fest.to = ''; }; NOW = new Date(2027, 2, 30, 12); Object.assign(B, { birth: [], death: [] }); renderFeed(); $('.card.fest').scrollIntoView({ block: 'center' }); }),
+  dayBirth: inFeed(() => ACT.card('birth:p15')), dayOld: inFeed(() => ACT.card('birth:s6')), dayDeath: inFeed(() => ACT.card('death:p1')), feedFest: inFeed(() => { const t = NOW, B = BOOK, { birth, death } = B; undo = () => { NOW = t; Object.assign(B, { birth, death }); DAYS.fest.to = ''; }; NOW = new Date(2027, 2, 30, 12); Object.assign(B, { birth: [], death: [] }); renderFeed(); toMid($('.card.fest')); }),
   festSet: inMe(() => { closeSheet(); renderMe(); undo = () => { DAYS.fest.to = ''; }; $('#mine').scrollTop = 999; }), festQing: inFeed(() => ACT.card('fest:qing')), festZhong: inFeed(() => ACT.card('fest:zhong')), notice: inMe(() => ACT.notice()),
   bornRow: born9(id => openSheet(id)), born: born9(id => ACT.card('born:' + id)), goneRow: gone9(id => openSheet(id)), gone: gone9(id => ACT.card('gone:' + id)), rite: gone9(id => ACT.riteForm(id)),
 });

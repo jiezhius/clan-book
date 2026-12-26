@@ -27,8 +27,8 @@ body{font-family:var(--hei);color:#2a2420}
 .season::after{content:'';position:absolute;inset:-8px -8px -8px -4px}
 @keyframes sway{0%,44%,to{transform:none}8%{transform:rotate(15deg)}18%{transform:rotate(-12deg)}28%{transform:rotate(8deg)}37%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.season,.season span{transition:none}.season svg,.kids *,.f1,.f2,.cd::before{animation:none!important}}
-.seg{display:flex;border:1px solid var(--bd);border-radius:15px;overflow:hidden;background:var(--card)}
-.seg i{font-style:normal;padding:4px 12px;font-size:13.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--bd);border-radius:18px;overflow:hidden;background:var(--card)}
+.seg i{font-style:normal;padding:7px 13px;font-size:13.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .seg i.on{background:var(--accent);color:#fff}
 .stage{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
@@ -168,9 +168,10 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .set-row span{font-size:13px;color:var(--ink2)}
 .sw2{width:44px;height:26px;border-radius:13px;background:#d8cdbb;position:relative;flex:none;cursor:pointer;transition:background .2s}
 .sw2::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw2::before,.mini::before{content:'';position:absolute;inset:-9px -6px}.mini{position:relative}.rm b[data-pid],.fi b[data-pid],.pc b[data-pid]{padding:9px 3px;margin:0 -3px} /* 手指点得到的范围比看到的大一圈 */
 .sw2.on{background:var(--accent)}
 .sw2.on::after{transform:translateX(18px)}
-.set-row .seg i{padding:4px 10px}
+.set-row .seg i{padding:7px 11px}
 /* 详情卡 */
 .av{border-radius:50%;text-align:center;overflow:hidden}
 .av svg{display:block;width:100%;height:100%}
@@ -230,7 +231,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .why{margin-top:12px;font-size:16px;line-height:1.6;text-wrap:pretty}
 .co{border-bottom:1px solid var(--hair);padding:2px 0 10px}
 .co p{font-size:16px;line-height:1.6;margin-top:6px;text-align:center}
-.note.ver{display:flex;align-items:center;justify-content:center;gap:8px}.ver .logo{width:26px;height:26px}.ver b{font-size:15px;font-weight:600;color:var(--ink)}
+.big-t.ab{padding-top:6px}.ab .logo{display:block;width:84px;margin:0 auto 10px}.ab b{font-weight:600;letter-spacing:3px;margin-right:-3px}
 .btn{flex:1;text-align:center;padding:11px 0;border-radius:10px;font-size:16px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--ink)}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 /* 底栏三个页：族谱 / 动态 / 我的 */
@@ -290,7 +291,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .zb span{font-size:12px;white-space:nowrap}
 .zb-note{font-size:13.5px;color:var(--ink2);line-height:1.6}
 .hd{flex:none;width:40px;font-size:13px;color:var(--ink2)}
-.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,16,12,.88);color:#fff;font-size:15px;padding:10px 14px;border-radius:8px;max-width:280px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,16,12,.88);color:#fff;font-size:15px;padding:10px 14px;border-radius:8px;width:max-content;max-width:min(320px,calc(100% - 44px));box-sizing:border-box;line-height:1.5;text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .toast.up{transform:translate(-50%,0);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 14px}
 /* 我的：一行一件事 */
@@ -357,12 +358,11 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .peek+.lend1,.lend1+.lend1{margin-top:0}.peek+.big-s{margin:0;line-height:48px}.big-s+.lend1{margin-top:0}
 .full.start .goback{display:none}
 .look #btnSet{display:none}
-/* 进入页：盖住整个手机，3.5 秒后淡出。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */
+/* 进入页：只有竖屏，盖住整个手机，3.5 秒后淡出，点一下马上进去。山和云是 splash.jpg（splash-gen.js 算出来的），上面盖一层宣纸纹 */
 .splash{display:none;position:absolute;inset:0;z-index:20;background:var(--paperImg),url(splash.jpg) 50% 72%/cover #e9e6dd;opacity:1;transition:opacity .4s}
 .splash.on{display:block}.splash.off{opacity:0}
-.land .splash{background-position:0 0,50% 55%}
-.hello{position:absolute;left:0;right:0;top:28.5%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;animation:spIn .7s ease-out} /* 标志和口号一组，放在天空正中，字不压到山尖 */
-.mk{position:relative;width:136px}.mk.wk{margin-top:52px}.mk svg{display:block;width:100%}.mk .kids{position:absolute;left:0;top:-37.5%}
+.hello{position:absolute;left:0;right:0;top:max(25% - 2px,160px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;animation:spIn .7s ease-out} /* 标志和口号一组，比天空正中再高一点，字不压到山尖；最矮的手机上，印不顶到右上角的胶囊 */
+.mk{position:relative;width:136px}.mk.wk{margin-top:52px}.mk svg{display:block;width:100%}.mk .kids{position:absolute;left:0;top:0;margin-top:-37.5%}
 /* 两个孩子：每个关节绕自己的根转，来回都用正弦那样的快慢，没有停顿和急拐；同一条腿上越往外慢得越多 */
 .kids{will-change:transform}.kids g[class]{transform-origin:0 0;--e:cubic-bezier(.37,0,.63,1)}
 .kids .ey{transform-origin:0 -8.6px;animation:blink 3.4s linear infinite}.girl .ey{animation-delay:-1.5s}
@@ -376,7 +376,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 @keyframes r4{from{transform:rotate(-11deg)}to{transform:rotate(13deg)}}@keyframes r5{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}@keyframes r6{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}@keyframes r7{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
 @keyframes bh{0%,to{transform:rotate(-4deg)}28%{transform:rotate(-2deg)}56%{transform:rotate(5deg)}80%{transform:rotate(3deg)}}@keyframes bf{0%,to{transform:translate(-.8px,-1.2px)}28%{transform:translate(-.2px,-1.6px)}56%{transform:translate(2.6px,-.4px)}80%{transform:translate(1.8px,-.2px)}}
 @keyframes gh{0%,to{transform:rotate(3deg)}26%{transform:rotate(5deg)}56%{transform:rotate(-9deg)}80%{transform:rotate(-6deg)}}@keyframes gf{0%,to{transform:translate(.4px,-.6px)}26%{transform:translate(1.2px,-1px)}56%{transform:translate(-2.4px,1px)}80%{transform:translate(-1.8px,.8px)}}
-.hello p{margin-top:24px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
+.hello p{margin-top:20px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
 .hello span{margin-top:8px;font-size:15px;letter-spacing:1px;color:#5c5248}
 /* 加入的家庭和人数：两栏，左边全国，右边本市 */
 .joined{position:absolute;isolation:isolate;left:0;right:0;bottom:76px;display:flex;justify-content:center;text-align:center;text-shadow:0 0 3px #f1ecdf,0 0 7px #f1ecdf,0 0 12px rgba(241,236,223,.9);animation:spIn .7s .25s ease-out backwards}
@@ -390,8 +390,6 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .joined b{display:block;margin-top:4px;font-size:25px;font-weight:600;line-height:1.3;white-space:nowrap}.joined em{margin-left:3px;font-style:normal;font-size:14px;font-weight:400}
 .joined b.no{font-size:16px;line-height:32px}
 .joined span{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#2f2822}
-.land .joined{bottom:26px}.land .joined::before{top:-34px;bottom:-26px}
-.land .hello{top:32%}.land .mk{width:88px}.land .mk.wk{margin-top:33px}.land .hello p{margin-top:12px}
 @keyframes spIn{from{opacity:0}}
 /* 帮别人建、只给看的：收起拍照和打印，底下一条是下一步 */
 .lend #btnCam,.lend #btnOut{display:none}

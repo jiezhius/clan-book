@@ -2,8 +2,9 @@
 // 用在：进入页、展示页、分享卡片、小程序码中间、关于我们、拜年图、微信通知，都是同一方印
 const NAME = '大家族谱';
 
-// 一方朱白相间的印，两字一行
-const SEAL = (() => {
+// 一方朱白相间的印，两字一行。宽 240，高压低一点：左白右红是两条竖的，人眼又会把竖的看长，画成正的反而显高
+const LOGO_H = 222;
+const SEAL = (H => {
   const RED = '#a5362a', PAPER = '#f8efde';
   // 每个字一个 100 × 100 的格子，写成一笔一笔：[路径, 粗细]，粗细是 0 的直接填色。四个字要像一套，靠三条：
   // 粗细只差一点点（笔画少的略粗、多的略细，横比竖略细），看着一样重；两笔之间留的缝不小于笔画的六成，不糊成一块；撇捺一样的弯、一样的收笔
@@ -12,12 +13,12 @@ const SEAL = (() => {
     家: [['M50 0V15', 10.8], ['M8 36V18.2H92V36', 10], ['M23 35.6H77', 9.4], ['M56 37C46 49 30 57.6 6 62.6', 9.6], ['M37 49.6C53 57 60.4 71 58 85.6Q56 95.4 40.5 93.6', 10.2], ['M48 60.6C37.6 70.6 24 77.4 5 81.6', 9.6], ['M55 74.6C43.6 85.6 28 92.6 5 96.4', 9.6], ['M90 45.6C82 53.6 74 58.8 62 63.4', 9.6], ['M61.4 60C67 76 78.6 88 96 95.4', 10.4]],
     族: [['M24 1V19', 10.4], ['M1.6 23H46', 9.4], ['M19.4 24C19.4 56 16 78 3 95.4', 10.2], ['M19 47H41.4C41.4 70 40.6 81 37.8 88Q35 94.6 23 92.4', 10.2], ['M67 1C64 13.4 59.4 22.4 52 30.6', 9.8], ['M62 16.6H98', 9.4], ['M67.4 34C65 43.6 61 50.4 54 56.6', 9.6], ['M64 43.4H95', 9.4], ['M51 65H99', 9.4], ['M76 44V63C73.6 78.6 66 88.4 49.6 96', 10.2], ['M77 66.6C80.4 79.6 87 88.4 98.6 95.4', 10.2]],
     谱: [['M7.6 3.6L20.4 16.4', 10.2], ['M0 35H18.4V80', 9.6], ['M13.6 78H23.2V81.6L32.6 71.8L37 79.4L18.6 95.6L13.6 90Z', 0], ['M52.4 .6L58.6 13', 9.4], ['M85.6 .6L79.4 13', 9.4], ['M39 18.4H99.6', 8.8], ['M60.4 20V46', 9], ['M77.6 20V46', 9], ['M42.8 25.6L49.4 39.6', 9], ['M95.2 25.6L88.6 39.6', 9], ['M36 47.4H102', 8.8], ['M48.2 100V62.4H90V100', 9.6], ['M48 79H90', 8.4], ['M48 95.4H90', 8.8]] };
-  const word = (c, x, y, k, color) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${color}">${GLYPH[c].map(([d, w]) => w ? `<path d="${d}" stroke-width="${w}"/>` : `<path d="${d}" fill="${color}" stroke="none"/>`).join('')}</g>`;
+  const word = (c, x, y, k, color) => `<g transform="translate(${x} ${y}) scale(${k} ${+(k * H / 240).toFixed(4)})" fill="none" stroke="${color}">${GLYPH[c].map(([d, w]) => w ? `<path d="${d}" stroke-width="${w}"/>` : `<path d="${d}" fill="${color}" stroke="none"/>`).join('')}</g>`;
   // red：哪几个字用红底。先铺一整方红，再把不用红底的格子挖成白的，留下的边就是印的边框
-  const mix = red => { const on = i => red.includes(NAME[i]), cell = i => { const x = i % 2, y = i >> 1, w = x ? -1 : 1, h = y ? -1 : 1, X = x ? 231 : 9, Y = y ? 231 : 9, R9 = 10;
-      return `M${120 + (on(i ^ 1) ? 0 : w)} ${Y}H${X + w * R9}Q${X} ${Y} ${X} ${Y + h * R9}V${120 + (on(i ^ 2) ? 0 : h)}H${120 + (on(i ^ 1) ? 0 : w)}Z`; };
-    return `<rect width="240" height="240" rx="18" fill="${RED}"/>` + [0, 1, 2, 3].filter(i => !on(i)).map(i => `<path d="${cell(i)}" fill="${PAPER}"/>`).join('') + [...NAME].map((c, i) => word(c, i % 2 ? 130.8 : 20.2, i >> 1 ? 130.8 : 20.2, .89, on(i) ? PAPER : RED)).join(''); };
+  const mix = red => { const on = i => red.includes(NAME[i]), cell = i => { const x = i % 2, y = i >> 1, w = x ? -1 : 1, h = y ? -1 : 1, X = x ? 231 : 9, Y = y ? H - 9 : 9, R9 = 10;
+      return `M${120 + (on(i ^ 1) ? 0 : w)} ${Y}H${X + w * R9}Q${X} ${Y} ${X} ${Y + h * R9}V${H / 2 + (on(i ^ 2) ? 0 : h)}H${120 + (on(i ^ 1) ? 0 : w)}Z`; };
+    return `<rect width="240" height="${H}" rx="18" fill="${RED}"/>` + [0, 1, 2, 3].filter(i => !on(i)).map(i => `<path d="${cell(i)}" fill="${PAPER}"/>`).join('') + [...NAME].map((c, i) => word(c, i % 2 ? 130.8 : 20.2, i >> 1 ? H / 2 + 10.8 * H / 240 : 20.2 * H / 240, .89, on(i) ? PAPER : RED)).join(''); };
   return mix('家谱');
-})();
-const logo = (at = '') => `<svg class="logo" ${at} viewBox="0 0 240 240" role="img" aria-label="${NAME}">${SEAL}</svg>`; // at：放进别的图里时的位置和大小
+})(LOGO_H);
+const logo = (at = '') => `<svg class="logo" ${at} viewBox="0 0 240 ${LOGO_H}" role="img" aria-label="${NAME}">${SEAL}</svg>`; // at：放进别的图里时的位置和大小
 const logoIn = () => document.querySelectorAll('[data-logo]').forEach(e => { e.innerHTML = logo(); }); // 展示页、验收页上写着 data-logo 的地方

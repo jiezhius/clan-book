@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大家族谱 · 逻辑检查</title>
+<style>
+body{margin:0 auto;max-width:640px;padding:20px 16px 60px;font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;background:#f4efe4;color:#2b2622}
+h1{font-size:19px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 6px}h2 small{font-weight:400;font-size:13px;color:#7a6f63;margin-left:8px}
+#s{margin:0 0 4px;font-weight:600}.ok{color:#2e7a45}.bad{color:#a8382b}p{margin:0 0 8px;color:#5c5248}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}td{padding:7px 10px;border-top:1px solid #eee6d8;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;font-weight:600}td small{display:block;color:#a8382b}
+ul{margin:0;padding:8px 10px 8px 30px;background:#fff;border-radius:8px}li{margin:3px 0}
+iframe{width:375px;height:760px;border:0;margin-top:20px;display:block}
+</style>
+</head>
+<body>
+<h1>逻辑检查</h1>
+<p id="s">正在点，大约半分钟……</p>
+<p>像一个乱点的用户：只点页面上真有的键，加人、补名字、编辑、删除、恢复随便来，年份也故意填错。每点一步，下面这些规矩全部查一遍；每隔几步，把每个人的详情卡都点开看一遍。</p>
+<h2>填错了，都能改回来</h2><table id="fx"></table>
+<h2>随便点<small id="n"></small></h2><table id="t"></table>
+<h2>每一步都查的规矩</h2>
+<ul>
+<li>每个人都连在树上，没有人凭空消失或者出现两次</li><li>一个人只有一位配偶，夫妻同辈、一男一女</li><li>孩子和父母正好差一世，父亲是男的，父母是一对</li>
+<li>孩子不会比父母大，也不会在父母去世以后才出生</li><li>兄弟姐妹从大到小排，年份和老几对得上</li><li>爸爸、妈妈、爷爷、外公这些称呼，全家只有一位，性别也对</li>
+<li>树上没有多余的「待补」空位</li><li>每个人的详情卡都点得开，里面每个键点了都有反应</li><li>父母、兄弟姐妹、配偶、子女四类：要么已经有了，要么能加</li><li>「待补」的人，点开就能补名字</li>
+<li>改了再退回、删了再恢复，和原来一模一样</li><li>直系、全族、吊线图都画得出来，没有两张卡片叠在一起</li>
+</ul>
+<iframe id="f"></iframe>
+<script>
+// 改过添加、编辑、删除、认领的，都要跑这一页，全部通过才算改完。规矩和走法在 logic.js；结果在 window.RESULT。?seeds= 每种开头走几遍，?steps= 每遍走几步
+const q = new URLSearchParams(location.search), SEEDS = +q.get('seeds') || 3, STEPS = +q.get('steps') || 30, wait = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), esc = t => t.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]);
+(async () => {
+  const f = $('#f'); f.src = '../index.html'; await new Promise(r => f.onload = r); await wait(400); const W = f.contentWindow, D = f.contentDocument, bad = [];
+  const st = D.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; D.head.append(st);
+  await new Promise((r, no) => { const s = D.createElement('script'); s.src = 'prototypes/logic.js'; s.onload = r; s.onerror = no; D.head.append(s); }); W.eval('guideDone=true');
+  const L = W.eval('LOGIC'), row = (t, sub, ok, v) => `<tr><td>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="${ok ? 'ok' : 'bad'}">${v}</td></tr>`;
+  const fx = L.fixes(); $('#fx').innerHTML = fx.map(([t, e]) => row(t, e, !e, e ? '不通' : '通')).join(''); fx.forEach(([t, e]) => { if (e) bad.push(t + '：' + e); });
+  let n = 0; for (const k of Object.keys(L.START)) { let m = 0, max = 0; const b = []; for (let s = 1; s <= SEEDS; s++) { const x = L.walk(k, s, STEPS); m += x.n; max = Math.max(max, x.max); b.push(...x.bad.map(t => `第 ${s} 遍 ${t}`)); await wait(0); }
+    n += m; bad.push(...b.map(t => k + '：' + t)); $('#t').insertAdjacentHTML('beforeend', row(`${k}，点了 ${m} 步，最多 ${max} 人`, b.slice(0, 2).join('；').slice(0, 300), !b.length, b.length ? `${b.length} 处不对` : '通过')); $('#n').textContent = `已经点了 ${n} 步`; }
+  $('#n').textContent = `一共点了 ${n} 步`; const s = $('#s'); s.className = bad.length ? 'bad' : 'ok'; s.textContent = bad.length ? `有 ${bad.length} 处不对` : `全部通过：${fx.length} 种填错都能改回来，随便点 ${n} 步没有一处破规矩`; f.remove(); window.RESULT = { bad, n, fixes: fx.length };
+})().catch(e => { window.RESULT = { bad: ['出错 ' + e.message] }; $('#s').className = 'bad'; $('#s').textContent = '出错：' + e.message; });
+</script>
+</body>
+</html>

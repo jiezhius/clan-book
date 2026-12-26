@@ -36,6 +36,8 @@ async function paint(src) {
 }
 // 参照图：24 张带字的卡片和 24 条线，永远不变
 const REF = `<svg xmlns="${NS}" width="1170" height="1710" viewBox="0 0 390 570">` + Array.from({ length: 24 }, (_, i) => { const x = i % 4 * 95 + 10, y = (i >> 2) * 94 + 8; return `<rect x="${x}" y="${y}" width="72" height="80" rx="8" fill="#fffdf7" stroke="#caa"/><text x="${x + 36}" y="${y + 60}" font-size="15" text-anchor="middle">参照图</text><path d="M${x},${y + 86}h72v6" fill="none" stroke="#544"/>`; }).join('') + '</svg>';
+// 这台机器现在有多快：摆 20 张参照图、量一遍大小，正常速度是 SPIN 毫秒。页面没在最前面时，浏览器会把它降速好几倍，按这个折算
+const SPIN = 9, spin = () => { const d = document.createElement('div'), t = performance.now(); d.innerHTML = REF.repeat(20); document.body.append(d); [...d.querySelectorAll('text')].forEach(e => e.getBBox()); d.remove(); return performance.now() - t; };
 // 树上的一屏：z 是缩放，cx、cy 是正中间的位置
 async function tree(svg, z, cx, cy) {
   const el = D.querySelector(svg), sv = el.cloneNode(true), cs = W.getComputedStyle(D.querySelector('#phone')), w = 390 / z, h = 570 / z, st = document.createElementNS(NS, 'style');
@@ -75,7 +77,7 @@ async function drag(view) {
 
   run('go("A");SCENE.many()'); await wait(400); await full(); const n = run('P.length');
   put(`${n} 人：画一屏`, x(await me(.75)), 4, ' 倍'); put(`${n} 人：看整张图`, x(await me(.3)), 4, ' 倍'); put(`${n} 人：遮罩和滤镜`, heavy(), 0, ' 处'); put(`${n} 人：平均每人几个元素`, Math.round(all('#gA *').length / n), 40, ' 个');
-  const t = []; for (let i = 0; i < 5; i++) { const a = performance.now(); run('A.sync()'); t.push(performance.now() - a); } put(`${n} 人：加一个人重排一次`, Math.round(mid(t)), 150, ' 毫秒');
+  const t = []; for (let i = 0; i < 5; i++) { const s0 = spin(), a = performance.now(); run('A.sync()'); t.push((performance.now() - a) / ((s0 + spin()) / 2 / SPIN)); } put(`${n} 人：加一个人重排一次`, Math.round(mid(t)), 150, ' 毫秒');
   d = await drag('#vA'); put(`拖动 ${n} 人：树里跟着改的`, d.n, 0, ' 处');
 
   const bad = rows.filter(r => !r.ok), s = document.querySelector('#s'); s.className = bad.length ? 'bad' : 'ok'; s.textContent = bad.length ? `有 ${bad.length} 项没通过，变慢了` : `${rows.length} 项全部通过`; f.remove();

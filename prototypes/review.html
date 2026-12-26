@@ -44,12 +44,32 @@ a.item{display:block;color:inherit;text-decoration:none}
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 26.12.26（本轮）：跑测试查出来的，都修好了</h2>
+  <h2>★ 26.12.26（本轮）：整体复盘，我自己查出来、自己改的</h2>
+  <h3>一、你提的</h3>
+  <div class="item lg3" data-go="logo"><i data-logo></i><p><b>口号跟着往上挪了一点</b><span>印章压低以后空出来的那几个像素补上了。最矮的手机上，印顶到了右上角胶囊的高度，也往下让开了。点开会停住。</span></p></div>
+  <div class="item" data-go="about"><b>关于我们：印章放到最上面</b><span>以前压在最底下一行小字里，要滑到底才看得到。现在一打开就是它，整页也不用再滑。</span></div>
+  <div class="item" data-go="splash"><b>首页点一下就进</b><span>首页只有竖屏，横屏的样式都删了。3.5 秒不想等的，点一下马上进族谱。</span></div>
+  <h3>二、添加和详情：填错了，都有路改回来</h3>
+  <a class="item" href="logic.html" target="_blank"><b>逻辑检查：打开就自己点 ›</b><span>像一个乱点的用户，加人、补名字、编辑、删除、恢复随便来，每一步查 12 条规矩；16 种填错，每种都走一遍改回来的路。大约半分钟出结果。</span></a>
+  <div class="item" data-go="sexMe"><b>性别选错了，能改</b><span>以前自己的性别选错，没有任何地方能改，也删不掉自己。现在编辑里有一行；录了配偶、子女以后就不问了。</span></div>
+  <div class="item" data-go="yearStop"><b>孩子比父母还大，会拦下</b><span>写清楚是跟谁对不上。父母去世以后才出生的、没成年就有配偶的，也一样。</span></div>
+  <div class="item" data-go="twinAsk"><b>同一个人录了两遍，先问一句</b><span>几个家人一起录，最容易重复。真是同名的，点「只是同名」接着加。</span></div>
+  <div class="item" data-go="firstLeft"><b>误加了一个兄弟，删掉不留空位</b><span>加兄弟时会自动给父亲留一张「待补」。以前删了兄弟，那张空位一直在，点它只能补名字、删不掉。现在跟着一起收走，恢复时一起回来。</span></div>
+  <h3>三、把还在世的人标成「已故」</h3>
+  <div class="item" data-go="deadSure"><b>一家人标，先再问一遍</b><span>配偶、父母、子女、兄弟姐妹和建谱的人能标。以前谁点一下都马上生效，不用本人同意。</span></div>
+  <div class="item" data-go="deadWait"><b>别人标，等他家里人确认</b><span>确认之前什么都不变，姓名和生日也不会跟着被改掉。</span></div>
+  <div class="item" data-go="deadLead"><b>建谱的人过世了，标的那位接着管</b><span>不然以后没人能删人、退回认领错的。标错了改回来，还是他管。</span></div>
+  <h3>四、小地方</h3>
+  <div class="item" data-go="books"><b>已经有两本，不再让新建第三本</b><span>规矩是一个人最多两本，以前按钮却一直在。现在换成「帮别人建一本」。</span></div>
+  <div class="item" data-go="feedAll"><b>动态里不再有一串星号</b><span>以前写「** 月 ** 日」，看了也没用。现在就写「生日快到了」，点名字看得到日期。</span></div>
+  <div class="item" data-go="meAll"><b>开关、小按钮更好点</b><span>提醒的三个选项高了一点；开关和小按钮样子不变，手指点得到的范围大了一圈。</span></div>
+  <div class="item" data-go="waiSet"><b>打开弹框，底下不再露白</b><span>矮一点的窗口里，弹框自动滚到某一行时，会把整个手机往上推。</span></div>
+  <h2>26.12.26（上一轮）：跑测试查出来的，都修好了</h2>
   <div class="item" data-go="areaMove"><b>换了市或乡镇，旧村名跟着清掉</b><span>把「潍坊」滚到「青岛」看看。以前「张家庄」还留在下面，点确定会被拦住。滚回原来的乡镇，村名自己回来。</span></div>
   <div class="item" data-go="posYear"><b>改了出生年份，兄弟几个重新数</b><span>李强从 1958 年改成 1963 年，从大哥变成二哥，李刚接着当大哥，中间不会空出一个。</span></div>
   <div class="item" data-go="pinch1"><b>引导收起以后，灯笼上的字还看得到</b><span>第一次打开时，「拜年怎么叫」以前在引导盖着的时候就收走了，现在等引导收起再数 3 秒。</span></div>
   <div class="item" data-go="swap"><b>切吊线图时，两张图不再错开</b><span>慢一点的手机上，两张图里的人会差几个像素，现在从头到尾叠在一起。</span></div>
-  <h2>26.12.26（上一轮）：全屏、横屏时图标放大</h2>
+  <h2>26.12.26（更早）：全屏、横屏时图标放大</h2>
   <div class="item" data-go="landKeys"><b>横屏：五个图标都放大了</b><span>从 30 放大到 38，手指更好点。横过来先是全屏，这里点了「退出全屏」，五个都看得到。</span></div>
   <div class="item" data-go="onlyAll"><b>全屏：右下角两个也一样大</b><span>平时竖着看的时候不变，那一行放不下更大的。</span></div>
   <h2>26.12.26（更早）：切到吊线图也有动效</h2>
