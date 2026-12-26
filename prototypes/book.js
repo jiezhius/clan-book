@@ -217,13 +217,17 @@ function drawBook() {
 }
 function bkPick() {
   const b = bk(), B = rebuild(), num = B.num;
-  const go2 = { move: 'toast:填写迁徙记录', zi: 'zibei', photo: 'bkPhotos', old: 'pages', grave: 'toast:在已故的人的详情卡里记录墓地', kin: 'toast:在姑姑、妈妈的详情卡里添加' };
+  const go2 = { move: 'moves', zi: 'zibei', photo: 'bkPhotos', old: 'pages', grave: 'bkAsk:grave', kin: 'bkAsk:kin' };
   const row = x => { const [k, n, t, d] = x, has = secHas(k), on = secOn(x), edit = t === 'write' ? 'bkWrite:' + k : t === 'photo' ? go2[k] : '';
     return `<div class="br"><div${edit ? ` data-act="${edit}"` : ''}><b>${n}</b><span>${on ? `${num[k]} 页 · ${d}` : d}</span></div>${!has ? `<u data-act="${edit || go2[k]}">${t === 'write' ? '写一篇' : '去添加'} ›</u>` : `${edit ? `<u data-act="${edit}">${t === 'write' ? '修改' : '管理'}</u>` : ''}<span class="sw2${on ? ' on' : ''}" data-act="bkSw:${k}"></span>`}</div>`; };
   const card = (t, k) => `<div class="card"><div class="ch">${t}</div>${k === 'auto' ? `<div class="br"><div data-act="bkCover"><b>封面和目录</b><span>${esc(b.title)} · ${esc(b.date)}</span></div><u data-act="bkCover">修改</u></div>` : ''}${SEC.filter(x => x[2] === k).map(row).join('')}</div>`;
-  return `<div class="scroll">${card('自动排好的', 'auto')}${card('自己写的，没写就不印', 'write')}${card('照片', 'photo')}${card('默认不印，要印就打开', 'more').replace(/<\/div>$/, `<div class="br"><div><b>女儿的孩子</b><span>${waiHas() ? '画进世系图，也写小传' : '有的话画进世系图，也写小传'}</span></div>${waiHas() ? `<span class="sw2${b.wai ? ' on' : ''}" data-act="bkWai"></span>` : '<u data-act="toast:在女儿的详情卡里，点「她的小家庭」添加">去添加 ›</u>'}</div></div>`)}</div><div class="bfoot">${btns([`下一步：选样式（共 ${B.pages.length} 页）`, 'bkStep:2', 1])}</div>`;
+  return `<div class="scroll">${card('自动排好的', 'auto')}${card('自己写的，没写就不印', 'write')}${card('照片', 'photo')}${card('默认不印，要印就打开', 'more').replace(/<\/div>$/, `<div class="br"><div><b>女儿的孩子</b><span>${waiHas() ? '画进世系图，也写小传' : '有的话画进世系图，也写小传'}</span></div>${waiHas() ? `<span class="sw2${b.wai ? ' on' : ''}" data-act="bkWai"></span>` : '<u data-act="bkAsk:wai">去添加 ›</u>'}</div></div>`)}</div><div class="bfoot">${btns([`下一步：选样式（共 ${B.pages.length} 页）`, 'bkStep:2', 1])}</div>`;
 }
 ACT.bkSw = k => { const b = bk(), x = SEC.find(s => s[0] === k), m = x[2] === 'more' ? b.on : b.off; m[k] = !m[k]; drawBook(); };
+// 书里缺的，直接选人去填：墓地选先人，亲戚选姑姑、妈妈、妻子，女儿的孩子选女儿
+const ASK = { grave: ['给谁记墓地？', p => p.d && !p.blank, 'graveEdit'], kin: ['加谁家的亲戚？', p => !p.blank && !isKid(p) && p.g === 'f' && (isBlood(p) || byId[ME].mother === p.id || partnerOf(p) === byId[ME]), 'fam'], wai: ['加谁的孩子？', p => !p.blank && !isKid(p) && p.g === 'f' && isBlood(p), 'fam'] };
+ACT.bkAsk = k => { const [t, f, act] = ASK[k], ps = P.filter(f); if (!ps.length) return toast('先在树上把人加上'); show(title(t) + names(ps, `bkFill:${act}`) + btns(['取消', 'close'])); };
+ACT.bkFill = a => { const [act, id] = a.split(':'); closeSheet(); setTab('tree'); if (cur !== 'A') go('A'); ACT[act](id); };
 ACT.bkWai = () => { bk().wai = !bk().wai; drawBook(); };
 ACT.bkCover = () => show(title('封面') + field('书名', input('bkT', bk().title, '例如 张氏族谱', 'maxlength="10"')) + field('落款', input('bkD', bk().date, '例如 2026 年冬修', 'maxlength="14"')) + btns(['取消', 'close'], ['保存', 'bkCoverSave', 1]));
 ACT.bkCoverSave = () => { if (!val('bkT')) return toast('书名不能空着'); bk().title = val('bkT'); bk().date = val('bkD'); closeSheet(); drawBook(); };

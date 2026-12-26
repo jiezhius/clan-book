@@ -2,19 +2,20 @@
 
 // ---------- 编辑一个人 ----------
 // 谁都能改谁。改的是已经认领的人：姓名、生日要等他本人确认，别的马上生效
-const ED = { id: '', from: '', name: '', dead: false, place: '', tel: '', b: {}, e: {}, again: () => drawEdit() }; // from：me = 从「我的」点进来的，day = 在详情里点了日期。b、e：出生、去世的日期
+const ED = { id: '', from: '', name: '', dead: false, pos: null, place: '', tel: '', b: {}, e: {}, again: () => drawEdit() }; // from：me = 从「我的」点进来的，day = 在详情里点了日期。b、e：出生、去世的日期
 const homeOf = p => p.place ?? (p.added ? '' : BOOK.place); // 籍贯：自己填了的用自己的，没填过的跟着这本谱
 const tell = p => claimed(p) && !p.me ? `，会告诉${p.name}` : '';
 const need = p => claimed(p) && !p.me; // 改姓名、生日要等本人确认
 ACT.edit = a => { const [id, from = ''] = a.split(':'), p = byId[id]; AD.gift = false;
-  Object.assign(ED, { id, from, name: p.name, dead: !!p.d, place: homeOf(p) || '', tel: p.phone || '', b: dayOf(p.b, p.bd, p.bl), e: dayOf(p.d, p.dd, p.dl) }); drawEdit(); if (from === 'day') $('#sheet .dayf').scrollIntoView({ block: 'center' }); };
+  Object.assign(ED, { id, from, name: p.name, dead: !!p.d, pos: null, place: homeOf(p) || '', tel: p.phone || '', b: dayOf(p.b, p.bd, p.bl), e: dayOf(p.d, p.dd, p.dl) }); drawEdit(); if (from === 'day') $('#sheet .dayf').scrollIntoView({ block: 'center' }); };
 const keepEd = () => { keepTel(); ED.name = val('fName'); if ($('#edPlace')) ED.place = val('edPlace'); };
 ACT.edDead = v => { keepEd(); ED.dead = v === '1'; drawEdit(); };
+const orderRow = p => { const ks = posIn(ED).ks; return ks.length && (!p.b || ks.some(k => !k.b)) ? posField(ED, ED.b.y) : ''; }; // 年份都知道的，长幼按年份排，不用问
 function drawEdit() {
   const p = byId[ED.id], me = own(p), only = !!BOOK.gift, by = byId[BOOK.by]; FM = ED; // only：帮别人建的，只有姓名
   show(title(me ? '编辑我的资料' : `编辑${esc(p.name)}`, need(p) && !ED.dead ? `姓名和生日，要等${ta(p)}本人确认才改` : '')
-    + field('姓名', input('fName', ED.name, '请输入姓名', 'maxlength="6"'))
-    + (only ? '' : (need(p) && p.priv ? field('出生日期', '<div class="shut">本人没公开</div>') : dayRow('b', '出生日期'))
+    + field('姓名', input('fName', ED.name, '请输入姓名', 'maxlength="6"')) + (only ? orderRow(p) : '')
+    + (only ? '' : (need(p) && p.priv ? field('出生日期', '<div class="shut">本人没公开</div>') : dayRow('b', '出生日期')) + orderRow(p)
       + (me ? '' : field('是否在世', chips('edDead', [['0', '在世'], ['1', '已故']], ED.dead ? '1' : '0'))) + (ED.dead ? dayRow('e', '去世日期') : '')
       + (p.rel ? '' : field('籍贯（可以不填）', input('edPlace', ED.place, '例如 山东潍坊', 'maxlength="12"')))
       + (me || p.claimed ? '' : telRow(ED, p.rel ? '填了的话，在详情里点一下就能拨号' : '填了的话，本人用这个手机号登录就能直接认领')))
@@ -23,29 +24,33 @@ function drawEdit() {
 }
 const log1 = o => { (BOOK.hist = BOOK.hist || []).unshift({ day: today(), by: ME, ...o }); }; // 每一笔都记进修改记录，today 在 book.js，back 是退回去的办法
 const fresh = () => { C.render(); if (!byId[A.focusId]) { A.reset(); A.inited = tab === 'tree' && cur === 'A'; } else treeSync(); updateNav(); if (tab === 'me') renderMe(); if (tab === 'feed') renderFeed(); };
-// 改了出生年份：在兄弟姐妹里重新排一下先后；我叫他的称呼分大小的（堂哥、堂弟），也跟着变
-function resort(p) {
-  if (!p.father || !p.b) return; const ks = fullKids(byId[p.father]).filter(k => k !== p), nx = ks.find(k => k.b > p.b), last = ks[ks.length - 1]; if (!last) return;
-  P.splice(P.indexOf(p), 1); P.splice(nx ? P.indexOf(nx) : P.indexOf(last) + 1, 0, p);
-}
+// 在兄弟姐妹里挪到第 i 个
+const placeKid = (p, i) => { const ks = sibsOf(p).filter(k => k !== p); if (!ks.length) return;
+  if (p.father) { P.splice(P.indexOf(p), 1); P.splice(ks[i] ? P.indexOf(ks[i]) : P.indexOf(ks[ks.length - 1]) + 1, 0, p); } else byId[p.rp].rk = [...ks.slice(0, i), p, ...ks.slice(i)].map(k => k.id); };
+// 改了出生年份：在兄弟姐妹里重新排一下先后
+const resort = p => { if (!p.b) return; const ks = sibsOf(p).filter(k => k !== p), i = ks.findIndex(k => k.b > p.b); placeKid(p, i < 0 ? ks.length : i); };
 const kinNow = p => p.me ? '' : p.rel ? byId[p.rp] ? kidCall(byId[p.rp], p) : '' : isBlood(p) ? kin(p) : '';
+// f 改了年份或长幼：我叫他们的称呼分大小的（哥哥弟弟、堂哥堂弟、伯伯叔叔），变了的跟着改
+const recall = f => { const ps = [...P, ...REL].filter(isHost), was = ps.map(kinNow); f();
+  ps.forEach((p, i) => { const c = kinNow(p); if (!c || c === was[i]) return; p.call = c; const w = partnerOf(p); if (w && !w.me) w.call = p.rel ? kinSp(p) : kin(w); }); };
 ACT.edSave = () => {
   keepEd(); const p = byId[ED.id], only = !!BOOK.gift, hid = need(p) && p.priv;
   if (ED.name.length < 2) return toast('请把姓名填完整');
-  const off = only ? '' : dayBad(ED); if (off) return toast(off);
+  const off = only ? '' : dayBad(ED) || posBad(ED, +ED.b.y); if (off) return toast(off);
   if (ED.dead) ED.tel = p.phone || ''; const bad = !only && !p.claimed && ED.tel !== (p.phone || '') && telBad(ED); if (bad) return toast(bad);
   const txt = (a, y) => dated(a[y] > 1 ? a[y] : '', a[y + 'd'], a[y + 'l']) || '（空）';
   const { d, dd, dl, ...born } = dayOut(ED), birth = only || hid ? {} : born, death = only ? {} : { d, dd, dl };
   const wait = [], diff = (o, what, ask, from, to) => { const old = {}; let n = 0; for (const k in o) { old[k] = p[k]; if (JSON.stringify(p[k]) !== JSON.stringify(o[k])) n++; } if (!n) return false;
     if (ask) { wait.push(what); return false; }
-    Object.assign(p, o); log1({ who: p.id, what, from, to, back: () => { Object.assign(p, old); if ('b' in old) resort(p); } }); return true; };
-  const ask = need(p) && !ED.dead, was = kinNow(p), y0 = p.b, n0 = p.name, sec = !p.d && !ED.dead && !p.me; // 在世的人，记录里不写生日
+    Object.assign(p, o); log1({ who: p.id, what, from, to, back: () => recall(() => { Object.assign(p, old); if ('b' in old) resort(p); }) }); return true; };
+  const ask = need(p) && !ED.dead, y0 = p.b, i0 = posIn(ED).near, n0 = p.name, sec = !p.d && !ED.dead && !p.me; // 在世的人，记录里不写生日
   diff({ name: ED.name }, '姓名', ask, esc(p.name), esc(ED.name));
-  diff(birth, '出生日期', ask, sec ? '**** 年 ** 月 ** 日' : txt(p, 'b'), sec ? '**** 年 ** 月 ** 日' : txt(birth, 'b'));
+  recall(() => { diff(birth, '出生日期', ask, sec ? '**** 年 ** 月 ** 日' : txt(p, 'b'), sec ? '**** 年 ** 月 ** 日' : txt(birth, 'b'));
+    if (p.b !== y0) resort(p);
+    if (ED.pos !== null && ED.pos !== posIn(ED).near) { log1({ who: p.id, what: '长幼', from: posName(ED, i0), to: posName(ED, ED.pos), back: () => recall(() => placeKid(p, i0)) }); placeKid(p, ED.pos); } });
   diff(death, ED.dead ? '去世日期' : '在世情况', false, p.d ? txt(p, 'd') === '（空）' ? '已故' : txt(p, 'd') : '在世', ED.dead ? txt(death, 'd') === '（空）' ? '已故' : txt(death, 'd') : '在世');
   if (!only && !p.rel && ED.place !== (homeOf(p) || '')) diff({ place: ED.place }, '籍贯', false, esc(homeOf(p)) || '（空）', esc(ED.place) || '（空）');
   if (!only && !p.claimed && !p.me && !ED.dead) diff({ phone: telOf(ED) || undefined }, '手机号', false, mask(p.phone), mask(telOf(ED)));
-  if (p.b !== y0) { resort(p); const c = kinNow(p); if (c && c !== was) { p.call = c; const w = partnerOf(p); if (w && !w.me) w.call = p.rel ? kinSp(p) : kin(w); } }
   if (p.name !== n0 && isBlood(p) && surOf(n0) === BOOK.sur && !P.some(x => x !== p && !x.blank && isBlood(x) && surOf(x.name) === BOOK.sur)) BOOK.sur = surOf(p.name); // 只有他姓这个：谱名跟着改
   if (wait.length) p.wait = wait.join('、'); fresh();
   ED.from === 'me' ? closeSheet() : openSheet(p.id); toast(wait.length ? `${wait.join('、')}已提交，等${p.name}本人确认` : '已保存' + tell(p));
@@ -85,7 +90,7 @@ function openHistory() {
       ${h.del && !maker() ? '' : `<span class="mini" ${h.back ? `data-act="histBack:${i}"` : `data-t="${esc((byId[h.who] || BOOK.gone[h.who]).name)}的${h.what}恢复成改之前的，并通知${esc((byId[h.by] || BOOK.gone[h.by]).name)}"`}>${h.del ? '恢复' : '回退'}</span>`}</div>`).join('')}
     <div class="sh-btns"><div class="btn pri" data-done="1">完成</div></div>`);
 }
-ACT.histBack = i => { const h = BOOK.hist[i]; if (h.back() === false) return toast('他原来的位置已经变了，恢复不了'); BOOK.hist.splice(i, 1); fresh(); openHistory(); toast(h.del ? `${h.name}恢复了` : `${h.what}改回去了`); };
+ACT.histBack = i => { const h = BOOK.hist[i]; if (h.back() === false) return toast('原来的位置已经变了，恢复不了'); BOOK.hist.splice(i, 1); fresh(); openHistory(); toast(h.del ? `${h.name}恢复了` : `${h.what}改回去了`); };
 
 // ---------- 邀请认领：发卡片 → 他点开看到族谱、问「你是某某吗」→ 登录就认领好 ----------
 // b.ro = 'join' 是他点开卡片看到的；b.anon = 还不知道他是谁（发到家族群的，或者点了「不是我」）
@@ -127,6 +132,6 @@ Object.assign(SCENE, {
   dayAdd: mine(() => { openAdd(ME, 'down'); ACT.addRel('son'); }), dayPick: mine(() => { openAdd(ME, 'down'); ACT.addRel('son'); ACT.dayPick('b'); }), dayLun: keepP(() => { ACT.edit('p5'); ACT.dayPick('b'); }), dayDead: keepP(() => { ACT.edit('p2'); toBottom(); ACT.dayPick('e'); }), dayMe: inMe(() => { ACT.edit(ME + ':me'); ACT.dayPick('b'); }), dayNew: () => { SCENE.fresh(); ACT.newMe(); ACT.addRel('m'); ACT.dayPick('b'); }, dayKin: mine(() => { ACT.kinAdd('r1:kid'); ACT.dayPick('b'); }),
   edit: keepP(() => ACT.edit('p5')), editDead: keepP(() => { ACT.edit('p2'); toBottom(); }), editAsk: keepP(() => ACT.edit('p9')), editMe: keepP(() => { setTab('me'); ACT.edit(ME + ':me'); }), lunCard: mine(() => openSheet('p2')), lunFeed: () => setTab('feed'),
   delRow: keepP(() => { ACT.edit('p12'); toBottom(); }), del: keepP(() => ACT.del('p12')), delNo: keepP(() => { ACT.edit('p5'); toBottom(); ACT.del('p5'); }), delHist: keepP(() => { ACT.delGo('p12'); openHistory(); }), delXu: inTree(() => { useBook('xu'); ACT.edit('x9'); toBottom(); }),
-  invite: mine(() => ACT.invite('p5')), inviteAll: mine(() => ACT.inviteAll()), joinSee: mine(() => ACT.join('p5')), joinYes: mine(() => { ACT.join('p5'); ACT.joinYes(); }), joinTake: mine(() => { ACT.join('p5'); ACT.joinTake(); }), joinWho: mine(() => ACT.join('')), joinLook: mine(() => { ACT.join(''); ACT.joinLook(); }),
+  invite: mine(() => ACT.invite('p5')), inviteAll: mine(() => ACT.inviteAll()), joinSee: mine(() => ACT.join('p5')), joinYes: mine(() => { ACT.join('p5'); ACT.joinYes(); }), joinTake: mine(() => { ACT.join('p5'); ACT.joinTake(); }), joinWife: mine(() => { ACT.join('s10'); ACT.joinTake(); }), joinWho: mine(() => ACT.join('')), joinLook: mine(() => { ACT.join(''); ACT.joinLook(); }),
   unclaim: keepP(() => ACT.unclaim('p9')), unclaimFeed: () => { setTab('feed'); $('#feed .fm u')?.scrollIntoView({ block: 'center' }); }, unclaimed: keepP(() => ACT.unclaimGo('p9')), kidCard: mine(() => openSheet('p15')), setMore: mine(() => { openSettings(); ACT.setMore(); }), topLine: mine(() => {}), season: mine(() => { seasonNew(); seasonRun(); }),
 });

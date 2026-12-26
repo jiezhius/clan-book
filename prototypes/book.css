@@ -7,7 +7,7 @@
 .steps{flex:none;display:flex;padding:0 14px 8px;border-bottom:1px solid var(--hair)}
 .steps span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;font-size:15px;color:var(--ink2);cursor:pointer}
 .steps i{width:20px;height:20px;border-radius:50%;border:1px solid var(--ink2);font-style:normal;font-size:12.5px;line-height:18px;text-align:center}
-.steps .on{color:var(--accent);font-weight:600}
+.steps span{color:#574f45}.steps .on{color:#8f2f23;font-weight:600}
 .steps .on i{background:var(--accent);border-color:var(--accent);color:#fff}
 .bfoot{flex:none;padding:0 14px 14px;border-top:1px solid var(--hair)}
 .bfoot .sh-btns{margin-top:10px}
@@ -47,7 +47,7 @@
 @keyframes inL{from{transform:translateX(-46px);opacity:.2}}
 .bbar{flex:none;height:50px;display:flex;align-items:center;gap:6px;padding:0 10px}
 .bbar u,.bbar span{text-decoration:none;font-size:15px;line-height:36px;padding:0 10px;cursor:pointer;white-space:nowrap}
-.bbar u{color:var(--accent)}
+.bbar u{color:#8f2f23}
 .bbar span{border:1px solid var(--bd);border-radius:18px;background:var(--card);padding:0 13px}
 .bbar span.no{opacity:.35}
 .bbar em{flex:1;text-align:center;font-style:normal;font-size:14px;color:var(--ink2);white-space:nowrap}

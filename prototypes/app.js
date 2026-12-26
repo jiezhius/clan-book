@@ -31,6 +31,9 @@ document.getElementById('app').outerHTML = `<div class="phone bg-dawn" id="phone
   <div class="pg" id="pgMe"><div class="scroll" id="mine"></div></div>
   <div class="pg" id="pgBook"></div>
   <div class="pg" id="pgCall"></div>
+  <div class="pg" id="pgNote"></div>
+  <div class="pg" id="pgXing"></div>
+  <div class="pg" id="pgHall"></div>
   <div class="pg" id="pgNew"><div class="scroll newbook" id="newbook"></div></div>
   <div class="tabs">
     <div class="tab on" data-tab="tree"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/></svg>族谱</div>
@@ -124,6 +127,7 @@ const XU = [
 ];
 XU.forEach((p, i) => { p.bd = p.bd || [1 + i * 7 % 12, 1 + i * 13 % 28]; if (p.d > 1) p.dd = i === 2 ? [11, 19] : [1 + i * 5 % 12, 1 + i * 11 % 28]; OLDER(p); });
 const BOOKS = { zhang: BOOK, xu: { k: 'xu', sur: '许', hall: '高阳堂', zb: [...'文世国泰民安'], off: 0, root: 'x1', me: 'p10', by: 's10', P: XU, byId: Object.fromEntries(XU.map(p => [p.id, p])), pages: [], rel: [], place: '山东青岛' } };
+BOOK.ci = { open: { p1: { by: 'p6', day: '2026 年清明' }, s1: { by: 'p6', day: '2026 年清明' }, p2: { by: 'p6', day: '2026 年清明' }, s2: { by: 's6', day: '2026 年清明' }, p3: { by: 'p8', day: '12 月 8 日' } } }; // 哪几位先人的祠堂开启了，谁开的。树一画就要用；香火、义捐的记录在 citang.js
 // 文字介绍（虚构），不限字数
 Object.entries({
   p1: '始祖，1902 年生，世居潍县张家庄，种地为生，农闲时推车贩布。识字不多，却坚持让三个孩子都进学堂。',
@@ -143,7 +147,7 @@ const yrs = p => p.priv ? '' : p.d ? (p.d === true ? (p.b ? `${p.b} 年生` : '�
 const mask = s => s ? s.slice(0, 3) + '****' + s.slice(-4) : '未填写';
 const own = p => !!p.me && (!BOOK.gift || !!BOOK.ro); // 真的是我自己。帮别人建的时候，中间那位是他，不是我
 const ta = p => own(p) ? '我' : (p.g === 'm' ? '他' : '她');
-const callOf = p => p.me && !own(p) ? '本人' : p.say || p.call; // say：在拜年称呼表里自己改过的叫法，只有自己看得到
+const callOf = p => p.me && !own(p) ? '本人' : p.say || nthCall(p); // say：在拜年称呼表里自己改过的叫法，只有自己看得到
 const clan = (b = BOOK) => b.sur ? b.sur + '氏' : '我家'; // 先加了妈妈或爱人，还不知道这本姓什么时，叫「我家族谱」
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,7 +165,7 @@ const noMate = p => !partnerOf(p) && !isKid(p), mateName = p => !p.g ? '配偶' 
 const addWhat = (p, dir, q) => dir === 'up' ? '父母' : dir === 'down' ? '子女' : '兄弟姐妹' + (dir === 'sib' ? '' : q && noMate(q) ? '或配偶' : noMate(p) ? '或' + mateName(p) : '');
 // 同一世的兄弟姐妹从左到右怎么排，三个标签和打印的书共用。age：老大在最左；dx：兄东弟西，老大居中，老二在西（左），老三在东（右），老四再往西……
 // 显示设置只有一套，直系、全族、吊线图共用。sub 名字下面写什么：auto 每张图按合适的来（直系称呼、全族生卒年、吊线图不写）/ call 称呼 / yr 生卒年；wai 女儿的子女（算亲戚，三张图都画）；kin 姑姑一家、妈妈的娘家（只画在直系里）；band 左边的「几世 · 字辈」；trad 吊线图用繁体
-const TS = { photo: true, sub: 'auto', order: 'age', spouse: true, female: true, wai: true, kin: false, band: true, seal: true, trad: true, bg: 'dawn' };
+const TS = { photo: true, sub: 'auto', order: 'age', spouse: true, female: true, wai: true, kin: false, band: true, seal: true, trad: true, bg: 'dawn', ci: '5' }; // ci：祠堂从我往上显示几代，'0' 是全部
 // 背景：名字和 app.css 里的 .bg-xxx、图片 bg-xxx.jpg 对应；su 没有图
 const BGS = [['dawn', '晨光'], ['qing', '青山'], ['yun', '云海'], ['xia', '晚霞'], ['su', '素纸']];
 const drawBg = () => BGS.forEach(([k]) => $('#phone').classList.toggle('bg-' + k, k === TS.bg));
@@ -174,10 +178,35 @@ const near3 = () => { const me = bloodOf(byId[ME]), dad = byId[me.father], core 
   return { core, all: [...core, ...(dad ? fullKids(dad).filter(p => p !== me) : [])] }; };
 // 排行按长幼算
 const fitHall = () => { const h = $('.hall'), n = $('#hallN'), t = $('.tools'), c = h.classList; c.remove('tight', 'tight2', 'tight3'); for (const k of ['tight', 'tight2', 'tight3']) if (n.offsetWidth && n.getBoundingClientRect().right > t.getBoundingClientRect().left - 4) c.add(k); }; // 屏幕窄、人又多：先写短成「认领 5」，还放不下就只写几世几人，再不行就不写
-const claimed = p => p.claimed && !p.d; // 认领只跟在世的人有关：过世的不用认领；认领过、后来过世的，也不再盖「认」字、不再等本人确认
+// 祠堂要有家里人开启：本族过世的人，一开始小祠堂都是灰的，谁点了开启才变彩色，全家看到的都一样（外家的人供在他们自己家）。
+// ciOk 能开启，ciIn 开启了，ciNear 在「从我往上显示几代」里（只管祠堂页列到哪一代，我算第一代）。人物右上角画一座小祠堂，点它开启或者进去（citang.js）
+const ciOk = p => !!p && !!p.d && !p.rel && !p.blank && !BOOK.gift && !BOOK.ro, ciIn = p => ciOk(p) && !!(BOOK.ci && BOOK.ci.open && BOOK.ci.open[p.id]), ciNear = p => TS.ci === '0' || byId[ME].gen - p.gen < +TS.ci;
+// 小祠堂：翘起来的屋檐、两根红柱、一扇门，跟祠堂页是同一座
+const HALL_I = '<path d="M5.4 2.2H14.6" stroke="#4c4740" stroke-width="1.8" stroke-linecap="round"/><path d="M6 2.4H14C15 4.9 17 6.3 20.2 5.8C20.6 5.7 21 6 20.8 6.5C20.3 8.4 19.2 9.4 17.6 9.4H2.4C.8 9.4-.3 8.4-.8 6.5C-1 6-.6 5.7-.2 5.8C3 6.3 5 4.9 6 2.4Z" fill="#4c4740"/><path d="M3 9.4H17V18H3Z" fill="#f3d9a4"/><path d="M2.8 9.4H5.4V18H2.8ZM14.6 9.4H17.2V18H14.6Z" fill="#a5432f"/><path d="M7.7 18V13C7.7 11.5 8.7 10.9 10 10.9S12.3 11.5 12.3 13V18Z" fill="#6d4526"/><path d="M1 18.6H19" stroke="#4c4740" stroke-width="1.6" stroke-linecap="round"/>';
+// 还没开启的：同一座小祠堂，褪成灰的。过世的人只有这两种，认领标记跟他们无关
+const HALL_O = Object.entries({ '#4c4740': '#958c7f', '#f3d9a4': '#f7f3ea', '#a5432f': '#b9b0a3', '#6d4526': '#cbc3b7' }).reduce((t, [a, b]) => t.replaceAll(a, b), HALL_I);
+const ciBadge = (p, x, y) => p.d && !p.blank && !BOOK.gift && !BOOK.ro ? `<g class="node ci" data-id="@${p.id}" transform="translate(${x},${y})"><rect x="-14" y="-14" width="32" height="32" fill="transparent"/><g transform="translate(-4.1,-2.9) scale(.82)">${ciIn(p) ? HALL_I : HALL_O}</g></g>` : '';
+const claimed = p => p.claimed && !p.d; // 认领只跟在世的人有关：过世的不用认领；认领过、后来过世的，也不再打勾、不再等本人确认
+// 认领标记：认领过的打绿勾，能认领还没认领的是问号。没成年的、过世的、亲戚都不用认领，什么都不打。树上、详情、动态、「我的」用的是同一个
+const TICK = { y: '<circle cx="7" cy="7" r="7" fill="#2e8b4a"/><path d="M3.8 7.4 6.1 9.6 10.3 4.9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  n: '<circle cx="7" cy="7" r="7" fill="#8a7d6c"/><path d="M4.9 5.4C4.9 4.1 5.8 3.2 7 3.2S9.1 4 9.1 5.2C9.1 6.7 7 6.7 7 8.3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="10.6" r=".95" fill="#fff"/>' };
+const tickOf = p => BOOK.gift || /^(intro|gift)$/.test(BOOK.ro || '') ? '' : claimed(p) ? 'y' : canInvite(p) ? 'n' : ''; // 示例和帮别人建的，还说不上谁认没认领，都不打
+const tick = k => k ? `<svg class="tick" viewBox="0 0 14 14">${TICK[k]}</svg>` : '';
 const heads = ps => ps.filter(p => !p.blank).length; // 人数不算「待补」的空位
 const rankOf = p => { if (!p.father || !p.g) return p.rank || ''; 
   const i = fullKids(byId[p.father]).filter(x => x.g === p.g).indexOf(p); return ('长次三四五六七八九'[i] || GEN[i]) + (p.g === 'm' ? '子' : '女'); };
+const sibsOf = p => p.father ? fullKids(byId[p.father]) : p.rp ? rkOf(byId[p.rp]) : [];
+const KIN_SP = { 爸爸: '妈妈', 爷爷: '奶奶', 太爷爷: '太奶奶', 高祖父: '高祖母', 天祖父: '天祖母', 大伯: '大伯母', 伯伯: '伯母', 叔叔: '婶婶', 姑姑: '姑父', 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 堂哥: '堂嫂', 堂弟: '堂弟媳', 堂姐: '堂姐夫', 堂妹: '堂妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑父', 侄子: '侄媳', 侄女: '侄女婿', 堂侄: '堂侄媳', 堂侄女: '堂侄女婿', 儿子: '儿媳', 女儿: '女婿', 孙子: '孙媳', 孙女: '孙女婿', 岳父: '岳母', 公公: '婆婆', 伯爷爷: '伯奶奶', 叔爷爷: '叔奶奶', 姑奶奶: '姑爷爷' };
+// 有好几个哥哥时，按长幼叫大哥、二哥；只有一个还叫哥哥。姐姐弟弟妹妹、伯伯叔叔姑姑、舅舅姨妈都一样，他们的爱人跟着叫大嫂、二嫂。排行跟树上的左右是一回事，挪了位置跟着变
+const NTH = '大二三四五六七八九十', SHORT = { 哥哥: '哥', 姐姐: '姐', 弟弟: '弟', 妹妹: '妹', 嫂子: '嫂', 伯伯: '伯', 叔叔: '叔', 婶婶: '婶', 姑姑: '姑', 舅舅: '舅', 姨妈: '姨' };
+const longCall = c => NTH.includes(c[0]) && Object.keys(SHORT).find(k => SHORT[k] === c.slice(1)) || c; // 大伯 → 伯伯
+function nthOf(p) { // 第几个：大、二、三……不用分的是空
+  const q = hostOf(p), c = q && q.call && longCall(q.call); if (!SHORT[c] || p !== q && ![KIN_SP[q.call], KIN_SP[c]].includes(p.call)) return '';
+  const ks = sibsOf(q); return ks.filter(k => k.call && longCall(k.call) === c).length > 1 ? NTH[ks.filter(k => k.g === q.g).indexOf(q)] || '' : '';
+}
+const withNth = (n, c) => n && c ? n + (SHORT[c] || c.replace(/^[伯叔](?=爷爷|奶奶|外公|外婆)/, '')) : c;
+const plainCall = p => p === hostOf(p) ? longCall(p.call) : KIN_SP[longCall(hostOf(p).call)]; // 不带排行的叫法
+const nthCall = p => { const n = nthOf(p); return n ? withNth(n, plainCall(p)) : p.call; };
 
 // ---------- 宣纸配色 ----------
 const T = {
@@ -208,7 +237,10 @@ const SU_DATA = svgURI(`<svg xmlns='http://www.w3.org/2000/svg' width='480' heig
 const SPLASH = 3500; let splashT = 0;
 // 口号词库：大字、小字。每次打开换下一条，轮完一圈才重复；第一次打开的人看到的是第一条
 const SLOS = [['再远的亲戚，也在一本谱里', '多年没走动，也还是一家人'], ['一家人，一本谱', '全家一起修的电子族谱'], ['我从哪里来，翻开就知道', '一家几代人，一张图看清'],
-  ['把家里人，都写进一本谱', '手机上修族谱，全家一起填'], ['修一本谱，留给孩子', '全家一起填，还能印成书']];
+  ['把家里人，都写进一本谱', '手机上修族谱，全家一起填'], ['修一本谱，留给孩子', '全家一起填，还能印成书'],
+  // 从纸上到手机上，接着往下传
+  ['老谱在纸上，新谱在手上', '传了几代的族谱，搬进手机里'], ['时代在变，根不变', '手机里的族谱，子孙随时能翻'], ['老传统，有了新写法', '从前用毛笔修谱，现在用手机'],
+  ['爷爷用笔写，孙子用手机看', '一本谱，接着往下传'], ['孩子打开手机，就认得祖辈', '太爷爷是谁、从哪来，都写着'], ['纸会旧，族谱不会旧', '存进手机，一代一代传下去']];
 const nextSlo = () => { let i = 0; try { i = (+localStorage.slo || 0) % SLOS.length; localStorage.slo = i + 1; } catch (e) {} return SLOS[i]; };
 // 加入的家庭和人数：全国、用户所在的市（按网络位置估，不弹授权框；估不出市就用省，都估不出只显示全国）。demo 里是示例数，上线后取真实数字
 let JOIN = { all: [12860, 96420], city: '潍坊市', here: [326, 2415] };
@@ -230,9 +262,7 @@ function rollIn(root, o = JOIN, spin = true) {
 const joined = o => { const { city, here } = o; return `<div class="joined"><div><i>全国</i><b>${roll(o, 'all0')}<em>个家庭</em></b><span>${roll(o, 'all1')} 人加入</span></div>${!city ? '' : `<div><i><svg viewBox="0 0 16 16"><path d="M8 14.4C5 10.9 3.4 8.6 3.4 6.3a4.6 4.6 0 0 1 9.2 0C12.6 8.6 11 10.9 8 14.4Z"/><circle cx="8" cy="6.3" r="1.6"/></svg>${city}</i>${here[0] ? `<b>${roll(o, 'here0')}<em>个家庭</em></b><span>${roll(o, 'here1')} 人加入</span>` : '<b class="no">还没有家庭加入</b><span>你来做第一个</span>'}</div>`}</div>`; };
 function splash(t, join = JOIN) { // t：只看词库里的这一条，停住不收
   const e = $('#splash'), [big, small] = t || nextSlo(); clearTimeout(splashT); e.className = 'splash on'; seasonNew();
-  e.innerHTML = `<div class="capsule">···<i></i>◎</div><div class="hello"><svg viewBox="0 0 80 80">
-    <filter id="spRough"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
-    <g filter="url(#spRough)"><rect x="4" y="4" width="72" height="72" rx="8" fill="#a33a2c"/><text x="40" y="58.5" text-anchor="middle" font-size="50" font-weight="700" fill="#f6efe2">谱</text></g></svg><b>族谱</b><p>${big}</p><span>${small}</span></div>${joined(join)}`; rollIn(e, join);
+  e.innerHTML = `<div class="capsule">···<i></i>◎</div><div class="hello"><div class="mk">${newLogo()}${KIDS}</div><p>${big}</p><span>${small}</span></div>${joined(join)}`; rollIn(e, join);
   if (!t) splashT = setTimeout(() => { e.classList.add('off'); splashT = setTimeout(splashOff, 400); }, SPLASH);
 }
 function splashOff() { clearTimeout(splashT); $('#splash').className = 'splash'; $('#splash').innerHTML = ''; seasonRun(); }
@@ -251,8 +281,6 @@ const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 // 默认头像：按年龄、性别分八类，发型、衣服颜色按人固定
 const hasPhoto = p => p.photo !== false;
 // 圆脸、短脖子、两点小眼睛、一点小鼻头、笑着的嘴。脸上不打阴影、不画眉毛、眼睛不点白光：一写实就瘆人
-const drawAv = (() => {
-const pt = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`, ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, ball = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const HEAD = 'M10.2,18.4 C10.2,11.8 14,8.4 20,8.4 C26,8.4 29.8,11.8 29.8,18.4 C29.8,24.8 25.8,28.6 20,28.6 C14.2,28.6 10.2,24.8 10.2,18.4Z';
 const CAP = { // 盖在额头上的头发
   side: 'M9.7,18.2 C8.4,10.2 12.6,5.2 20.4,5.2 C27.8,5.2 31.6,10.2 30.3,18.2 C29.9,16 29.2,14.4 27.8,13.2 C23.4,13.8 18,12.8 15,10.6 C13.8,13.2 10.8,14.6 9.7,18.2Z',
@@ -261,6 +289,8 @@ const CAP = { // 盖在额头上的头发
   part: 'M9.8,20 C8.6,11.4 12.8,6 20,6 C27.2,6 31.4,11.4 30.2,20 C29.2,15.8 25.4,13.4 20.6,9.8 C17.4,13.4 11.4,15 9.8,20Z',
   sweep: 'M9.8,20 C8.6,11.4 12.8,6 20,6 C27.2,6 31.4,11.4 30.2,20 C29.6,16.4 27.4,13.4 24.4,11 C20.6,14.2 13.2,14.4 9.8,20Z',
   bang: 'M9.8,18.8 C8.8,10.8 13,6 20,6 C27,6 31.2,10.8 30.2,18.8 C29.8,17 29.2,15.8 28.4,15 C23,16.2 17,16.2 11.6,15 C10.8,15.8 10.2,17 9.8,18.8Z' };
+const drawAv = (() => {
+const pt = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`, ln = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, ball = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 return p => { const h = hash(p.id + 'av'), v = h >>> 5, born = p.b || 1970, age = (p.d > 1 ? p.d : 2026) - born, f = p.g === 'f', past = born < 1935, old = age >= 60 || past, kid = age < 15 && !past, mid = age >= 38 && !old;
   const skin = ['#f6d8bd', '#f3d0b2', '#f8dfc8'][h % 3], hair = old ? ['#d3cdc3', '#c4bdb2'][v % 2] : ['#4a3f3a', '#54463e'][v % 2], bg = f ? '#f0ddd2' : '#dbe3dc', pale = '#fbf4e8';
   const wear = kid ? (f ? ['#dd9c86', '#dcb871'] : ['#8fb0a0', '#86a9bb'])[v % 2] : past ? (f ? '#8f7a83' : '#6f7f8a') : f ? ['#c07d74', '#93a68d', '#c79f69', '#a188a0', '#7a9fa3'][v % 5] : ['#6c8799', '#8aa088', '#ab8a6c', '#7f8a94', '#94a3a4'][v % 5];
@@ -281,6 +311,30 @@ return p => { const h = hash(p.id + 'av'), v = h >>> 5, born = p.b || 1970, age 
   return `<rect width="40" height="40" fill="${bg}"/><g transform="translate(0 ${kid ? 1.4 : .8})">${back}${body}${neck}${collar}${ears}${pt(HEAD, skin)}${blush}${pt(cap, hair)}${beard}${glass}${eyes}${nose}${smile}</g>`; };
 })();
 const avatarArt = p => p.face ? `<image href="${p.face}" width="40" height="40" preserveAspectRatio="xMidYMid slice"/>` : drawAv(p); // 上传过照片的用照片
+// 进入页 logo 上的两个孩子，不算 logo 的一部分，只在进入页出现：小男生坐左边，手撑在印上，两条腿荡来荡去；小女生坐右边，翘着腿晃脚。两人离印边一样远，中间会互相看一眼（动作在 app.css）
+// 脸和头发跟默认头像同一套。1 格 = 印的 1/133；y=0 是印的上边。关节一节套一节（小腿 > 脚），下一节比上一节慢半拍，动起来才顺
+const KIDS = (() => {
+  const pt = (d, c) => `<path d="${d}" fill="${c}"/>`, limb = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, ball = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, two = (a, f) => a.map(f).join('');
+  const SKIN = '#f6d8bd', HAIR = '#4a3f3a', PALE = '#fbf4e8', g = (cls, d) => `<g class="${cls}">${d}</g>`, at = (x, y, d, r = 0) => `<g transform="translate(${x} ${y})${r ? ` rotate(${r})` : ''}">${d}</g>`;
+  // 头：脖子根在 (0,0)，头顶朝上
+  const face = g('fc', two([-6.4, 6.4], x => `<ellipse cx="${x}" cy="-5.8" rx="1.9" ry="1.2" fill="#f0a48c" fill-opacity=".55"/>`) + g('ey', two([-4.1, 4.1], x => `<ellipse cx="${x}" cy="-8.6" rx="1.2" ry="1.5" fill="#54433b"/>`)) + limb('M-.6-6.7Q0-6.1 .6-6.7', '#dd9f80', .75) + limb('M-2.5-4.5Q0-2 2.5-4.5', '#b9664f', .95));
+  const skull = (back, cap) => g('hd', back + `<g transform="translate(-20 -29)">${pt(HEAD, SKIN)}</g>` + face + `<g transform="translate(-20 -29)">${pt(cap, HAIR)}</g>`);
+  // 鞋：脚踝在 (0,0)，脚尖朝右
+  const shoe = pt('M-2.6-2.4H2.6V1H-2.6Z', PALE) + pt('M-3 .6H2.8C5.2 .8 7.2 2 7.4 4.4H-3Z', '#38322e');
+  const COAT = '#5d8297', SLEEVE = '#4c6f83', PANTS = '#46535d';
+  const step = pt('M-2.6-2.6H2.6V.8H-2.6Z', PALE) + pt('M-2.9 0C-1.2 .9 1.2 .9 2.9 0C4 1.6 4 3.8 2.4 4.4H-2.4C-4 3.8-4 1.6-2.9 0Z', '#38322e'); // 正面看的鞋，脚踝在 (0,0)
+  const boy = two([-4.6, 4.6], x => at(x, 1.2, g('leg', limb('M0 0V7.4', PANTS, 6.4) + at(0, 9.6, g('toe', step)))))
+    + g('sway', two(['M-5.6-16.2C-9.4-12.6-10.8-8-10.6-2.6', 'M5.6-16.2C9.4-12.6 10.8-8 10.6-2.6'], d => limb(d, SLEEVE, 4.8)) + two([-10.6, 10.6], x => ball(x, -1, 2.5, SKIN))
+      + pt('M-6.4-18.6C-4.6-20.4 4.6-20.4 6.4-18.6C8.4-14.4 8.6-6 8.3 1.4H-8.3C-8.6-6-8.4-14.4-6.4-18.6Z', COAT) + limb('M0-17.4V-.6', '#48697c', .8) + two([-13.6, -9, -4.4], y => limb(`M-1.8 ${y}H1.8`, PALE, 1))
+      + pt('M-3.2-23H3.2V-19C2.4-17-2.4-17-3.2-19Z', SKIN) + limb('M-4-18.8C-3-16 3-16 4-18.8', PALE, 1.7) + at(0, -19.4, skull(two([-9.6, 9.6], x => ball(x, -9, 2, SKIN)), CAP.side)));
+  const girl = at(0, 0, limb('M1.6 1.4V8.4', '#6d9385', 6.4) + at(1.6, 10.6, g('toe2', shoe)))
+    + g('sway', pt('M-6.4-18.6C-4.6-20.4 4.6-20.4 6.4-18.6C8.6-14.4 9.2-6 8.9 1.4H-8.9C-9.2-6-8.6-14.4-6.4-18.6Z', '#e2b663') + limb('M0-17.4V-3', '#c4964a', .8) + two([-13.6, -9, -4.4], y => limb(`M-1.8 ${y}H1.8`, PALE, 1)))
+    + limb('M4.6 .2L-5.4-.8', '#7ea596', 6.8) + at(-5.6, -.8, g('calf2', limb('M0 0L-4.6 5.6', '#7ea596', 6) + at(-5.6, 6.8, g('toe3', `<g transform="scale(-1 1) rotate(20)">${shoe}</g>`))))
+    + g('sway', two(['M-6-16C-9.6-12-10-7.4-6.4-3.6', 'M6-16C10.2-11 8.6-5.4 .6-3.4'], d => limb(d, '#d3a350', 4.8)) + two([-4.6, -1.2], x => ball(x, -3, 2.4, SKIN)) + pt('M-3.2-23H3.2V-19C2.4-17-2.4-17-3.2-19Z', SKIN) + limb('M-4-18.8C-3-16 3-16 4-18.8', PALE, 1.7)
+      + at(0, -19.4, skull(g('bun', two([-9.8, 9.8], x => ball(x, -20, 4.3, HAIR)) + limb('M-8-16.4L-11.6-15.6M8-16.4L11.6-15.6', '#c1483a', 1.7)), CAP.bang)));
+  const put = (cls, x, d) => `<g class="${cls}" transform="translate(${x} 0) scale(1.8)">${d}</g>`;
+  return `<svg class="kids" viewBox="0 -90 240 130" aria-hidden="true">${put('boy', 34, boy)}${put('girl', 206, girl)}</svg>`;
+})();
 // 过世的人：暖黄的老照片色。不用黑白，黑白的像遗像
 const OLD = '<feColorMatrix color-interpolation-filters="sRGB" values=".48 .46 .08 0 0  .3 .58 .07 0 0  .22 .38 .26 0 0  0 0 0 1 0"/>';
 const AV_DEFS = `<clipPath id="avClip"><circle cx="20" cy="20" r="20"/></clipPath><filter id="avOld">${OLD}</filter>`;
@@ -430,7 +484,7 @@ const A = (() => {
   };
   const card = p => {
     const dead = !!p.d, me = p.me, ink = p.blank ? T.sub : dead ? T.nameDead : T.name;
-    // 相片卡：头像铺满上半张，名字最大，称呼（或生卒年）小一号、不用红字；认领过的，相片右下角盖一方小印
+    // 相片卡：头像铺满上半张，名字最大，称呼（或生卒年）小一号、不用红字；相片右下角是认领标记，过世的人右上角是小祠堂（一个离底边、一个离顶边，都是 4）
     const n = p.name.length, ph = TS.photo, name = esc(p.name), call = callOf(p), cn = call.length, yr = yrs(p), X = CW / 2, small = me ? T.accent : dead ? T.nameDead : T.sub;
     // 没传头像的，显示名字最后一个字
     const init = (w, h, z) => `<rect width="${w}" height="${h}" fill="${avColor(p)}"/><text x="${w / 2}" y="${h / 2 + z * .18}" text-anchor="middle" font-size="${z * .5}" font-weight="600" fill="${T.avInk}">${esc(p.name.slice(-1))}</text>`;
@@ -449,7 +503,7 @@ const A = (() => {
       ${tx('nm', y1, n > 3 ? Math.floor((CW - 6) / n) : ph ? 18 : 19, name, ink, 600)}
       ${tx('yr', y2, ph ? 11.5 : 12, yr, small)}
       ${tx('cl', y2, cn > 5 ? 11 : 12.5, esc(call), small)}
-      ${claimed(p) && TS.seal ? `<g transform="translate(${CW - 17},${ph ? PH - 17 : 4})"><rect width="13" height="13" rx="2" fill="${T.accent}"/><text x="6.5" y="10" text-anchor="middle" font-size="9.6" fill="#fff">认</text></g>` : ''}
+      ${TS.seal && tickOf(p) ? `<g class="tk" transform="translate(${CW - 18},${ph ? PH - 18 : 4})"><circle cx="7" cy="7" r="8" fill="#fffdf7"/>${TICK[tickOf(p)]}</g>` : ''}${ciBadge(p, CW - 17, 6)}
       ${me ? `<rect x="-5" y="-7" width="19" height="15" rx="3" fill="${T.accent}"/><text x="4.5" y="4.3" text-anchor="middle" font-size="10.5" fill="#fff">${ta(p)}</text>` : ''}
       <g class="bn">${ph ? face(20, CH / 2, 44) : ''}${[...p.name].map((c, i) => `<text x="${bx}" y="${y0 + i * big * 1.04}" text-anchor="middle" font-size="${big}" font-weight="600" fill="${me ? T.accent : ink}">${esc(c)}</text>`).join('')}</g>
       ${pluses(p)}</g>`;
@@ -505,6 +559,7 @@ const A = (() => {
   let spot = {}, lnT = 0; // 每个人现在的位置；连线等卡片走到位再换上的定时器
   const pz = panZoom(svgEl, g, id => {
     if (id[0] === '+') { const [dir, who] = id.slice(1).split(':'); tapPlus(dir, who); } // 先让人看清 ＋ 旁边的提示，再弹表单
+    else if (id[0] === '@') ciIn(byId[id.slice(1)]) ? ACT.hall1(id.slice(1)) : ACT.ciAsk(id.slice(1)); // 过世的人卡片上的小祠堂
     else openSheet(id);
   }, {
     least: () => fitS(), box: () => ({ x0: bounds.x0, y0: bounds.y0, x1: bounds.x1 + 20, y1: bounds.y1 + 20 }),
@@ -538,7 +593,13 @@ const A = (() => {
   // 以某张卡片为中心，但不让画面露出树外的空白
   function around(o, s, anim) {
     const vs = pz.size(), hw = vs.w / 2 / s, hh = vs.h / 2 / s, cl = (v, a, b) => a > b ? (a + b) / 2 : Math.min(Math.max(v, a), b);
-    pz.centerOn(cl(o[0] + CW / 2, bounds.x0 + hw, bounds.x1 - hw), cl(o[1] + CH / 2, bounds.y0 + hh, bounds.y1 - hh), s, anim);
+    seat(cl(o[0] + CW / 2, bounds.x0 + hw, bounds.x1 - hw), cl(o[1] + CH / 2, bounds.y0 + hh, bounds.y1 - hh), s, anim);
+  }
+  // 右下角有两个圆键：直系的最后一排刚好压在下面时，整棵树往上让一点。room：最多让多少（看全图时不能把最上面那代顶出去）
+  function seat(x, y, s, anim, room = 999) {
+    const vs = pz.size(), a = $('#btnTurn'), b = $('#btnOut'), k = a.offsetParent ? a : b, kx = k.offsetLeft, ky = k.offsetTop, end = b.offsetTop + b.offsetHeight;
+    const up = mode !== 'focus' || !k.offsetParent ? 0 : Math.max(0, ...Object.values(spot).filter(o => o[1] + CH + 18 >= bounds.y1).map(o => { const r = (o[0] + CW - x) * s + vs.w / 2, t = (o[1] - y) * s + vs.h / 2, d = t + CH * s; return r > kx && t < end && d > ky ? d - ky + 5 : 0; }));
+    pz.centerOn(x, y + Math.min(up, Math.max(0, room)) / s, s, anim);
   }
   // 某个人（连同四边的 ＋）有一部分在屏幕外、或被顶上的「已添加」提示盖住时，把树挪一点露出来
   function reveal(id) {
@@ -612,7 +673,7 @@ const A = (() => {
         const f = place[focusId] || place[bloodOf(byId[focusId]).id], vs = pz.size(); // 配偶被设置隐藏时，以血亲本人为中心
         const fw = vs.w / (bounds.x1 - bounds.x0), fitS = Math.min(fw, vs.h / (bounds.y1 - bounds.y0));
         const s = Math.max(Math.min(1.1, fitS), Math.min(1.05, Math.max(.9, fw))); // 左右撑满屏幕，字大一点；上下装不下的，往上拖看长辈
-        if (fitS >= s) pz.centerOn((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, s, anim); else around(f, s, anim);
+        if (fitS >= s) seat((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2, s, anim); else if (isLand() && byId[focusId].me) near(anim); else around(f, s, anim); // 横过来矮，先看父母、我、子女三代
       } else if (roomy()) fit(anim); else if (centerId) around(place[centerId], Math.max(.75, fitS()), anim);
     }
     else pz.settle();
@@ -633,7 +694,7 @@ const A = (() => {
     close = f[2]; pz.centerOn(...f, anim);
   }
   const roomy = () => isLand() && fitS() >= .45; // 横过来：全族整张都看得清名字，就直接看整张
-  const fit = anim => { close = 0; const b = bounds; pz.centerOn((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, fitS(), anim); };
+  const fit = anim => { close = 0; const b = bounds, s = fitS(); seat((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, s, anim, (pz.size().h - (b.y1 - b.y0) * s) / 2); };
   const drawn = (p, R) => !!R.L.pos[hostOf(p).id] && (isHost(p) || TS.spouse); // 这样排的时候，有没有画他
   render();
   return {
@@ -784,30 +845,34 @@ function openSettings() {
     ${row('名字下面', '自动：每张图写合适的', seg('sub', [['auto', '自动'], ['call', '称呼'], ['yr', '生卒年']]))}
     ${row('亲戚', '姑姑一家、妈妈的娘家，画在「直系」里', sw('kin'))}
     ${row('兄弟排序', TS.order === 'dx' ? '老四、老二、老大、老三' : '老大、老二、老三、老四', seg('order', [['age', '从左到右'], ['dx', '兄东弟西']]))}
-    <div class="lnk more1${setMore ? ' on' : ''}" data-act="setMore"><b>更多</b><span>${setMore ? '收起' : '头像、配偶、女儿、字体等'}</span>${CHEV}</div>
-    ${!setMore ? '' : row('头像', '关掉后，卡片上只显示名字；吊线图不画头像', sw('photo'))
+    <div class="lnk more1${setMore ? ' on' : ''}" data-act="setMore"><b>更多</b><span>${setMore ? '收起' : '祠堂、头像、配偶、字体等'}</span>${CHEV}</div>
+    ${!setMore ? '' : row('祠堂', '祠堂里，从你往上显示几代', seg('ci', [['5', '五代'], ['8', '八代'], ['10', '十代'], ['0', '全部']]))
+    + row('头像', '关掉后，卡片上只显示名字；吊线图不画头像', sw('photo'))
     + row('配偶', '关掉只看本族血亲，图更紧凑', sw('spouse'))
     + row('本族女儿', '姑奶奶、姑姑、妹妹、女儿等', sw('female'))
     + row('女儿的子女', '外孙、外甥这些，浅色画出，不算族谱人数', sw('wai'))
     + row('世代栏', '左边那条「几世 · 字辈」', sw('band'))
-    + row('认领标记', '卡片上的「认」字和左上角的已认领人数', sw('seal'))
+    + row('认领标记', '卡片上的绿勾、问号，和左上角的已认领人数', sw('seal'))
     + row('吊线图字体', '繁体更像老谱', seg('trad', [['true', '繁体'], ['false', '简体']]))}`;
   show(rows + btns(['完成', 'close', 1])); $('#mask').classList.add('clear'); // 后面不压暗，改了什么马上看得清
 }
 
 // ---------- 详情卡 ----------
+const homeBook = p => myBooks().find(b => b !== BOOK && !b.gift && b.P.some(q => q.name === p.name && (q.father || q.id === b.root))); // 他自己姓的那一本：点我的配偶，能直接打开他家的；在他家的谱里点我自己，能回我家的
 function openSheet(id) {
-  const p = byId[id], blood = isBlood(p), sp = partnerOf(p), hid = p.me ? false : p.priv;
+  const p = byId[id], blood = isBlood(p), sp = partnerOf(p), hid = p.me ? false : p.priv, bare1 = !!(BOOK.gift || BOOK.ro);
   if (p.blank) return BOOK.ro ? undefined : p.me ? ACT.meFill() : p.rel ? ACT.kinAdd(id + ':fill') : openAdd(id, 'fill'); // 空位：直接补名字
   const born = hid ? '本人没公开' : birthOf(p);
   const cell = (t, v, wide, act) => `<div class="sh-cell${wide ? ' wide' : ''}"${act ? ` data-act="${act}"` : ''}><em>${t}</em>${v}</div>`, home = cell('籍贯', esc(homeOf(p)) || '未填写', !!p.d);
   // 手机号：自己看自己是完整的；看别人打码，点名字右边的电话拨号
   const tel = p.d ? '' : `<div class="tel"><div><em>手机号</em>${p.me ? p.phone : mask(p.phone)}</div>${p.phone && hid ? '<span class="off">本人没开放拨号</span>' : ''}</div>`;
   const g = p.d && GRAVES[graveKey(id)];
-  const after = p.d ? `<div class="lnk" data-act="grave:${id}"><b>墓地</b><span>${g ? (g.dir >= 0 ? DIRS[g.dir] + ' · ' : '') + '可导航' : '去添加'}</span><em>›</em></div>` : '';
+  const after = p.d ? `<div class="lnk" data-act="grave:${id}"><b>墓地</b><span>${g ? (g.dir >= 0 ? DIRS[g.dir] + ' · ' : '') + '可导航' : '去添加'}</span><em>›</em></div>${ciRow(p)}` : '';
   const serve = p.d ? `<div class="alt" data-act="serve">${SV.done ? '立碑修墓：已登记，等商家联系 ›' : '需要立碑、修墓？登记一下 ›'}</div>` : '';
   const bio = p.bio ? `<div class="bio"><em>介绍<u data-act="bio:${id}">修改</u></em><p>${esc(p.bio)}</p><span data-act="bioAll">展开全文</span></div>`
     : `<div class="lnk" data-act="bio:${id}"><b>介绍</b><span>去添加</span><em>›</em></div>`;
+  const kinBook = (p.me ? !blood : !!sp && sp.me) && !bare1 && homeBook(p), hers = kinBook ? `<div class="tr hers" data-act="book:${kinBook.k}"><i class="tm">${esc(kinBook.sur[0])}</i><div><b>${esc(clan(kinBook))}族谱</b><span>${ta(p)}家的${kinBook.hall ? ' · ' + esc(kinBook.hall) : ''} · ${heads(kinBook.P)} 人</span></div><em>切换</em></div>`
+    : !p.me && sp && sp.me && !bare1 && myBooks().filter(b => !b.gift).length < 2 ? `<div class="tr hers add1" data-act="newBook"><i class="tm">＋</i><div><b>${ta(p)}家的族谱</b><span>还没有，去建一本</span></div><em>新建</em></div>` : '';
   const edit = ['编辑', 'edit:' + id], wait = p.wait ? `<div class="note wait">${p.wait}改了，等${ta(p)}本人确认后生效</div>` : '';
   const wrong = claimed(p) && !p.me && maker() ? `<div class="alt" data-act="unclaim:${id}">不是${ta(p)}本人认领的？退回 ›</div>` : '';
   const says = BOOK.anon ? '' : own(p) ? '这是我' : p.me ? `这是${ta(p)}本人` : `${BOOK.gift && !BOOK.ro ? esc(byId[ME].name) : '我'}叫${ta(p)}「${esc(callOf(p))}」`, bare = !!(BOOK.gift || BOOK.ro); // bare：帮别人建的、只给看的，不能换头像、不能拨号
@@ -817,7 +882,7 @@ function openSheet(id) {
   if (bare) return show(head(p.rel ? '亲戚' : p.d ? '已故' : genText(p)) + `<div class="sh-grid">${BOOK.gift ? rank ? cell('排行', rank) + mateCell : cell('配偶', sp ? esc(sp.name) : '未填写', true) : life + mateCell}</div>${BOOK.ro ? '' : famLine(p)}` + (BOOK.ro ? btns(['完成', 'close', 1]) : btns(edit, ['完成', 'close', 1])));
   if (p.rel) { // 亲戚：不认领、不算世代，只看生卒、手机号、家人、介绍
     show(head((p.d ? '已故 · ' : '') + '亲戚') + `<div class="sh-grid">${life}${isKid(p) ? '<div class="sh-cell"></div>' : mateCell}</div>${famLine(p)}${p.phone ? tel : ''}${bio}` + btns(edit, ['完成', 'close', 1])); return fitBio(); }
-  show(head(p.d ? '已故' : (p.claimed ? '<i class="seal">认</i>已认领' : isKid(p) ? '未成年，不用认领' : '未认领')) + wait + `
+  show(head(p.d ? '已故' : (p.claimed ? tick('y') + '已认领' : isKid(p) ? '未成年，不用认领' : tick('n') + '未认领')) + wait + newsRow(p) + hers + `
     <div class="sh-grid">${life}${p.d ? '' : home}${cell('世代', blood ? genText(p) + (rank && !isKid(p) ? ' · ' + rank : '') : `第${GEN[p.gen - 1]}世 · 配偶`)}${isKid(p) ? cell('排行', rank || '未填写') : mateCell}</div>
     ${famLine(p)}${p.d ? `<div class="sh-grid nob">${home}</div>` : ''}${tel}${after}${bio}`
     + serve + wrong + btns(edit, [`看${ta(p)}的直系`, 'focus:' + id], ...(canInvite(p) ? [[`邀请${ta(p)}认领`, 'invite:' + id, 1]] : [])));
@@ -850,7 +915,7 @@ let spot = {}; // 弹框开着时，每个弹框滚到了哪：点了里面的�
 function show(html) {
   $('#mask').classList.remove('clear'); $('#toast').classList.remove('on'); const s = $('#sheet'), old = $('#sheet .sbody');
   if (old && s.classList.contains('on')) spot[s.dataset.t] = old.scrollTop;
-  s.innerHTML = '<div class="grab"></div>' + html;
+  s.innerHTML = '<div class="grab"></div>' + html; s.classList.toggle('tall', html.includes('class="poster')); // 有大图的弹框高一点
   const k = [...s.children].slice(1), b = document.createElement('div'); b.className = 'sbody';
   let i = 0, j = k.length; while (i < j && k[i].matches('.big-t,.big-s,.set-t,.sh-head')) i++; while (j > i && k[j - 1].matches('.sh-btns,.pin')) j--;
   if (j > i) { s.insertBefore(b, k[j] || null); b.append(...k.slice(i, j)); b.insertAdjacentHTML('afterend', '<div class="dn"><i data-act="down"><svg viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></i></div>'); }
@@ -860,7 +925,7 @@ function show(html) {
 function moreBelow() { const b = $('#sheet .sbody'); if (b) b.classList.toggle('more', b.scrollTop + b.clientHeight < b.scrollHeight - 4); } // 下面还有内容时，底边渐隐，露出向下的小箭头
 ['scroll', 'load'].forEach(t => $('#sheet').addEventListener(t, moreBelow, true));
 const title = (t, sub) => `<div class="big-t">${t}</div>${sub ? `<div class="big-s">${sub}</div>` : ''}`;
-const btns = (...b) => `<div class="sh-btns">${b.map(([t, act, pri]) => `<div class="btn${pri ? ' pri' : ''}" data-act="${act}">${t}</div>`).join('')}</div>`;
+const btns = (...b) => `<div class="sh-btns">${b.map(([t, act, pri, cls]) => `<div class="btn${pri ? ' pri' : ''}${cls ? ' ' + cls : ''}" data-act="${act}">${t}</div>`).join('')}</div>`;
 const chips = (act, opts, on, cls = '') => `<div class="chips${cls}">${opts.map(([v, t]) => `<span class="${(Array.isArray(on) ? on.includes(v) : on === v) ? 'on' : ''}" data-act="${act}:${v}">${t}</span>`).join('')}</div>`;
 const field = (label, inner) => `<div class="fld"><label>${label}</label>${inner}</div>`;
 const input = (id, v, ph, more = '') => `<input id="${id}" value="${esc(v || '')}" placeholder="${ph}" autocomplete="off" ${more}>`;
@@ -894,9 +959,9 @@ const extra = S => ({ ...(S.face ? { face: S.face, photo: true } : {}), ...(telO
 // 选好的照片裁成正方形，偏上取景，脸不容易被切掉
 function square(url, ok) { const im = new Image(); im.onerror = () => toast('这张图打不开，换一张试试');
   im.onload = () => { const n = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(im, (im.width - n) / 2, (im.height - n) * .3, n, n, 0, 0, 240, 240); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .85)); }; im.src = url; }
-ACT.face = id => { pickFor = us => square(us[0].url, f => { // 不带 id：正在填的表单；带 id：详情卡里点头像换
+ACT.face = (id, _, after = openSheet) => { pickFor = us => square(us[0].url, f => { // 不带 id：正在填的表单；带 id：详情卡里点头像换
     if (!id) { keepTel(); FM.face = f; return FM.again(); }
-    const p = byId[id]; p.face = f; p.photo = true; C.render(); A.sync(); renderFeed(); renderMe(); openSheet(id); toast('头像换好了' + tell(p)); }); ACT.pick('one'); };
+    const p = byId[id]; p.face = f; p.photo = true; C.render(); A.sync(); renderFeed(); renderMe(); after(id); toast('头像换好了' + tell(p)); }); ACT.pick('one'); };
 
 // ---------- 添加家人：上父母，下子女，左右兄弟姐妹和配偶 ----------
 const AD = { target: null, next: '', from: '', dir: '', rel: '', mine: '', gift: false, dead: false, pre: '', pos: null, page: null, face: '', tel: '', b: {}, e: {}, again: () => drawForm(val('fName')) }; // mine = 我还没填、先加孩子时，我是爸爸还是妈妈；gift = 正在填帮别人建的第一步。给谁加、next = ＋ 夹在两人中间时右边那位、from = 从谁的详情卡点进来的（加完回到他的「家人」）、点的哪个 ＋、pos = 自己选的长幼、page = 正对着哪页老谱录入
@@ -910,17 +975,27 @@ const relOpts = () => {
 };
 const nextMate = S => { const q = byId[S.next]; return q && q.g && noMate(q) ? q : null; }; // 夹在两人中间的 ＋，也能给右边那位加配偶，选中时 rel = 'mate:那位的 id'
 const goal = S => S.rel.startsWith('mate:') ? [byId[S.rel.slice(5)], 'spouse'] : [byId[S === KA ? KA.to : AD.target], S.rel];
-const put = (rel, t, o, pos) => t.rel || t.g === 'f' && !SIB[rel] && REL_G[rel] && rel !== 'father' ? addKin(rel, t, o).id : addPerson(rel, t, o, pos); // 亲戚的家人、女儿的孩子算亲戚
+const put = (rel, t, o, pos) => t.rel || t.g === 'f' && !SIB[rel] && REL_G[rel] && rel !== 'father' ? addKin(rel, t, o, pos).id : addPerson(rel, t, o, pos); // 亲戚的家人、女儿的孩子算亲戚
 // 表单标题下面一行：四个方向各加谁，正在加的那个标红
 const guide = t => { const k = { up: 0, down: 1, left: 2, right: 2 }[AD.dir]; if (k === undefined || AD.from) return '';
   const a = [canAdd(t, 'up') ? '上面父母' : '', canAdd(t, 'down') ? '下面子女' : '', '左右兄弟姐妹' + (noMate(t) ? '、' + mateName(t) : '')].map((x, i) => x && i === k ? `<b>${x}</b>` : x).filter(Boolean);
   return a.length > 1 ? a.join(' · ') : ''; };
-// 长幼：已经有孩子了，新加的排在哪。填了年份就按年份排，也可以自己点
-const kidPos = y => { if (AD.pos !== null) return AD.pos; const ks = fullKids(byId[AD.target]), i = y ? ks.findIndex(k => k.b > y) : -1; return i < 0 ? ks.length : i; };
-const posField = year => { const ks = AD.dir === 'down' ? fullKids(byId[AD.target]) : [], n = ks.length; if (!n) return '';
-  const nm = k => own(k) ? '我' : k.blank ? k.call : esc(k.name.slice(surOf(k.name).length));
-  const o = n === 1 ? [`比${nm(ks[0])}大`, `比${nm(ks[0])}小`] : ['最大', ...ks.slice(0, -1).map(k => nm(k) + '后面'), '最小'];
-  return field('长幼', chips('addPos', o.map((t, i) => [String(i), t]), String(kidPos(+year)), n > 2 ? ' many' : '')); };
+// 长幼：加孩子、加兄弟姐妹、编辑时用同一套。填了年份就按年份排，没填就自己点。S 是哪张表单（AD、KA、ED）
+// posIn：ks = 跟谁排，lo 到 hi = 能排的位置（哥哥只能排在他前面），near = 没填年份时先放哪
+const posIn = S => {
+  if (S === ED) { const p = byId[ED.id], all = sibsOf(p), ks = all.filter(k => k !== p); return { ks, lo: 0, hi: ks.length, near: all.indexOf(p) }; }
+  const t = byId[S === KA ? KA.to : AD.target], side = SIB[S.rel], ks = !t ? [] : side ? sibsOf(t) : S === KA ? KA.grp === 'kid' ? rkOf(t) : [] : AD.dir === 'down' ? fullKids(t) : [], i = ks.indexOf(t);
+  return { ks, lo: side === 'young' ? i + 1 : 0, hi: side === 'old' ? Math.max(i, 0) : ks.length, near: side === 'young' ? i + 1 : side === 'old' ? i : ks.length };
+};
+const kidPos = (S, y) => { if (S.pos !== null) return S.pos; const { ks, lo, hi, near } = posIn(S); if (!y || S === ED && y === byId[ED.id].b) return near;
+  const i = ks.findIndex(k => k.b > y); return Math.min(hi, Math.max(lo, i < 0 ? ks.length : i)); };
+const posName = (S, i) => { const { ks, lo, hi } = posIn(S), nm = k => own(k) ? '我' : k.blank ? k.call : esc(k.name.slice(surOf(k.name).length));
+  return hi - lo === 1 ? `比${nm(ks[lo])}${i === lo ? '大' : '小'}` : !i ? '最大' : i === ks.length ? '最小' : i === lo ? nm(ks[i]) + '前面' : nm(ks[i - 1]) + '后面'; };
+const posField = (S, year) => { const { lo, hi } = posIn(S); if (hi <= lo) return '';
+  return field('长幼', chips('addPos', Array.from({ length: hi - lo + 1 }, (_, i) => [String(lo + i), posName(S, lo + i)]), String(kidPos(S, +year)), hi - lo > 2 ? ' many' : '')); };
+const posBad = (S, y) => { if (!y || S.pos === null) return ''; // 自己点的长幼和年份对不上
+  const { ks } = posIn(S), a = ks.slice(0, S.pos).reverse().find(k => k.b), b = ks.slice(S.pos).find(k => k.b), bad = a && a.b > y ? a : b && b.b < y ? b : null;
+  return bad ? `${y} 年生的比${own(bad) ? '你' : bad.name}${bad === a ? '大' : '小'}，请重选长幼` : ''; };
 // 本家的人自动带出姓和字辈
 const namePre = rel => {
   if (AD.dir === 'me') return AD.target ? BOOK.sur + zi(byId[AD.target].gen) : '';
@@ -944,17 +1019,18 @@ function drawForm(name) {
   show(title(me ? AD.gift ? '先写他本人' : AD.target ? '补上我自己' : '添加我自己' : fill ? `补上${whose}的名字` : o.length === 1 ? `添加${whose}的${o[0][1]}` : q ? '添加同辈的家人' : `添加${whose}的${addWhat(t, AD.dir)}`, me ? AD.gift ? '建好以后送给他' : '' : guide(t)) + refStrip()
     + (sib && !t.father ? '<div class="note">上面会先给父亲留个位置，名字以后再补。</div>' : AD.rel === 'father' && !AD.from ? '<div class="note">加好父亲，点他左边或右边的 ＋ 就能加母亲。</div>' : AD.rel === 'mother' && !t.father ? '<div class="note">旁边会先给父亲留个位置，名字以后再补。</div>' : '')
     + (o.length > 1 ? field(me ? '性别' : `是${q ? whose : ta(t)}的`, chips('addRel', o, AD.rel)) : '') + (q ? field(`是${name0(q)}的`, chips('addRel', [['mate:' + q.id, mateName(q)]], AD.rel)) : '')
+    + (sib ? posField(AD, AD.b.y) : '') // 第二个哥哥是大是小，非问不可，紧跟着「哥哥」；加孩子多半是最小的，放在生日下面就行
     + (AD.dir === 'down' && !t.g ? field('我是', chips('addMine', [['m', '爸爸'], ['f', '妈妈']], AD.mine)) : '')
     + nameRow(AD, input('fName', name, '请输入姓名', 'maxlength="6"') + (AD.pre ? `<small>已带出${AD.pre.length > BOOK.sur.length ? '姓和字辈，补上后面的字' : '姓，补上名字'}就行</small>` : ''))
-    + (lite() ? '' : dayRow('b', '出生日期（可以不填）')) + posField(AD.b.y)
+    + (lite() ? '' : dayRow('b', '出生日期（可以不填）')) + (sib ? '' : posField(AD, AD.b.y))
     + (me || lite() ? '' : field('是否在世', chips('addD', [['0', '在世'], ['1', '已故']], AD.dead ? '1' : '0')) + (AD.dead ? dayRow('e', '去世日期（可以不填）') : '')) + (me && AD.gift ? '<div class="note">只填姓名和关系。生日、手机号、照片，留给他自己填。</div>' : '')
     + (me ? '' : telRow(AD, '填了的话，本人用这个手机号登录就能直接认领'))
     + btns(AD.from ? ['返回', 'fam:' + AD.from] : ['取消', 'close'], [fill || me && AD.target ? '保存' : me && AD.gift ? '开始建' : '添加', 'addSave', 1]));
 }
-ACT.addRel = v => { keepTel(); const old = AD.pre, n = val('fName'); AD.rel = v; AD.pre = namePre(v); drawForm(!n || n === old ? AD.pre : n); };
+ACT.addRel = v => { keepTel(); const old = AD.pre, n = val('fName'); AD.rel = v; AD.pos = null; AD.pre = namePre(v); drawForm(!n || n === old ? AD.pre : n); };
 ACT.addMine = v => { keepTel(); const old = AD.pre, n = val('fName'); AD.mine = v; AD.pre = namePre(AD.rel); drawForm(!n || n === old ? AD.pre : n); };
-ACT.addPos = v => { keepTel(); AD.pos = +v; AD.again(); };
-const yearMoved = () => { if (FM === AD && AD.dir === 'down' && AD.pos === null) document.querySelectorAll('[data-act^="addPos"]').forEach((el, i) => el.classList.toggle('on', i === kidPos(+AD.b.y))); }; // 选了年份，长幼跟着变
+ACT.addPos = v => { FM === ED ? keepEd() : keepTel(); FM.pos = +v; FM.again(); };
+const yearMoved = () => { if (FM.pos === null) document.querySelectorAll('#sheet [data-act^="addPos"]').forEach(el => el.classList.toggle('on', el.dataset.act === 'addPos:' + kidPos(FM, +FM.b.y))); }; // 选了年份，长幼跟着变
 ACT.addTo = a => { const [id, dir, from] = a.split(':'); openAdd(id, dir, '', from); };
 ACT.addD = v => { keepTel(); AD.dead = v === '1'; AD.again(); };
 const sibBad = (t, rel, y) => { const old = SIB[rel] === 'old'; return SIB[rel] && y && t.b && (old ? y > t.b : y < t.b) ? `${y} 年生的比${own(t) ? '你' : t.name}${old ? '小' : '大'}，请选「${{ obro: '弟弟', osis: '妹妹', ybro: '哥哥', ysis: '姐姐' }[rel]}」` : ''; }; // 选的大小和年份对不上
@@ -964,12 +1040,8 @@ ACT.addSave = () => {
   if (AD.dir === 'down' && !byId[AD.target].g && !AD.mine) return toast('请选一下你是爸爸还是妈妈');
   if (name.length < 2 || name === AD.pre) return toast('请把姓名填完整');
   const off = dayBad(AD); if (off) return toast(off);
-  let [t, rel] = goal(AD); const sib = SIB[rel], hadDad = !!t && !!t.father, ks = AD.dir === 'down' ? fullKids(t) : [], pos = ks.length ? kidPos(+y) : 0;
-  const wrong = sibBad(t, rel, +y); if (wrong) return toast(wrong);
-  if (y && AD.pos !== null) { // 自己点的长幼和年份对不上
-    const a = ks.slice(0, pos).reverse().find(k => k.b), b = ks.slice(pos).find(k => k.b), bad = a && a.b > +y ? a : b && b.b < +y ? b : null;
-    if (bad) return toast(`${y} 年生的比${own(bad) ? '你' : bad.name}${bad === a ? '大' : '小'}，请重选长幼`);
-  }
+  let [t, rel] = goal(AD); const sib = SIB[rel], hadDad = !!t && !!t.father, pos = posIn(AD).ks.length ? kidPos(AD, +y) : undefined;
+  const wrong = sibBad(t, rel, +y) || posBad(AD, +y); if (wrong) return toast(wrong);
   keepTel(); const bad = telBad(AD); if (bad) return toast(bad);
   const o = { name, ...dayOut(AD), ...extra(AD) };
   if (AD.dir === 'me') return AD.target ? fillMe(o) : AD.gift ? giftMake(o) : createBook(o);
@@ -980,7 +1052,7 @@ ACT.addSave = () => {
   const seen = tab === 'tree' && cur === 'A'; // 在吊线图或动态里点开详情加的，加完还留在原来那页
   closeSheet(); C.render();
   const more = seen ? A.added(id) : (A.reset(), A.inited = false, updateNav(), '');
-  toast(`${fill ? '已补上' : '已添加'}：${name}（${byId[id].call}）${more || hole}`, tab === 'tree');
+  toast(`${fill ? '已补上' : '已添加'}：${name}（${nthCall(byId[id])}）${more || hole}`, tab === 'tree');
   if (AD.from) ACT.fam(AD.from + ':' + id); // 从详情卡加的，回到「家人」，接着加
 };
 let addN = 0;
@@ -997,7 +1069,7 @@ function addPerson(rel, t, o, pos) { // pos = 排在第几个孩子的位置
   } else if (rel === 'spouse') { p.gen = t.gen; t.spouse = p.id; if (p.g === 'f') fullKids(t).forEach(k => { k.mother = k.mother || p.id; });
   } else {
     const dad = SIB[rel] ? byId[t.father] : t, mom = partnerOf(dad);
-    if (SIB[rel]) { // 兄弟姐妹：知道年份的按年份排，不知道的挨着他放；哥哥姐姐总在他前面，弟弟妹妹总在他后面
+    if (SIB[rel] && pos === undefined) { // 兄弟姐妹没说排第几：知道年份的按年份排，不知道的挨着他放；哥哥姐姐总在他前面，弟弟妹妹总在他后面
       const ks = fullKids(dad), i = ks.indexOf(t), y = o.b ? ks.findIndex(k => k.b > o.b) : -1, old = SIB[rel] === 'old';
       pos = !o.b ? (old ? i : i + 1) : old ? Math.min(y < 0 ? i : y, i) : Math.max(y < 0 ? ks.length : y, i + 1);
     }
@@ -1008,22 +1080,26 @@ function addPerson(rel, t, o, pos) { // pos = 排在第几个孩子的位置
 }
 // 新加的人我该怎么叫：从"我"往上找共同祖先，u = 我往上几代，d = 再往下几代
 const KIN = { '0,1': ['儿子', '女儿'], '0,2': ['孙子', '孙女'], '0,3': ['曾孙', '曾孙女'], '1,0': ['爸爸'], '2,0': ['爷爷'], '3,0': ['太爷爷'], '4,0': ['高祖父'], '5,0': ['天祖父'],
-  '1,2': ['侄子', '侄女'], '1,3': ['侄孙', '侄孙女'], '2,3': ['堂侄', '堂侄女'], '3,4': ['堂侄', '堂侄女'] };
+  '1,2': ['侄子', '侄女'], '1,3': ['侄孙', '侄孙女'], '2,3': ['堂侄', '堂侄女'], '3,4': ['堂侄', '堂侄女'], '2,4': ['堂侄孙', '堂侄孙女'], '3,5': ['堂侄孙', '堂侄孙女'] };
 // 比我（或我那一支的长辈）大 / 小：亲兄弟姐妹看左右，隔房的看出生年份；都不知道就不猜
 const KIN_AGE = { '1,1': ['哥哥', '姐姐', '弟弟', '妹妹', '兄弟', '姐妹'], '2,1': ['伯伯', '姑姑', '叔叔', '姑姑', '叔伯', '姑姑'], '2,2': ['堂哥', '堂姐', '堂弟', '堂妹', '堂兄弟', '堂姐妹'],
   '3,1': ['伯爷爷', '姑奶奶', '叔爷爷', '姑奶奶', '叔伯爷爷', '姑奶奶'], '3,2': ['堂伯', '堂姑', '堂叔', '堂姑', '堂叔伯', '堂姑'], '3,3': ['堂哥', '堂姐', '堂弟', '堂妹', '堂兄弟', '堂姐妹'] };
-const KIN_SP = { 爸爸: '妈妈', 爷爷: '奶奶', 太爷爷: '太奶奶', 高祖父: '高祖母', 天祖父: '天祖母', 大伯: '大伯母', 伯伯: '伯母', 叔叔: '婶婶', 姑姑: '姑父', 哥哥: '嫂子', 弟弟: '弟媳', 姐姐: '姐夫', 妹妹: '妹夫', 堂哥: '堂嫂', 堂弟: '堂弟媳', 堂姐: '堂姐夫', 堂妹: '堂妹夫', 堂伯: '堂伯母', 堂叔: '堂婶', 堂姑: '堂姑父', 侄子: '侄媳', 侄女: '侄女婿', 堂侄: '堂侄媳', 堂侄女: '堂侄女婿', 儿子: '儿媳', 女儿: '女婿', 孙子: '孙媳', 孙女: '孙女婿', 伯爷爷: '伯奶奶', 叔爷爷: '叔奶奶', 姑奶奶: '姑爷爷' };
+// 我是嫁进来的、女婿：爱人和自己的孩子照实叫，公婆、岳父母、爱人的兄弟姐妹有专门的叫法，其他人前面加「丈夫的」「妻子的」
+const KIN_LAW = { m: { '1,0': ['岳父'], '1,1': ['大舅子', '大姨子', '小舅子', '小姨子'] }, f: { '1,0': ['公公'], '1,1': ['大伯子', '大姑子', '小叔子', '小姑子'] } };
 function kin(p) {
   const i = p.g === 'm' ? 0 : 1;
   const self = byId[ME], pre = isBlood(self) ? '' : self.g === 'm' ? '妻子的' : '丈夫的'; // 我在这本里是女婿 / 儿媳：从爱人那边算
-  if (!isBlood(p)) { const b = partnerOf(p), c = b.call.replace(pre, ''); return b.me ? (i ? '妻子' : '丈夫') : KIN_SP[c] ? pre + KIN_SP[c] : b.call + '的' + (i ? '妻子' : '丈夫'); }
+  if (!isBlood(p)) { const b = partnerOf(p), c = b.call.replace(pre, ''); return b.me ? (i ? '妻子' : '丈夫') : KIN_SP[c] ? (b.call === c ? '' : pre) + KIN_SP[c] : b.call + '的' + (i ? '妻子' : '丈夫'); }
   const up = []; for (let x = bloodOf(self); x; x = byId[x.father]) up.push(x);
   let d = 0, x = p; while (!up.includes(x)) { x = byId[x.father]; d++; }
   const u = up.indexOf(x), k = u + ',' + d;
-  if (KIN[k]) return pre + (KIN[k][i] || KIN[k][0]);
+  if (pre && k === '0,0') return i ? '妻子' : '丈夫';
+  const law = pre && KIN_LAW[self.g][k];
+  if (law && !law[1]) return law[0];
+  if (KIN[k]) return (u ? pre : '') + (KIN[k][i] || KIN[k][0]);
   if (KIN_AGE[k]) {
     const same = up[u - d], all = d === 1 ? fullKids(x) : [], old = p.b && same.b ? p.b < same.b : d === 1 ? all.indexOf(p) < all.indexOf(same) : null;
-    return pre + KIN_AGE[k][(old === null ? 4 : old ? 0 : 2) + i];
+    return law && old !== null ? law[(old ? 0 : 2) + i] : pre + KIN_AGE[k][(old === null ? 4 : old ? 0 : 2) + i];
   }
   return pre + (d < u ? '本家长辈' : d > u ? '本家晚辈' : '本家' + (i ? '姐妹' : '兄弟'));
 }
@@ -1055,7 +1131,7 @@ function redrawAll() { // 显示设置改了：三张图一起变，正看着的
   if (tab === 'tree' && cur === 'A') A.redraw(); else treeSync();
 }
 function treeSync() { A.sync(); if (tab !== 'tree' || cur !== 'A') A.inited = false; }
-const KA = { to: '', next: '', plus: false, from: '', grp: '', rel: '', dead: false, pre: '', face: '', tel: '', b: {}, e: {}, again: () => drawKin(val('kName')) }; // 给谁加、next 同 AD、plus = 从树上的 ＋ 点进来的、从谁的详情卡点进来的、加哪一类、具体是谁
+const KA = { to: '', next: '', plus: false, from: '', grp: '', rel: '', dead: false, pre: '', pos: null, face: '', tel: '', b: {}, e: {}, again: () => drawKin(val('kName')) }; // 给谁加、next 同 AD、plus = 从树上的 ＋ 点进来的、从谁的详情卡点进来的、加哪一类、具体是谁
 const kaOpts = () => { const t = byId[KA.to], dad = byId[t.rp], has = g => dad && [dad, partnerOf(dad)].some(x => x && !x.blank && x.g === g);
   const sib = [['obro', '哥哥'], ['osis', '姐姐'], ['ybro', '弟弟'], ['ysis', '妹妹']];
   return { side: [...sib, ...(noMate(t) ? [['spouse', mateName(t)]] : [])], sib, kid: [['son', '儿子'], ['dau', '女儿']], par: [['father', '父亲'], ['mother', '母亲']].filter(o => !has(REL_G[o[0]] || 'f')),
@@ -1064,15 +1140,15 @@ const kaPre = () => { const t = byId[KA.to], m = partnerOf(t); // 姓先带出�
   if (KA.grp === 'kid') { const f = t.g === 'm' ? t : m; return f && !f.blank ? surOf(f.name) : ''; }
   if (KA.grp === 'fill') return surOf((rkOf(t)[0] || t).name);
   return SIB[KA.rel] || KA.grp === 'sib' || KA.rel === 'father' ? surOf(t.name) : ''; };
-ACT.kinAdd = a => { const [to, grp, from = ''] = a.split(':'); Object.assign(KA, { to, grp, from, next: '', plus: false, rel: '', dead: false, face: '', tel: '', b: dayOf(), e: dayOf() }); const o = kaOpts(); if (o.length === 1) KA.rel = o[0][0]; KA.pre = kaPre(); drawKin(KA.pre); };
+ACT.kinAdd = a => { const [to, grp, from = ''] = a.split(':'); Object.assign(KA, { to, grp, from, next: '', plus: false, rel: '', dead: false, pos: null, face: '', tel: '', b: dayOf(), e: dayOf() }); const o = kaOpts(); if (o.length === 1) KA.rel = o[0][0]; KA.pre = kaPre(); drawKin(KA.pre); };
 function drawKin(name) {
   const t = byId[KA.grp === 'kid' && KA.from || KA.to], o = kaOpts(), name0 = p => own(p) ? '我' : esc(p.blank ? p.call : p.name), whose = name0(t), q = nextMate(KA);
   show(title(KA.grp === 'fill' ? `补上${whose}的名字` : o.length === 1 ? `添加${whose}的${o[0][1]}` : q ? '添加同辈的家人' : `添加${whose}的${{ kid: '子女', par: '父母', sib: '兄弟姐妹', side: addWhat(t, 'left') }[KA.grp]}`, '算亲戚，不计入族谱人数')
-    + (o.length > 1 ? field(`是${q ? whose : ta(t)}的`, chips('kaRel', o, KA.rel)) : '') + (q ? field(`是${name0(q)}的`, chips('kaRel', [['mate:' + q.id, mateName(q)]], KA.rel)) : '') + nameRow(KA, input('kName', name, '请输入姓名', 'maxlength="6"'))
-    + (lite() ? '' : dayRow('b', '出生日期（可以不填）') + field('是否在世', chips('kaD', [['0', '在世'], ['1', '已故']], KA.dead ? '1' : '0')) + (KA.dead ? dayRow('e', '去世日期（可以不填）') : '')) + telRow(KA, '填了的话，在详情里点一下就能拨号')
+    + (o.length > 1 ? field(`是${q ? whose : ta(t)}的`, chips('kaRel', o, KA.rel)) : '') + (q ? field(`是${name0(q)}的`, chips('kaRel', [['mate:' + q.id, mateName(q)]], KA.rel)) : '') + (SIB[KA.rel] ? posField(KA, KA.b.y) : '') + nameRow(KA, input('kName', name, '请输入姓名', 'maxlength="6"'))
+    + (lite() ? '' : dayRow('b', '出生日期（可以不填）')) + (SIB[KA.rel] ? '' : posField(KA, KA.b.y)) + (lite() ? '' : field('是否在世', chips('kaD', [['0', '在世'], ['1', '已故']], KA.dead ? '1' : '0')) + (KA.dead ? dayRow('e', '去世日期（可以不填）') : '')) + telRow(KA, '填了的话，在详情里点一下就能拨号')
     + btns(KA.from ? ['返回', 'fam:' + KA.from] : ['取消', 'close'], [KA.grp === 'fill' ? '保存' : '添加', 'kinSave', 1]));
 }
-ACT.kaRel = v => { keepTel(); const old = KA.pre, n = val('kName'); KA.rel = v; KA.pre = kaPre(); drawKin(!n || n === old ? KA.pre : n); };
+ACT.kaRel = v => { keepTel(); const old = KA.pre, n = val('kName'); KA.rel = v; KA.pos = null; KA.pre = kaPre(); drawKin(!n || n === old ? KA.pre : n); };
 ACT.kaD = v => { keepTel(); KA.dead = v === '1'; KA.again(); };
 ACT.kinSave = () => {
   const name = val('kName'), y = +KA.b.y || 0;
@@ -1080,19 +1156,19 @@ ACT.kinSave = () => {
   const [t, rel] = goal(KA);
   if (name.length < 2 || name === KA.pre) return toast('请把姓名填完整');
   const off = dayBad(KA); if (off) return toast(off);
-  keepTel(); const bad = sibBad(t, rel, y) || telBad(KA); if (bad) return toast(bad);
+  keepTel(); const bad = sibBad(t, rel, y) || posBad(KA, y) || telBad(KA), pos = posIn(KA).ks.length ? kidPos(KA, y) : undefined; if (bad) return toast(bad);
   const o = { name, ...dayOut(KA), ...extra(KA) };
-  const p = KA.grp === 'fill' ? Object.assign(t, o, { blank: false }) : byId[KA.grp === 'kid' || t.rel || !KA.next ? addKin(rel, t, o).id : addPerson(rel, t, o, 0)];
-  if (KA.plus) { closeSheet(); C.render(); return toast(`已添加：${name}（${p.call}）${A.added(p.id)}`, true); } // 从树上加的：画面跟到他那里
-  treeSync(); KA.from ? ACT.fam(KA.from + ':' + p.id) : openSheet(p.id); toast(`已添加：${name}（${p.call}）${A.hidden(p)}`, tab === 'tree');
+  const p = KA.grp === 'fill' ? Object.assign(t, o, { blank: false }) : byId[KA.grp === 'kid' || t.rel || !KA.next ? addKin(rel, t, o, pos).id : addPerson(rel, t, o, 0)];
+  if (KA.plus) { closeSheet(); C.render(); return toast(`已添加：${name}（${nthCall(p)}）${A.added(p.id)}`, true); } // 从树上加的：画面跟到他那里
+  treeSync(); KA.from ? ACT.fam(KA.from + ':' + p.id) : openSheet(p.id); toast(`已添加：${name}（${nthCall(p)}）${A.hidden(p)}`, tab === 'tree');
 };
-function addKin(rel, t, o) {
+function addKin(rel, t, o, pos) {
   const dad = byId[t.rp], up = rel === 'father' || rel === 'mother';
   if (up && dad && dad.blank && rel === 'father') return Object.assign(dad, o, { blank: false }); // 外公原来是「待补」，直接补上
   if (SIB[rel] && !dad) addKin('father', t, { name: '待补', blank: true }); // 还没有外公，先占个位置，舅舅、姨才连得起来
   const p = Object.assign({ id: 'k' + (++addN), rel: true, photo: false, added: true, g: REL_G[rel] || (rel === 'mother' || t.g === 'm' ? 'f' : 'm') }, o), host = byId[t.rp];
   const put = (q, near) => { // 按出生年份排长幼，不知道年份的按说的大小挨着放
-    const ks = rkOf(q), i = p.b ? ks.findIndex(k => k.b > p.b) : near; q.rk = q.rk || []; q.rk.splice(i < 0 ? ks.length : i, 0, p.id); p.rp = q.id; p.gen = q.gen + 1; };
+    const ks = rkOf(q), i = pos ?? (p.b ? ks.findIndex(k => k.b > p.b) : near); q.rk = q.rk || []; q.rk.splice(i < 0 ? ks.length : i, 0, p.id); p.rp = q.id; p.gen = q.gen + 1; };
   REL.push(p); byId[p.id] = p;
   if (rel === 'spouse') { p.gen = t.gen; t.spouse = p.id; p.call = kinSp(t);
   } else if (up) {
@@ -1106,11 +1182,11 @@ function addKin(rel, t, o) {
 function kidCall(q, p) { const c = q.line && rkOf(q).find(k => k !== p && (k.id === q.via || k.line || !k.rel)); return c ? kinSib(c, p) : kinKid(q, p); }
 // 亲戚怎么叫：表里有的用表里的，没有的就照实说，比如「表哥的儿子」
 const COUSIN = ['表哥', '表姐', '表弟', '表妹', '表兄弟', '表姐妹'];
-const REL_KID = { 姑姑: COUSIN, 舅舅: COUSIN, 姨妈: COUSIN, 姑奶奶: ['表叔', '表姑'], 我: ['儿子', '女儿'], 女儿: ['外孙', '外孙女'], 孙女: ['曾外孙', '曾外孙女'], 外孙: ['曾外孙', '曾外孙女'], 外孙女: ['曾外孙', '曾外孙女'], 侄女: ['侄外孙', '侄外孙女'] };
+const REL_KID = { 姑姑: COUSIN, 舅舅: COUSIN, 姨妈: COUSIN, 堂姑: COUSIN, 表叔: COUSIN, 表姑: COUSIN, 外甥: ['外甥孙', '外甥孙女'], 外甥女: ['外甥孙', '外甥孙女'], 姑奶奶: ['表叔', '表姑'], 我: ['儿子', '女儿'], 女儿: ['外孙', '外孙女'], 孙女: ['曾外孙', '曾外孙女'], 外孙: ['曾外孙', '曾外孙女'], 外孙女: ['曾外孙', '曾外孙女'], 侄女: ['侄外孙', '侄外孙女'] };
 [['姐姐 妹妹 姐妹', '外甥'], ['堂姐 堂妹 堂姐妹', '堂外甥'], ['表哥 表弟 表兄弟', '表侄'], ['表姐 表妹 表姐妹', '表外甥']].forEach(([ks, v]) => ks.split(' ').forEach(k => { REL_KID[k] = [v, v + '女']; }));
-Object.assign(KIN_SP, { 舅舅: '舅妈', 姨妈: '姨父', 外公: '外婆', 外婆: '外公', 太外公: '太外婆', 表哥: '表嫂', 表弟: '表弟媳', 表姐: '表姐夫', 表妹: '表妹夫', 外甥: '外甥媳', 外甥女: '外甥女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 表叔: '表婶', 表姑: '表姑父', 表侄: '表侄媳', 表侄女: '表侄女婿' });
+Object.assign(KIN_SP, { 舅舅: '舅妈', 姨妈: '姨父', 外公: '外婆', 外婆: '外公', 太外公: '太外婆', 表哥: '表嫂', 表弟: '表弟媳', 表姐: '表姐夫', 表妹: '表妹夫', 外甥: '外甥媳', 外甥女: '外甥女婿', 外孙: '外孙媳', 外孙女: '外孙女婿', 表叔: '表婶', 表姑: '表姑父', 表侄: '表侄媳', 表侄女: '表侄女婿', 堂外甥: '堂外甥媳', 堂外甥女: '堂外甥女婿', 表外甥: '表外甥媳', 表外甥女: '表外甥女婿' });
 const kinPre = () => { const s = byId[ME]; return isBlood(s) ? '' : s.g === 'm' ? '妻子的' : '丈夫的'; };
-const kinBase = q => { const c = q.call.startsWith(kinPre()) ? q.call.slice(kinPre().length) : q.call; return { 岳母: '妈妈', 婆婆: '妈妈' }[c] || c; };
+const kinBase = q => { const c = q.call.startsWith(kinPre()) ? q.call.slice(kinPre().length) : q.call; return { 岳父: '爸爸', 公公: '爸爸', 岳母: '妈妈', 婆婆: '妈妈', 大舅子: '哥哥', 大伯子: '哥哥', 小舅子: '弟弟', 小叔子: '弟弟', 大姨子: '姐姐', 大姑子: '姐姐', 小姨子: '妹妹', 小姑子: '妹妹' }[c] || c; };
 const kinSay = (hit, q, word) => hit ? (q.me ? '' : kinPre()) + hit : `${q.call}的${word}`;
 const kinSp = q => kinSay(KIN_SP[kinBase(q)], q, q.g === 'm' ? '妻子' : '丈夫');
 const kinUp = (q, g) => kinSay(({ 妈妈: ['外公', '外婆'], 我: ['爸爸', '妈妈'], 外公: ['太外公', '太外婆'] }[kinBase(q)] || [])[g === 'm' ? 0 : 1], q, g === 'm' ? '父亲' : '母亲');
@@ -1186,17 +1262,17 @@ const giftNow = () => { const g = gifts(), n = g.filter(b => !b.gift.sent).lengt
 const giftSub = b => `帮${esc(b.byId[b.me].name)}建的 · ${heads(b.P)} 人 · ${b.gift.sent ? '等' + (b.byId[b.me].g === 'm' ? '他' : '她') + '收下' : '还没送出'}`;
 const solo = () => tab === 'tree' ? !!(BOOK.gift || BOOK.ro) : tab === 'new' && !mine1(); // 只做这一件事的页面：收起底栏，左上角返回；还没有族谱时，新建页就是第一页，没有返回
 function bars() { // 上下两条跟着变
-  const on = solo(), ph = $('#phone'); ph.classList.toggle('full', tab === 'book' || tab === 'call' || on); ph.classList.toggle('lend', tab === 'tree' && on); ph.classList.toggle('look', tab === 'tree' && !!BOOK.ro); ph.classList.toggle('start', tab === 'new');
+  const on = solo(), ph = $('#phone'); ph.classList.toggle('full', ['book', 'call', 'note', 'xing', 'hall'].includes(tab) || on); ph.classList.toggle('lend', tab === 'tree' && on); ph.classList.toggle('look', tab === 'tree' && !!BOOK.ro); ph.classList.toggle('start', tab === 'new');
   $('#ttl').classList.toggle('sw', !on && (tab === 'tree' || tab === 'feed')); // 小箭头只跟着能切换的谱名
   drawStrip();
 }
 const dots = (...a) => `<ul class="dots">${a.map(t => `<li>${t}</li>`).join('')}</ul>`;
-// 微信里那张分享卡片的样子。图上只画树的样子，不写名字
-const shareCard = (t, seal) => `<div class="share"><svg viewBox="0 0 100 80"><rect width="100" height="80" fill="#f1e9da"/><path d="M0 80V68Q20 57 38 65T76 61T100 66V80Z" fill="#d9cdb8" opacity=".6"/><path d="M50 21V29M24 38V29H76V38M50 29V38M24 50V57M15 64V57H33V64" fill="none" stroke="#b5a58f"/><g fill="#fffbf3" stroke="#ddcfb7" stroke-width=".7">${[[43, 7], [17, 37], [69, 37], [9, 62], [27, 62]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2.5"/><path d="M${x + .4},${y + 8.5}V${y + 2.5}a2.1,2.1 0 0,1 2.1,-2.1h9a2.1,2.1 0 0,1 2.1,2.1v6Z" fill="#e4d9c6" stroke="none"/>`).join('')}</g><rect x="41" y="36" width="18" height="18" rx="2.5" fill="#a33a2c"/><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="600" fill="#f6efe2">${esc(seal)}</text></svg><div><b>${t}</b><span><i class="tm">谱</i>族谱 · 小程序</span></div></div>`;
+// 微信里那张分享卡片的样子。图上只画树的样子，不写名字；中间盖那一姓的印，介绍自己时盖我们的 logo
+const shareCard = (t, seal) => `<div class="share"><svg viewBox="0 0 100 80"><rect width="100" height="80" fill="#f1e9da"/><path d="M0 80V68Q20 57 38 65T76 61T100 66V80Z" fill="#d9cdb8" opacity=".6"/><path d="M50 21V29M24 38V29H76V38M50 29V38M24 50V57M15 64V57H33V64" fill="none" stroke="#b5a58f"/><g fill="#fffbf3" stroke="#ddcfb7" stroke-width=".7">${[[43, 7], [17, 37], [69, 37], [9, 62], [27, 62]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2.5"/><path d="M${x + .4},${y + 8.5}V${y + 2.5}a2.1,2.1 0 0,1 2.1,-2.1h9a2.1,2.1 0 0,1 2.1,2.1v6Z" fill="#e4d9c6" stroke="none"/>`).join('')}</g>${seal ? `<rect x="41" y="36" width="18" height="18" rx="2.5" fill="#a33a2c"/><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="600" fill="#f6efe2">${esc(seal)}</text>` : logo('s', 'x="39" y="34" width="22" height="22"')}</svg><div><b>${t.replace(/(\S氏)?族谱，?/g, '<i>$&</i>')}</b><span>${logo('s')}${NAME} · 小程序</span></div></div>`;
 const giftRows = () => gifts().map(b => `<div class="tr" data-act="book:${b.k}"><i class="tm">${esc(b.sur[0])}</i><div><b>${esc(clan(b))}族谱</b><span>${giftSub(b)}</span></div><em>打开</em></div>`).join('');
 ACT.recom = () => show(title('推荐给朋友') + `<div class="rows"><div class="bigrow" data-act="intro"><b>发个介绍给他</b><span>他先看示例，再建自己家的</span></div><div class="bigrow" data-act="giftNew"><b>先帮他建好，再送给他</b><span>你填姓名和关系，他点开接着用</span></div></div>`
   + giftRows() + btns(['取消', 'close']));
-ACT.intro = () => show(title('发个介绍给他') + shareCard('一家人一起修的族谱，来建一本你家的', '谱') + dots('他看到的是示例，人物都是虚构的', '你家的谱不会发出去')
+ACT.intro = () => show(title('发个介绍给他') + shareCard('一家人一起修的族谱，来建一本你家的') + dots('他看到的是示例，人物都是虚构的', '你家的谱不会发出去')
   + `<div class="lnk" data-act="introPeek"><b>看看他点开是什么样</b><span></span><em>›</em></div>` + btns(['返回', 'recom'], ['发给他', 'toast:打开微信，选要发给谁', 1]));
 let peekBy = ''; // 示例从哪点开的：new 新建页，空的是「推荐给朋友」里看他点开的样子
 const toNew = () => { if (mine1()) useBook(HOME); setTab('new'); };
@@ -1228,7 +1304,7 @@ ACT.hisEnd = () => { const t = GOT; hisOff(); setTab('tree'); if (t) toast(`${t}
 // 左上角的返回：做书的回到原来那页；帮别人建的先存着；看朋友那边、看家人点开卡片的，回到刚才的弹框；从新建页看示例的，回新建页
 ACT.bkBack = () => {
   if (tab === 'book') return setTab(BK.from);
-  if (tab === 'call') return setTab(CL.from);
+  if (SUB[tab]) return setTab(SUB[tab]);
   if (BOOK.ro === 'join') { const { anon, me } = BOOK; ACT.book(HOME); return anon ? ACT.inviteAll() : ACT.invite(me); }
   if (BOOK.ro === 'gift') { BOOK.ro = ''; useBook(BOOK.k); return ACT.giftSend(); }
   if (BOOK.ro) { if (!mine1() || peekBy) return toNew(); ACT.book(HOME); setTab('me'); return ACT.intro(); }
@@ -1351,11 +1427,11 @@ ACT.tip = v => { const again = v && $('#sheet').classList.contains('on') && !!$(
     + (tip === 'x' ? field('自己填（整数）', input('tipN', '', '例如 20', 'inputmode="numeric" maxlength="4"')) : '') + btns(['下次吧', 'close'], ['打赏', 'tipPay', 1])); rollIn($('#sheet'), JOIN, !again); };
 ACT.tipPay = () => { const n = tip === 'x' ? val('tipN') : tip; if (!/^[1-9]\d{0,3}$/.test(n)) return toast('请填整数金额，最少 1 元'); toast(`demo：调起微信支付 ${n} 元`); };
 // 公司介绍：电话、地址是示例，等真实资料
-const VER = '26.12.25', CO = { name: '一脉相承文化科技有限公司', tel: '400-000-0000', addr: '山东省潍坊市示例路 1 号',
+const VER = '26.12.26', CO = { name: '一脉相承文化科技有限公司', tel: '400-000-0000', addr: '山东省潍坊市示例路 1 号',
   text: ['最初，只想给自己家修一本谱。', '亲友用了都说好，一家传一家。', '把老祖宗的族谱搬上手机，代代相传。'] };
 ACT.about = () => { show(title('关于我们', CO.name) + mission() + `<div class="co">${CO.text.map(t => `<p>${t}</p>`).join('')}</div>
   <div class="tel"><div><em>电话</em>${CO.tel}</div><span class="dial" data-act="toast:拨打 ${CO.tel}">${icon('tel')}拨号</span></div><div class="ln"><em>地址</em><b>${CO.addr}</b></div>
-  ${['用户协议', '隐私政策'].map(t => `<div class="lnk" data-act="toast:打开《${t}》"><b>${t}</b><span></span><em>›</em></div>`).join('')}<div class="note ver">版本 ${VER}</div>` + btns(['完成', 'close', 1])); rollIn($('#sheet')); };
+  ${['用户协议', '隐私政策'].map(t => `<div class="lnk" data-act="toast:打开《${t}》"><b>${t}</b><span></span><em>›</em></div>`).join('')}<div class="note ver">${logo('s')}<b>${NAME}</b>版本 ${VER}</div>` + btns(['完成', 'close', 1])); rollIn($('#sheet')); };
 let fbPic = 0;
 ACT.feedback = () => { fbPic = 0; drawFb(''); };
 const drawFb = t => show(title('意见反馈', '哪里不好用，您说我听。今天说，明天就回您') + `<textarea id="fbT" rows="5" maxlength="500" placeholder="想到什么写什么，几个字也行">${esc(t)}</textarea>
@@ -1369,8 +1445,13 @@ const birthOf = p => p.b || p.bd ? dated(p.b, p.bd, p.bl) : '未填写';
 ACT.privacy = () => { const m = byId[ME], r = (k, t) => `<div class="set-row"><div><b>${t}</b></div><span class="sw2${PV[k] ? ' on' : ''}" data-act="pv:${k}"></span></div>`;
   show(title('隐私') + r('birth', '族人能看到我的出生日期') + r('call', '族人能给我打电话')
     + `<div class="ln"><em>别人看到的你</em><b>${PV.birth ? birthOf(m) : '出生日期没公开'}</b><b>${mask(m.phone)}${PV.call ? '（可以拨号）' : '（不能拨号）'}</b></div>
-    <div class="note">拨号时，对方的手机上会显示你的完整号码。动态里你的出生日期和手机号始终打码。</div><div class="alt" data-act="toast:提交申请：把我从族谱里移除">申请把我从族谱里移除 ›</div>` + btns(['完成', 'close', 1])); };
-ACT.records = () => show(title('字辈和记录') + `<div class="rows">${row3('堂号', esc(BOOK.hall) || '还没填，可以不填', 'hall')}${row3('字辈表', BOOK.zb.join('') || '还没填', 'zibei')}${row3('迁徙记录', BOOK.move || '还没有记录', 'toast:查看迁徙记录')}${row3('修改记录', '谁改了什么都留着，能回退', 'history')}</div>` + btns(['完成', 'close', 1]));
+    <div class="note">拨号时，对方的手机上会显示你的完整号码。动态里你的出生日期和手机号始终打码。</div><div class="alt" data-act="quit">退出${esc(clan())}族谱 ›</div>` + btns(['完成', 'close', 1])); };
+// 退出：人还留在树上，只是不再是他的号。建谱的人先交给一位认领过的家人，不然以后没人能删人、退回认错的
+ACT.quit = () => { const ps = P.filter(p => claimed(p) && !p.me); if (!maker() || !ps.length) return ACT.quitTo('');
+  show(title('先选一位家人接着管', '这本是你建的。只有管的人能删人、能退回认错的') + names(ps, 'quitTo') + btns(['取消', 'privacy'])); };
+ACT.quitTo = id => show(title(`退出${esc(clan())}族谱？`) + dots('你就看不到这本族谱了', '你的手机号、生日、照片都清掉，树上只留名字', id ? `以后由${esc(byId[id].name)}来管` : maker() ? '这本只有你一个人在用，退出以后就没人看得到了' : `名字也不想留，跟建谱的${esc(byId[BOOK.by].name)}说一声`, '想回来，让家里人再邀请你') + btns(['取消', 'privacy'], ['退出', 'quitGo', 1]));
+ACT.quitGo = () => { closeSheet(); toast('demo：退出了，这本不再出现在你的族谱里'); };
+ACT.records = () => show(title('字辈和记录') + `<div class="rows">${row3('堂号', esc(BOOK.hall) || '还没填，可以不填', 'hall')}${row3('字辈表', BOOK.zb.join('') || '还没填', 'zibei')}${row3('迁徙记录', movesText() || '还没有记录', 'moves')}${row3('修改记录', '谁改了什么都留着，能回退', 'history')}</div>` + btns(['完成', 'close', 1]));
 // 堂号：选填，写在首页左上角和吊线图标题下面；没填的显示「某氏」
 ACT.hall = () => show(title('堂号', '家族这一支的名号，没有可以不填') + field('堂号', input('fHall', BOOK.hall, '例如 清河堂', 'maxlength="6"')) + btns(['返回', 'records'], ['保存', 'hallSave', 1]));
 ACT.hallSave = () => { BOOK.hall = val('fHall'); updateNav(); C.render(); ACT.records(); }; // 回到列表，第一行就是新堂号
@@ -1382,7 +1463,8 @@ const PEND = { by: 'p9', field: '出生年份', from: '1985', to: '1986' }; // �
 // 生日、忌日是两个独立的功能：各有各的卡片和开关，不混在一起
 const DAYS = {
   birth: { t: '生日', icon: 'cake', to: '', of: () => BOOK.birth, line: () => '** 月 ** 日 · 快到了' }, // 在世的人不写日期和岁数
-  death: { t: '忌日', icon: 'candle', to: '', of: () => BOOK.death, line: r => { const p = byId[r.id]; return `${p.dl ? `农历${lunar(p.dd, p.dl)}（${r.date}）` : r.date} · 还有 ${r.left} 天`; } },
+  death: { t: '忌日', icon: 'candle', to: '', of: () => BOOK.death, line: r => { const p = byId[r.id]; return `${p.dl ? `农历${lunar(p.dd, p.dl)}（${r.date}）<br>` : r.date + ' · '}还有 ${r.left} 天`; } },
+  fest: { t: '节日', icon: 'fest', to: '', opts: { '': '关', zu: '祭祖', all: '全部' } }, // 祭祖：清明、中元、寒衣节；全部再加春节、元宵、端午、中秋、重阳（share.js）
 };
 // 提醒谁：生日、忌日各选各的，to 是 '' 关、near 直系、all 全族。直系和「直系」图上是同一批人。「动态」里的卡片也按各自的范围列人，没打开的按直系列
 const DAYTO = { '': '关', near: '直系', all: '全族' };
@@ -1390,8 +1472,8 @@ const nearIds = () => { const me = bloodOf(byId[ME]), s = new Set(), add = p => 
   for (let q = byId[me.father]; q; q = byId[q.father]) add(q);
   if (me.father) fullKids(byId[me.father]).forEach(add);
   down(me); return s; };
-const daysOf = k => { const a = (DAYS[k].of() || []).filter(r => byId[r.id]), s = nearIds(); return DAYS[k].to === 'all' ? a : a.filter(r => s.has(r.id)); };
-const dayCard = k => { const D = DAYS[k], a = daysOf(k); return !a.length ? '' : `<div class="card ${k}"><div class="ch">${D.t}<small>${DAYTO[D.to || 'near']}</small><span class="mini" data-remind="${k}">${D.to ? '已打开提醒' : '提醒我'}</span></div>${a.map(r => `<div class="rm">${fav(r.id, 42)}<div class="rb"><div>${who(r.id)}</div><span>${D.line(r)}</span></div></div>`).join('')}</div>`; };
+const daysOf = k => { const a = (DAYS[k].of() || []).filter(r => byId[r.id] && !byId[r.id].me), s = nearIds(); return DAYS[k].to === 'all' ? a : a.filter(r => s.has(r.id)); };
+const dayCard = k => { const D = DAYS[k], a = daysOf(k); return !a.length ? '' : `<div class="card ${k}"><div class="ch">${D.t}<small>${DAYTO[D.to || 'near']}</small><span class="mini" data-remind="${k}">${D.to ? '已打开提醒' : '提醒我'}</span></div>${a.map(r => `<div class="rm">${fav(r.id, 42)}<div class="rb"><div>${who(r.id)}</div><span>${D.line(r)}</span></div><span class="mini" data-act="card:${k}:${r.id}">${k === 'birth' ? '发祝福' : '发送家人'}</span></div>`).join('')}</div>`; };
 const FEED = [
   { day: '今天', items: [
     { by: 'p9', time: '10:24', text: '认领了自己', seal: true },
@@ -1414,7 +1496,7 @@ const HISTORY = [
   { day: '12-15', by: 'p9', who: 'p8', what: '籍贯', from: '山东潍坊', to: '山东青岛' },
   { day: '12-14', by: 's6', who: 'p2', what: '介绍', from: '（空）', to: '1928 年生于山东潍县……' },
 ];
-Object.assign(BOOKS.zhang, { feed: FEED, birth: [{ id: 'p15' }, { id: 'p9' }, { id: 's10' }], death: [{ id: 'p1', date: '12 月 23 日', left: 3 }, { id: 'p3', date: '12 月 28 日', left: 8 }], hist: HISTORY, pending: [PEND], born: '12 月 16 日', move: '1949 年由山东潍县迁到青岛 · 共 2 条' });
+Object.assign(BOOKS.zhang, { feed: FEED, birth: [{ id: 'p15' }, { id: 'p9' }, { id: 's10' }], death: [{ id: 'p1', date: '12 月 23 日', left: 3 }, { id: 'p3', date: '12 月 28 日', left: 8 }], hist: HISTORY, pending: [PEND], born: '12 月 16 日' });
 Object.assign(BOOKS.xu, { born: '12 月 18 日', death: [{ id: 'x2', date: '12 月 27 日', left: 7 }], feed: [
   { day: '今天', items: [{ by: 'x4', time: '08:47', text: '认领了自己', seal: true }] },
   { day: '昨天', items: [{ by: 'x9', time: '19:20', text: t => `新增了${t('x10')}` }] },
@@ -1431,6 +1513,9 @@ const oldPhoto = i => `<svg viewBox="0 0 56 44" class="ph"><rect width="56" heig
 const ICON = {
   tel: '<path d="M7 4l3 4-2 2c1 2.6 3.4 5 6 6l2-2 4 3c0 2-1.5 3.5-3.5 3.5C9.5 20 4 14.5 3.5 7.5 3.5 5.5 5 4 7 4z"/>',
   say: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/>',
+  fest: '<path d="M4.5 6h15v14h-15zM4.5 10.5h15M8.5 3.8v4M15.5 3.8v4"/><path d="M12 12.8l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/>',
+  hall: '<path d="M3 9.5C6.5 8.8 9.6 7 12 4c2.4 3 5.5 4.8 9 5.5M5.5 9.5V20M18.5 9.5V20M3.5 20h17M9.5 20v-6.5h5V20"/>',
+  root: '<path d="M12 3.5v9M12 12.5c-1.5 3.5-4.5 4-7 4.6M12 12.5c1.5 3.5 4.5 4 7 4.6M12 12.5V20.5"/><path d="M12 8.5C9.5 8.5 7.8 7 7.5 4.5 10 4.5 11.7 6 12 8.5zM12 8.5c2.5 0 4.2-1.5 4.5-4-2.5 0-4.2 1.5-4.5 4z"/>',
   tip: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   invite: '<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 20c1-3.6 3.4-5.5 6.5-5.5 1.5 0 2.8.4 3.9 1.2M18 13v6M15 16h6"/>',
   gift: '<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20"/><path d="M12 7.5C9 7.5 7.2 6.4 7.2 5c0-1.2.9-1.8 1.9-1.8C10.8 3.2 12 5 12 7.5zM12 7.5c3 0 4.8-1.1 4.8-2.5 0-1.2-.9-1.8-1.9-1.8C13.2 3.2 12 5 12 7.5z"/>',
@@ -1448,7 +1533,7 @@ function renderFeed() {
   if (!BOOK.feed) { $('#feed').innerHTML = '<div class="card"><div class="note" style="margin:10px 0">还没有动态。家人补了信息、认领了自己，都会出现在这里。</div></div>'; return; }
   const t = id => who(id);
   const items = BOOK.feed.map(g => `<div class="day">${g.day}</div>` + g.items.map(it => `<div class="fi">${fav(it.by, 42)}<div class="fb">
-      <div class="ft">${who(it.by)}${typeof it.text === 'function' ? it.text(t) : it.text}${it.seal ? '<i class="seal-s">认</i>' : ''}</div>
+      <div class="ft">${who(it.by)}${typeof it.text === 'function' ? it.text(t) : it.text}${it.seal ? tick('y') : ''}</div>
       ${it.quote ? `<div class="fq">${it.quote}</div>` : ''}
       ${it.photos ? `<div class="fp">${[0, 1, 2].map(oldPhoto).join('')}</div>` : ''}
       ${it.note ? `<div class="fn">${it.note}</div>` : ''}
@@ -1456,7 +1541,7 @@ function renderFeed() {
   $('#feed').innerHTML = `
     ${todo().length ? `<div class="card"><div class="ch">待我确认<i class="badge">${todo().length}</i></div>${todo().map((c, i) => `<div class="pc">${fav(c.by, 42)}<div class="rb"><div>${who(c.by)}修改了你的${c.field}</div><span><s>${c.from}</s> → <b>${c.to}</b></span></div></div>
       <div class="pbtn"><span class="btn" data-no="${i}">不同意</span><span class="btn pri" data-ok="${i}">同意</span></div>`).join('')}</div>` : ''}
-    ${dayCard('birth')}${dayCard('death')}
+    ${dayCard('birth')}${dayCard('death')}${festCard()}
     <div class="card feedlist">${items}</div>
     <div class="end">— ${esc(clan())}族谱 ${BOOK.born}创建 —</div>`;
 }
@@ -1464,24 +1549,43 @@ function renderMe() {
   const me = byId[ME], n = P.filter(canInvite).length;
   const row = (k, t, act, d = '') => `<div class="mr" data-act="${act}">${icon(k)}<b>${t}</b><span>${d}</span><em>›</em></div>`;
   $('#mine').innerHTML = `
-    <div class="card prof">${fav(ME, 64)}<div class="pb"><div class="pn">${me.blank ? '还没填名字' : `${esc(me.name)}<i class="seal-s">认</i>`}</div>
+    <div class="card prof">${fav(ME, 64)}<div class="pb"><div class="pn">${me.blank ? '还没填名字' : `${esc(me.name)}${tick('y')}`}</div>
       <span>${isBlood(me) ? genText(me) + (rankOf(me) ? ' · ' + rankOf(me) : '') : `第${GEN[me.gen - 1]}世 · ${esc(partnerOf(me).name)}的${me.g === 'm' ? '丈夫' : '妻子'}`}</span><span>${me.phone}</span></div>
       <span class="mini" data-act="${me.blank ? 'meFill' : 'edit:' + ME + ':me'}">${me.blank ? '去填' : '编辑'}</span></div>
     <div class="card">${row('box', '我的订单', 'orders', ordNow())}${row('nian', '拜年称呼表', 'calls', '见面该怎么叫')}${row('gift', '推荐给朋友', 'recom', giftNow())}</div>
     <div class="card"><div class="ch pick" data-act="books:1">${esc(clan())}族谱${CHEV}</div>
-      ${row('invite', '邀请家人', 'inviteAll', n ? `${n} 人未认领` : '')}${row('hist', '字辈和记录', 'records')}</div>
+      ${row('invite', '邀请家人', 'inviteAll', n ? `${n} 人未认领` : '')}${row('hall', '祠堂', 'hall1', P.some(ciIn) ? `${P.filter(ciIn).length} 位先人` : P.some(ciOk) ? '还没开启' : '')}${BOOK.sur ? row('root', `${esc(BOOK.sur)}姓的来历`, 'xing', '从哪来，怎么搬的') : ''}${row('hist', '字辈和记录', 'records')}</div>
     <div class="card"><div class="ch">其他</div>
-      ${Object.entries(DAYS).map(([k, D]) => `<div class="mr">${icon(D.icon)}<b>${D.t}提醒</b><div class="seg">${Object.entries(DAYTO).map(([v, t]) => `<i data-remind="${k}" data-to="${v}" class="${D.to === v ? 'on' : ''}">${t}</i>`).join('')}</div></div>`).join('')}
+      ${Object.entries(DAYS).map(([k, D]) => `<div class="mr">${icon(D.icon)}<b>${D.t}提醒</b><div class="seg">${Object.entries(D.opts || DAYTO).map(([v, t]) => `<i data-remind="${k}" data-to="${v}" class="${D.to === v ? 'on' : ''}">${t}</i>`).join('')}</div></div>`).join('')}
       ${row('lock', '隐私', 'privacy')}${row('say', '意见反馈', 'feedback')}${row('tip', '支持我们', 'tip', '打赏')}${row('co', '关于我们', 'about', '公司介绍')}</div>`;
 }
 function openZibei() {
-  if (!BOOK.zb.length) return toast('demo：填写字辈表，一代一个字');
+  if (!BOOK.zb.length) return ACT.zbEdit();
   const meGen = byId[ME].gen, n = maxGen() - BOOK.off;
   show(`<div class="set-t">字辈表<small>一代一个字，新录入的人自动带出</small></div>
     <div class="zb">${BOOK.zb.map((c, i) => { const gen = i + 1 + BOOK.off; return `<div class="${i < n ? 'used' : ''}${gen === meGen ? ' me' : ''}"><b>${c}</b><span>${GEN[gen - 1]}世${gen === meGen ? ' · 我' : ''}</span></div>`; }).join('')}</div>
     <div class="zb-note">已用到第${GEN[maxGen() - 1]}世「${zi(maxGen())}」字辈，后面的字留给以后的子孙。</div>
-    <div class="sh-btns"><div class="btn" data-t="编辑字辈表：改了之后，还没手改过字辈的人会跟着更新">编辑字辈表</div><div class="btn pri" data-done="1">完成</div></div>`);
+    <div class="sh-btns"><div class="btn" data-act="zbEdit">修改</div><div class="btn pri" data-done="1">完成</div></div>`);
 }
+// 填字辈表：一口气写下来就行。第一个字从第几世起，按家里人的名字自己对，对得不准能改
+const ZB = { t: '', off: 0 };
+const zbFit = a => { let best = [0, BOOK.off]; for (let o = 0; o < maxGen(); o++) { const n = P.filter(p => isBlood(p) && !p.blank && a[p.gen - 1 - o] && p.name.slice(surOf(p.name).length).includes(a[p.gen - 1 - o])).length; if (n > best[0]) best = [n, o]; } return best[1]; };
+const zbHan = t => [...t].filter(c => /\p{Script=Han}/u.test(c));
+ACT.zbEdit = () => { ZB.t = BOOK.zb.join(''); ZB.off = BOOK.off; drawZb(); };
+const drawZb = () => { const a = zbHan(ZB.t); show(title('字辈表', '一代一个字，照着老谱往下写') + field('字辈', input('zbT', ZB.t, '例如 德永建志宏家传忠孝远', 'maxlength="60"')) + (a.length && maxGen() > 1 ? field(`第一个字「${a[0]}」是第几世`, chips('zbOff', [...Array(maxGen()).keys()].map(i => [String(i), GEN[i] + '世']), String(ZB.off))) : '') + btns(['取消', BOOK.zb.length ? 'zibei' : 'close'], ['保存', 'zbSave', 1]));
+  $('#zbT').addEventListener('change', e => { ZB.t = e.target.value; ZB.off = zbFit(zbHan(ZB.t)); drawZb(); }); };
+ACT.zbOff = v => { ZB.t = val('zbT'); ZB.off = +v; drawZb(); };
+ACT.zbSave = () => { const t = val('zbT'), a = zbHan(t); if (!a.length) return toast('请写上字辈，一代一个字'); if (t !== ZB.t) ZB.off = zbFit(a); BOOK.zb = a; BOOK.off = ZB.off; redrawAll(); subAgain(); openZibei(); toast('字辈表存好了'); };
+// 迁徙记录：哪一年、从哪搬到哪。做书、姓氏的来历都用这一份
+const movesText = () => { const a = BOOK.moves || []; return a.length ? `${esc(a[0][0])}，${esc(a[0][1].length > 12 ? a[0][1].slice(0, 12) + '…' : a[0][1])}${a.length > 1 ? ` · 共 ${a.length} 条` : ''}` : ''; };
+const subAgain = () => { if (tab === 'book') drawBook(); if (tab === 'xing') drawXing(); }; // 从做书、姓氏的来历那两页进来填的，填完跟着变
+ACT.moves = () => { const a = BOOK.moves || []; if (!a.length) return ACT.moveEdit('');
+  show(title('迁徙记录', '祖上从哪里搬到哪里') + `<div class="rows">${a.map(([t, p], i) => row3(esc(t), esc(p), 'moveEdit:' + i)).join('')}<div class="tr add" data-act="moveEdit">＋ 加一条</div></div>` + btns(['完成', 'close', 1])); };
+ACT.moveEdit = i => { const has = i !== undefined && i !== '', [t, p] = has ? BOOK.moves[i] : ['', '']; show(title(has ? '改这一条' : '记一次搬家', has ? '' : '祖上从哪里搬到哪里，知道多少写多少') + field('什么时候', input('mvT', t, '例如 1949 年，或者 清朝末年', 'maxlength="12"')) + field('从哪搬到哪', `<textarea id="mvP" rows="3" maxlength="100" placeholder="例如 从山东潍县搬到青岛，在码头做工">${esc(p)}</textarea>`)
+  + (has ? `<div class="alt" data-act="moveDel:${i}">删掉这一条 ›</div>` : '') + btns(['取消', (BOOK.moves || []).length ? 'moves' : 'close'], ['保存', 'moveSave:' + (has ? i : ''), 1])); };
+const yearOf = t => +(/\d{3,4}/.exec(t) || [0])[0]; // 写了年份的按先后排，没写年份的（清朝末年）放在原来的地方
+ACT.moveSave = i => { const t = val('mvT'), p = val('mvP'); if (!t || !p) return toast(t ? '请写上从哪搬到哪' : '请写上什么时候，大概也行'); const a = BOOK.moves = [...(BOOK.moves || [])]; if (i !== '') a.splice(i, 1); const y = yearOf(t), at = i !== '' && !y ? +i : a.findIndex(x => y && yearOf(x[0]) > y); a.splice(at < 0 ? a.length : at, 0, [t, p]); subAgain(); ACT.moves(); toast('记下了'); };
+ACT.moveDel = i => { BOOK.moves = BOOK.moves.filter((_, k) => k !== +i); subAgain(); BOOK.moves.length ? ACT.moves() : closeSheet(); toast('删掉了'); };
 // 动态、我的两页里的点击：点人看详情、打开字辈表 / 修改记录、确认修改、订阅提醒
 ['#feed', '#mine'].forEach(sel => $(sel).addEventListener('click', e => {
   const el = e.target.closest('[data-pid],[data-ok],[data-no],[data-remind],[data-t]'); if (!el) return;
@@ -1492,13 +1596,14 @@ function openZibei() {
     toast(d.ok !== undefined ? `已同意：你的${c.field}改成 ${c.to}` : `已拒绝：${c.field}保持 ${c.from}，会告诉${byId[c.by].name}`);
     drawTodo(); return renderFeed();
   }
-  if (d.remind) { const D = DAYS[d.remind]; D.to = d.to ?? (D.to ? '' : 'near'); toast(D.to ? `${D.to === 'all' ? '全族' : '长辈、配偶、兄弟姐妹、子女'}的${D.t}，提前 3 天提醒` : `已关闭${D.t}提醒`); return tab === 'feed' ? renderFeed() : renderMe(); }
+  if (d.remind) { const D = DAYS[d.remind]; D.to = d.to ?? (D.to ? '' : D.opts ? 'zu' : 'near'); toast(!D.to ? `已关闭${D.t}提醒` : D.opts ? `${D.to === 'zu' ? '清明、中元、寒衣节' : '祭祖和过年过节'}，提前几天发到微信` : `${D.to === 'all' ? '全族' : '长辈、配偶、兄弟姐妹、子女'}的${D.t}，提前 3 天发到微信`); return tab === 'feed' ? renderFeed() : renderMe(); }
   if (d.t) toast('demo：' + d.t);
 }));
 
 // ---------- 切换 ----------
 let cur = null, tab = 'tree';
-const TITLE = { me: '我的', new: '新建族谱', book: '做一本书', call: '拜年称呼表' };
+const TITLE = { me: '我的', new: '新建族谱', book: '做一本书', call: '拜年称呼表', note: '服务通知', xing: () => XG.s + '姓的来历', hall: () => clan() + '祠堂' };
+const SUB = {}, openSub = t => { if (tab !== t) SUB[t] = tab; setTab(t); }; // 从别的页点进去的整页：记住从哪来的，左上角返回
 // ---------- 横过来看：只有族谱这一页有。右下角的键点一下横过来，再点竖回来；展示页在手机上打开时，手机真的转过去也会自动变 ----------
 const FLAT = matchMedia('(min-width:560px) and (max-height:500px) and (orientation:landscape)'), UPRIGHT = matchMedia('(max-width:660px) and (orientation:portrait)');
 let wantLand = false;
@@ -1517,9 +1622,9 @@ function setTab(t) {
   if (t !== tab) $('#toast').classList.remove('on'); // 换页了，上一页的提示不跟过来
   closeSheet(); if (t !== 'tree' && t !== 'new' && (BOOK.gift || BOOK.ro)) useBook(HOME); // 动态、我的说的是自己那本
   tab = t; if (t !== 'tree') wantLand = false;
-  [['tree', '#pgTree'], ['feed', '#pgFeed'], ['me', '#pgMe'], ['new', '#pgNew'], ['book', '#pgBook'], ['call', '#pgCall']].forEach(([k, sel]) => $(sel).classList.toggle('on', k === t));
+  [['tree', '#pgTree'], ['feed', '#pgFeed'], ['me', '#pgMe'], ['new', '#pgNew'], ['book', '#pgBook'], ['call', '#pgCall'], ['note', '#pgNote'], ['xing', '#pgXing'], ['hall', '#pgHall']].forEach(([k, sel]) => $(sel).classList.toggle('on', k === t));
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.dataset.tab === t));
-  $('.nav .t').textContent = TITLE[t] || clan() + (t === 'feed' ? '动态' : '族谱');
+  const T1 = TITLE[t]; $('.nav .t').textContent = (typeof T1 === 'function' ? T1() : T1) || clan() + (t === 'feed' ? '动态' : '族谱');
   $('.seal-logo').style.display = TITLE[t] ? 'none' : ''; // 只有谱名前面挂印
   bars();
   $('#phone').classList.toggle('calm', t !== 'tree'); // 山在族谱页最清楚，别的页面退到雾里
@@ -1530,7 +1635,7 @@ function setTab(t) {
   if (t === 'me') renderMe();
   if (t === 'new') renderNew();
   if (t === 'book') drawBook();
-  if (t === 'call') drawCalls();
+  if (t === 'call') drawCalls(); if (t === 'note') drawNote(); if (t === 'xing') drawXing(); if (t === 'hall') drawHall();
   mark(t === 'tree' ? cur : t); seasonRun();
 }
 // 堂号下面一整行：直系 / 全族 / 吊线图。看的是别人的，前面带上称呼，比如「妻子直系」
@@ -1567,11 +1672,12 @@ const plant = (dir, rel, name, f) => () => { ACT.newBook(); ACT.newSide(dir, 0, 
 const tryGift = f => () => { AD.rel = 'm'; giftMake({ name: '李伟' }, 'tmp'); const add = (rel, t, name, pos) => byId[addPerson(rel, t, { name }, pos)], me = byId[ME], dad = add('father', me, '李国富');
   add('spouse', dad, '赵英'); add('ybro', me, '李强'); add('spouse', me, '王芳'); add('son', me, '李浩', 0); $('#toast').classList.remove('on'); C.render(); A.reset(); updateNav(); f(); };
 const kids = (me, add) => { add('spouse', me, '王芳', 1967); add('son', me, '李强', 1990, 0); add('dau', me, '李婷', 1993, 1); };
-const press = (dir, id) => { clearTimeout(pressT); pressT = setTimeout(() => A.tapPlus(dir, id), 700); }; let pressT = 0; // 演示点一下 ＋：等画面停稳再点
+const bros = (me, add, wives = true) => { add('father', me, '李国富', 1938); const a = add('obro', me, '李志明'), b = add('obro', me, '李志强'), c = add('ybro', me, '李志远'); if (wives) { add('spouse', a, '王秀兰'); add('spouse', b, '陈芳'); } return [a, b, c]; }; // 两个哥哥，都没填年份
+const press = (dir, id) => { clearTimeout(pressT); pressT = setTimeout(() => { if (byId[id] && tab === 'tree' && cur === 'A') A.tapPlus(dir, id); }, 700); }; let pressT = 0; // 演示点一下 ＋：等画面停稳再点
 const fourBro = f => () => { TS.order = 'dx'; undo = () => { TS.order = 'age'; redrawAll(); }; tryBook((me, add) => { const dad = add('father', me, '李国富', 1938); ['李亮 1968', '李强 1971', '李伟 1975'].forEach((t, i) => add('son', dad, ...t.split(' ').map((x, j) => j ? +x : x), i + 1)); setTimeout(f); })(); };
 const setting = (o, f) => mine(() => { const old = { ...TS }; Object.assign(TS, o); undo = () => { Object.assign(TS, old); redrawAll(); }; redrawAll(); f(); }); // 临时换一套显示设置，换别的场景就还原
 const withKin = f => setting({ kin: true }, () => { A.fit(false); f(); });
-const dayOff = () => { DAYS.birth.to = DAYS.death.to = ''; };
+const dayOff = () => { DAYS.birth.to = DAYS.death.to = DAYS.fest.to = ''; };
 let undo = null; // 场景临时改过的设置，换场景时还原
 const newbie = f => () => { his('朋友'); setTab('new'); f(); }; // 还没有族谱的人
 const SCENE = {
@@ -1579,6 +1685,7 @@ const SCENE = {
   boxSet: mine(() => openSettings()), boxCard: mine(() => openSheet('p2')), boxAdd: mine(() => openAdd('p6', 'down')), boxMap: mine(() => ACT.map()),
   bro: fourBro(() => {}), broC: fourBro(() => { go('C'); mark('broC'); }), kinOn: withKin(() => {}), kinAunt: mine(() => ACT.fam('p7')), kinMom: mine(() => ACT.fam('s6')), kinDeep: mine(() => ACT.fam('r11')), bio: mine(() => { openSheet('p2'); $('#sheet .sbody').scrollTop = 999; }), bioEdit: mine(() => ACT.bio('p2')),
   first: tryBook(() => {}), firstUp: tryBook((me, add) => add('father', me, '李国富', 1938)), upPick: tryBook(me => setTimeout(() => openAdd(me.id, 'up'))), upMom: tryBook((me, add) => add('mother', me, '赵英', 1940)), firstLeft: tryBook(me => setTimeout(() => { openAdd(me.id, 'left'); ACT.addRel('obro'); })),
+  bro2: tryBook((me, add) => { add('father', me, '李国富', 1938); add('obro', me, '李志明'); setTimeout(() => { openAdd(me.id, 'left'); ACT.addRel('obro'); $('#fName').value = '李志强'; }); }), bro2Tree: tryBook((me, add) => { const b = bros(me, add, false)[1]; setTimeout(() => A.setMode('focus', ME, false, b.id)); }), bro2Edit: tryBook((me, add) => { const b = bros(me, add)[1]; setTimeout(() => { ACT.edit(b.id); $('#sheet .chips [data-act^="addPos"]').scrollIntoView({ block: 'center' }); }); }), bro2Call: tryBook((me, add) => { const w = bros(me, add)[0].name; ACT.calls(); setTimeout(() => [...$('#phone').querySelectorAll('*')].filter(e => !e.children.length && e.textContent === w).pop().scrollIntoView({ block: 'center' })); }),
   tabMe: mine(() => {}), order: mine(() => openAdd('p6', 'down')),
   deadCard: mine(() => openSheet('p2')), hall: inMe(() => ACT.hall()), head: mine(() => {}), meCam: inMe(closeSheet), meDays: inMe(() => { closeSheet(); renderMe(); $('#mine').scrollTop = 999; }), meAll: inMe(() => { closeSheet(); DAYS.birth.to = 'near'; DAYS.death.to = 'all'; undo = dayOff; renderMe(); $('#mine').scrollTop = 999; }), feedAll: mine(() => { DAYS.birth.to = 'near'; DAYS.death.to = 'all'; undo = dayOff; setTab('feed'); }), added: mine(() => { closeSheet(); toast('已添加：张建民（叔叔）', true); }), camKey: mine(() => {}), hideDau: inTree(() => A.setMode('all', null, false, 'p7')),
   sideL: tryBook(me => press('left', me.id)), sideR: tryBook(me => press('right', me.id)), tipUp: tryBook(me => press('up', me.id)), tipDown: mine(() => press('down', 'p6')), couple: mine(() => press('right', 'p6')),
@@ -1591,8 +1698,8 @@ const SCENE = {
   zoomMax: mine(() => A.zoom(2)), zoomMin: inTree(() => { A.setMode('all', null, false, ME); A.fit(false); }), landBtn: mine(() => {}), landAll: inTree(() => { A.setMode('all', null, false, ME); setLand(true); }), landF: mine(() => setLand(true)), landC: () => { closeSheet(); go('C'); setLand(true); mark('landC'); }, landCard: mine(() => { setLand(true); openSheet('p6'); }), landAdd: mine(() => { setLand(true); press('down', 'p11'); }),
   dauAdd: mine(() => press('down', 'p11')), waiAll: inTree(() => A.setMode('all', null, false, 'p7')), waiC: () => { closeSheet(); go('C'); C.pan('p7'); mark('waiC'); }, waiOff: setting({ wai: false }, () => A.setMode('all', null, false, 'p7')), waiSet: mine(() => { setMore = true; openSettings(); $('#sheet [data-set=wai]').scrollIntoView({ block: 'center' }); }),
   genC: () => { closeSheet(); go('C'); C.open(); mark('genC'); }, genPan: () => { closeSheet(); go('C'); C.pan('p8'); mark('genPan'); }, noPhoto: tryBook(kids), flash: tryBook((me, add) => { const p = add('son', me, '李强', 1990, 0); clearTimeout(pressT); pressT = setTimeout(() => { if (byId[p.id]) A.added(p.id); }, 400); }),
-  near: mine(() => A.near(true)), nearC: () => { closeSheet(); go('C'); C.near(true); }, cam: mine(() => ACT.pages()),
-  cardNew: mine(() => A.setMode('focus', ME, false)),
+  near: mine(() => A.near(true)), nearC: () => { closeSheet(); go('C'); C.near(true); }, cam: mine(() => ACT.pages()), records: inMe(() => ACT.records()), zbEdit: inMe(() => ACT.zbEdit()), moves: inMe(() => ACT.moves()), quit: inMe(() => ACT.quit()), quit2: inMe(() => ACT.quitTo('p9')),
+  cardNew: mine(() => A.setMode('focus', ME, false)), tickCard: mine(() => {}), tickAll: inTree(() => A.setMode('all', null, false, ME)), hallTop: inTree(() => A.setMode('all', null, false, 'p2')), tickNo: mine(() => openSheet('p11')),
   cardAll: inTree(() => A.setMode('all', null, false, ME)), cardFar: inTree(() => { A.setMode('all', null, false, ME); A.fit(false); }), cardNoAv: setting({ photo: false }, () => A.setMode('focus', ME, false)),
   splash: () => { go('A'); splash(); mark('splash'); }, splashNew: newbie(() => splash()), fresh: newbie(() => {}), freshPeek: () => { his('朋友'); ACT.introPeek(); }, freshCard: () => { his('朋友'); ACT.introPeek(); openSheet('d2'); },
   ...Object.fromEntries(SLOS.map((t, i) => ['slo' + i, () => splash(t)])), joinFirst: () => splash(SLOS[0], { ...JOIN, here: [0, 0] }), joinNone: () => splash(SLOS[0], { ...JOIN, city: '' }),
@@ -1601,10 +1708,11 @@ const SCENE = {
   recomRow: () => setTab('me'), recom: inMe(() => ACT.recom()), intro: inMe(() => ACT.intro()), introPeek: () => ACT.introPeek(), 
   giftNew: () => { ACT.newBook(); ACT.giftNew(); }, giftTree: tryGift(() => {}), giftCard: tryGift(() => openSheet(byId[ME].father)), giftSend: tryGift(() => ACT.giftSend()), giftPeek: tryGift(() => ACT.giftPeek()), giftYes: tryGift(() => { ACT.giftPeek(); ACT.giftYes(); }),
   giftTake: tryGift(() => { ACT.giftPeek(); ACT.giftTake(); }), giftBack: tryGift(() => { ACT.giftGo(); ACT.book('zhang'); ACT.books(); }), giftOff: tryGift(() => ACT.giftOff()), books: mine(() => ACT.books()), xu: inTree(() => useBook('xu')), todo: () => { BOOK.pending = [PEND]; drawTodo(); setTab('feed'); }, dead: inTree(() => openSheet('p1')), grave: inTree(() => openGrave('p1')), graveNew: inTree(() => ACT.graveEdit('p2')), serve: inTree(() => ACT.serve()),
-  priv: inTree(() => openSheet('p9')), privacy: inMe(() => ACT.privacy()), pages: mine(() => ACT.pages()),
+  priv: inTree(() => openSheet('p9')), privacy: inMe(() => ACT.privacy()), pages: mine(() => ACT.pageType(0)),
   tip: inMe(() => ACT.tip()), tipX: inMe(() => ACT.tip('x')), feedback: inMe(() => ACT.feedback()), fbDone: inMe(() => { ACT.feedback(); $('#fbT').value = '字能不能再大一点'; ACT.fbSend(); }),
 };
 function go(v) {
+  clearTimeout(pressT); // 上一个场景里演示点 ＋ 的，还没点就换了场景：不点了
   if (v === 'feed' || v === 'me') return setTab(v);
   if (SCENE[v]) { SCENE[v](); mark(v); return; }
   if (v === 'sheet') { if (cur !== 'A' || tab !== 'tree') go('A'); openSheet('p5'); mark('sheet'); return; }

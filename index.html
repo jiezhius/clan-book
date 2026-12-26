@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>族谱 · 小程序预览</title>
+<title>大家族谱 · 小程序预览</title>
 <link rel="stylesheet" href="prototypes/app.css">
 <link rel="stylesheet" href="prototypes/book.css">
 <style>
@@ -11,8 +11,8 @@
 body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
 .wrap{margin:auto;display:flex;align-items:center;gap:56px}
 .intro{width:300px;color:#3a322b}
-.intro .mark{width:44px;height:44px;border-radius:6px;background:#a33a2c;color:#f6efe2;font-size:26px;line-height:44px;text-align:center;margin-bottom:18px}
-.intro h1{font-size:40px;font-weight:600;letter-spacing:10px;margin-bottom:6px}
+.intro .mark{width:72px;height:72px;margin-bottom:18px}
+.intro h1{font-size:40px;font-weight:600;letter-spacing:6px;margin-bottom:6px}
 .intro .tag{font-size:15px;color:#a33a2c;letter-spacing:2px;margin-bottom:22px}
 .intro p{font-size:14px;line-height:1.9;color:#5c5248;margin-bottom:18px}
 .intro ul{list-style:none;border-top:1px solid #d8cdb9}
@@ -40,22 +40,24 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
 <body>
 <div class="wrap">
   <div class="intro">
-    <div class="mark">谱</div>
-    <h1>族谱</h1>
+    <div class="mark" data-logo data-s></div>
+    <h1>大家族谱</h1>
     <div class="tag">全家一起修的电子族谱</div>
     <p>一个微信小程序。家里人各自补上自己知道的那一支，谁是谁、该怎么称呼，在一棵树上看得清清楚楚；需要时还能做成一本真正的家谱书，印出来传下去。</p>
     <p>手机预览可以直接点。示例都是虚构的：张家五代 25 人，"我"是第四世张志远；另一本是妻子许静家。</p>
     <ul>
       <li>点最上面的<b>张氏族谱</b>：切换到另一本族谱，或者新建一本</li>
       <li>名字下面切换 <b>直系</b> / <b>全族</b> / <b>吊线图</b></li>
-      <li>点一个人，看<b>详情</b>，也能在里面给他加父母、兄弟姐妹、配偶、子女</li>
+      <li>点一个人，看<b>详情</b>，也能给他加家人；点我的配偶，能直接打开配偶家的族谱</li>
       <li>点小 <b>＋</b> 加家人：上面父母，下面子女，左右都是兄弟姐妹和配偶</li>
       <li>右上角<b>相机</b>：把家里的老谱拍下来存好</li>
       <li>右上角第一个键：<b>看整张图</b>，再点一下<b>定位</b>，放大到我和上下各一代</li>
       <li>右上角<b>设置</b>：三张图共用一套，显示哪些内容、兄弟怎么排、要不要显示姑姑舅舅这些亲戚</li>
       <li>右下角<b>横过来看</b>：人多的时候，整张图看得更清楚</li>
       <li>右下角<b>打印</b>：装订成一本书，选内容、选样式和字体、一页页翻着看；也可以印成大单页，或者做成布挂图。下了单，在<b>我的</b>里看做到哪一步</li>
-      <li>底部的<b>动态</b>、<b>我的</b>：家里谁补了什么、待你确认的修改</li>
+      <li>底部的<b>动态</b>：家里谁补了什么；生日、忌日、节日快到了，祝福的话和图都备好，点一下发到群里</li>
+      <li>过世的人卡片上的<b>小祠堂</b>：家里人开启以后，上香、献花，也能记义捐</li>
+      <li><b>我的</b>里的<b>姓氏来历</b>、<b>拜年称呼表</b>：这个姓从哪来，过年见了面该怎么叫</li>
       <li><b>我的</b>里的<b>推荐给朋友</b>：发个介绍给他，或者先帮他建好一本，再送给他</li>
       <li>拖动查看，双指或滚轮<b>缩放</b></li>
     </ul>
@@ -64,10 +66,15 @@ body{background:#e9e2d4;display:flex;min-height:100%;padding:24px}
   <div id="app"></div>
 </div>
 <script src="prototypes/hant.js"></script>
+<script src="prototypes/logo.js"></script>
 <script src="prototypes/app.js"></script>
 <script src="prototypes/date.js"></script>
 <script src="prototypes/edit.js"></script>
 <script src="prototypes/bainian.js"></script>
 <script src="prototypes/book.js"></script>
+<script src="prototypes/xing.js"></script>
+<script src="prototypes/citang.js"></script>
+<script src="prototypes/share.js"></script>
+<script>logoIn();</script>
 </body>
 </html>
