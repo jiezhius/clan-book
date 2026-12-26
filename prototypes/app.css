@@ -287,7 +287,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .big-s b{color:var(--accent);font-weight:600}
 .big-s{font-size:14px;color:var(--ink2);text-align:center;margin-top:4px;line-height:1.5}
 .fld{margin-top:14px}
-.fld label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.fld label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}.fld label em{float:right;font-style:normal;font-size:13px;line-height:21px}
 .nmrow{display:flex;gap:14px}.nmrow .fld:first-child{flex:1;min-width:0}.nmrow label{white-space:nowrap}
 .upf{display:flex;width:48px;height:48px;border-radius:50%;border:1.5px dashed #c9b99c;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background:#fff}
 .upf.on{border:none}.upf img{width:100%;height:100%;object-fit:cover}
@@ -295,12 +295,10 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .avw{position:relative;flex:none;cursor:pointer}.avw i{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--paper,#fffaf0);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center}.avw i svg{width:13px;height:13px;stroke-width:1.4}
 .fld small{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
 .fld input,.fld select,.sheet textarea{width:100%;height:48px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:none;-webkit-appearance:none;appearance:none}
+.fld select{padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236f655a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/20px}
 .sheet textarea{height:auto;padding:12px;margin-top:14px;resize:none;display:block;line-height:1.5}.fld textarea{margin-top:0}
 .fld input:focus,.fld select:focus,.sheet textarea:focus{border-color:var(--accent)}
 .chips{display:flex;gap:10px}
-.chips.many{flex-wrap:wrap}
-.chips.many span{flex:1 0 30%}
-.chips.many span:first-child:nth-last-child(4),.chips.many span:first-child:nth-last-child(4)~span{flex-basis:40%}
 .chips span,.tips span{flex:1;text-align:center;line-height:46px;border:1px solid var(--bd);border-radius:10px;font-size:16px;cursor:pointer;background:#fff}
 .chips span.on,.tips span.on{border-color:var(--accent);color:var(--accent);background:rgba(163,58,44,.07);font-weight:600}
 .note{font-size:13.5px;line-height:1.6;color:var(--ink2);margin-top:12px}

@@ -47,7 +47,7 @@ ACT.edSave = () => {
   diff({ name: ED.name }, '姓名', ask, esc(p.name), esc(ED.name));
   recall(() => { diff(birth, '出生日期', ask, sec ? '**** 年 ** 月 ** 日' : txt(p, 'b'), sec ? '**** 年 ** 月 ** 日' : txt(birth, 'b'));
     if (p.b !== y0) resort(p);
-    if (ED.pos !== null && ED.pos !== posIn(ED).near) { log1({ who: p.id, what: '长幼', from: posName(ED, i0), to: posName(ED, ED.pos), back: () => recall(() => placeKid(p, i0)) }); placeKid(p, ED.pos); } });
+    if (ED.pos !== null && ED.pos !== posIn(ED).near) { log1({ who: p.id, what: '长幼顺序', from: posName(i0), to: posName(ED.pos), back: () => recall(() => placeKid(p, i0)) }); placeKid(p, ED.pos); } });
   diff(death, ED.dead ? '去世日期' : '在世情况', false, p.d ? txt(p, 'd') === '（空）' ? '已故' : txt(p, 'd') : '在世', ED.dead ? txt(death, 'd') === '（空）' ? '已故' : txt(death, 'd') : '在世');
   if (!only && !p.rel && ED.place !== (homeOf(p) || '')) diff({ place: ED.place }, '籍贯', false, esc(homeOf(p)) || '（空）', esc(ED.place) || '（空）');
   if (!only && !p.claimed && !p.me && !ED.dead) diff({ phone: telOf(ED) || undefined }, '手机号', false, mask(p.phone), mask(telOf(ED)));

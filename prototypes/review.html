@@ -44,7 +44,13 @@ a.item{display:block;color:inherit;text-decoration:none}
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 26.12.26（本轮）：新 logo 都换上，拖动更顺</h2>
+  <h2>★ 26.12.26（本轮）：长幼顺序用下拉框选</h2>
+  <div class="item" data-go="posSib"><b>加兄弟姐妹：选老大、老二、老三</b><span>每次都有，头一个哥哥也能选。右边小字写着他比谁大、比谁小。</span></div>
+  <div class="item" data-go="posFlip"><b>哥哥选了老二，自动变成弟弟</b><span>我是老大，排第二的只能是弟弟。两处永远对得上。</span></div>
+  <div class="item" data-go="posKid"><b>加儿子、女儿也是同一个下拉框</b><span>默认最小。填了出生日期会自动排好。头一个孩子没人可比，不出现。</span></div>
+  <div class="item" data-go="posKin"><b>给妈妈加兄弟姐妹，也一样</b></div>
+  <div class="item" data-go="bro2Edit"><b>选错了，在「编辑」里改</b></div>
+  <h2>26.12.26（上一轮）：新 logo 都换上，拖动更顺</h2>
   <h3>一、新 logo 换到所有地方</h3>
   <div class="item" data-go="shareLogo"><b>发出去的分享卡片</b><span>中间的 logo 顺便放大了一点，字才看得清。</span></div>
   <div class="item" data-go="about"><b>关于我们</b></div>
@@ -57,15 +63,15 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="cardNew"><b>默认头像也备成图片</b><span>每种只画一次，以后直接贴。</span></div>
   <div class="item" data-go="zoomMax"><b>放到最大，图片还是清楚的</b></div>
   <a class="item" href="perf.html"><b>性能检查，以后每次加东西都跑</b><span>点开自己跑，约 10 秒。有一项变慢就是红的。</span></a>
-  <h2>26.12.26（上一轮）：logo 和两个哥哥</h2>
+  <h2>26.12.26（更早）：logo 和两个哥哥</h2>
   <h3>一、logo</h3>
   <div class="item lg3" data-go="logo"><i data-logo></i><p><b>四个字修成一套</b><span>字体没换。「谱」原来右边挤成一团，看着像另一种字体；现在笔画拉开了，四个字粗细、收笔都一样。</span></p></div>
   <div class="item" data-go="logo"><b>两个孩子都坐着，一左一右</b><span>小男生改回坐着，手撑在印边，两条腿荡来荡去。两人离印边一样远。</span></div>
   <div class="item" data-go="logo"><b>动作更顺</b><span>腿带着脚，一节跟一节，来回没有停顿。看久一点，两个人会互相看一眼。</span></div>
   <h3>二、两个哥哥，谁大谁小</h3>
-  <div class="item" data-go="bro2"><b>加第二个哥哥时，选长幼</b><span>「比志明大」还是「比志明小」。填了出生年份，会自动选好。</span></div>
+  <div class="item" data-go="bro2"><b>加第二个哥哥时，选长幼</b><span>老大、老二、老三里选。填了出生年份，会自动选好。</span></div>
   <div class="item" data-go="bro2Tree"><b>树上写大哥、二哥</b><span>大的在左边。只有一个哥哥，还叫哥哥。姐姐、弟弟、妹妹、伯伯、舅舅也都这样分。</span></div>
-  <div class="item" data-go="bro2Edit"><b>选错了能改</b><span>在「编辑」里改长幼。兄弟姐妹的出生年份都填了，就按年份排，不再问。</span></div>
+  <div class="item" data-go="bro2Edit"><b>选错了能改</b><span>在「编辑」里改长幼顺序。兄弟姐妹的出生年份都填了，就按年份排，不再问。</span></div>
   <div class="item" data-go="bro2Call"><b>拜年称呼表也分开了</b><span>我叫大哥、大嫂、二哥、二嫂，孩子叫大伯、二伯。</span></div>
   <div class="item" data-go="ciRow"><b>顺带修了：小屏手机上，详情里两栏字贴得太近</b><span>「世代」和「配偶」中间留开了。大屏手机上看不出差别。</span></div>
   <h2>26.12.26（更早）</h2>
@@ -441,7 +447,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边的 ＋ 就收掉。</span></div>
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
   <div class="item" data-go="firstLeft"><b>还没有父亲，也能先加兄弟姐妹</b><span>加完后，上面自动给父亲留一张「待补」的卡片，点它就能补名字。</span></div>
-  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼」，默认最小；选了出生日期会自动排好。</span></div>
+  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼顺序」，默认最小；选了出生日期会自动排好。</span></div>
   <div class="item" data-go="hideDau"><b>女儿和女婿，下边也有 ＋</b><span>中间是姑姑张建芳一家，＋ 在两人正中间，加的孩子算亲戚，不计入族谱人数。</span></div>
   <div class="item" data-go="added"><b>「已添加」提示往下挪</b><span>落在三个标签的下面，不再遮住标签。真去加一个人，画面会让开，也不会盖住刚加的人。</span></div>
   <div class="item" data-go="empty"><b>从零开始建谱</b><span>先加自己或家人都行，加完就是一棵树，点四边的 ＋ 往外长。建好的谱，点最上面的谱名能切换。</span></div>
