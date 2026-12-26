@@ -2,12 +2,12 @@
 
 ## 项目是什么
 
-族谱类**微信小程序**（工具类）：把族谱信息电子化，多人协作建谱、认领、浏览（家族树 / 直系 / 吊线图）、导出打印。目标是 2027 年春节（除夕 2 月 5 日）前上线 MVP。
+「大家族谱」，族谱类**微信小程序**（工具类）：把族谱信息电子化，多人协作建谱、认领、浏览（家族树 / 直系 / 吊线图）、导出打印。目标是 2027 年春节（除夕 2 月 5 日）前上线 MVP。
 
 ## 先读这些
 
 - **需求**：[docs/requirements.md](docs/requirements.md)。所有已定的需求、待定项、时间线和决策记录都在这里，改需求先改它
-- **demo**：手机预览的界面和交互在 [prototypes/app.js](prototypes/app.js) + [prototypes/app.css](prototypes/app.css)，农历表和日期控件在 [prototypes/date.js](prototypes/date.js)，编辑、删除、邀请认领在 [prototypes/edit.js](prototypes/edit.js)，拜年称呼表在 [prototypes/bainian.js](prototypes/bainian.js)，「导出和打印」（装订成书、大单页、布挂图、下单）在 [prototypes/book.js](prototypes/book.js) + [prototypes/book.css](prototypes/book.css)，简体转繁体的字表在 [prototypes/hant.js](prototypes/hant.js)。背景的山和云是图片：进入页 `prototypes/splash.jpg`，其他页面有五套背景可选（`prototypes/bg-*.jpg` 四张，「素纸」没有图），都由 [prototypes/splash-gen.js](prototypes/splash-gen.js) 算出来（山形、光线、颜色都在这里改），再用 [prototypes/splash-tone.py](prototypes/splash-tone.py) 缩小存成 JPG。引用顺序是 hant → app → date → edit → bainian → book。两个页面共用：
+- **demo**：手机预览的界面和交互在 [prototypes/app.js](prototypes/app.js) + [prototypes/app.css](prototypes/app.css)，农历表和日期控件在 [prototypes/date.js](prototypes/date.js)，编辑、删除、邀请认领在 [prototypes/edit.js](prototypes/edit.js)，拜年称呼表在 [prototypes/bainian.js](prototypes/bainian.js)，姓氏来历在 [prototypes/xing.js](prototypes/xing.js)，电子祠堂在 [prototypes/citang.js](prototypes/citang.js)，发给家人的图和话（拜年、生日、忌日、节日、报喜、讣告）和微信提醒在 [prototypes/share.js](prototypes/share.js)，「导出和打印」（装订成书、大单页、布挂图、下单）在 [prototypes/book.js](prototypes/book.js) + [prototypes/book.css](prototypes/book.css)，简体转繁体的字表在 [prototypes/hant.js](prototypes/hant.js)，logo 在 [prototypes/logo.js](prototypes/logo.js)（名字定为「大家族谱」，新 logo 是一方朱白相间的印（`SEAL`），先只放在进入页，用户点头了再换到其他页面；笔画全是自己画的矢量，不用字体。进入页 logo 上的两个孩子（一左一右坐着）不算 logo，画在 app.js 的 `KIDS`）。背景的山和云是图片：进入页 `prototypes/splash.jpg`，其他页面有五套背景可选（`prototypes/bg-*.jpg` 四张，「素纸」没有图），都由 [prototypes/splash-gen.js](prototypes/splash-gen.js) 算出来（山形、光线、颜色都在这里改），再用 [prototypes/splash-tone.py](prototypes/splash-tone.py) 缩小存成 JPG。引用顺序是 hant → logo → app → date → edit → bainian → book → xing → citang → share。两个页面共用：
   - [index.html](index.html)：给别人看的展示页（一段介绍 + 可点的手机预览），GitHub Pages 首页就是它
   - [prototypes/review.html](prototypes/review.html)：给我验收的页面，左侧是每轮改了什么、点一下跳到对应场景
   - 页面引用了本地 js，直接双击打开不一定能跑；本地看用 `python3 -m http.server --bind 127.0.0.1` 起个服务
@@ -22,7 +22,7 @@
 ```
 index.html    展示页（GitHub Pages 首页）
 docs/         需求文档、调研报告这类成品文档
-prototypes/   需求阶段的可点 demo（不参与正式代码）：app / date / edit / bainian / book / hant 共用，review.html 是验收页
+prototypes/   需求阶段的可点 demo（不参与正式代码）：js 和 css 共用，review.html 是验收页
 ```
 
 正式代码的目录结构等技术方案定了再补到这里。
