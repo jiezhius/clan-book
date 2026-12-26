@@ -73,8 +73,8 @@ function dpFix() { // 年、月变了，后面的跟着对上：没有这个闰�
   const sun = DP.l && DP.y && DP.m && solOf(+DP.y, mdOf(DP), leapOf(DP)), moon = !DP.l && DP.y && DP.m && lunOf(new Date(+DP.y, DP.m - 1, +DP.d, 12));
   $('#dpT').textContent = sun ? `就是公历 ${dated(sun.getFullYear(), [sun.getMonth() + 1, sun.getDate()])}` : moon ? `就是农历${moon}` : DP.m ? '' : DP.y ? '只知道年份也行，直接点确定' : '都不清楚，就先空着';
 }
-function dpRead(c) { const a = dpAt[c], v = a[Math.max(0, Math.min(a.length - 1, Math.round(wheel(c).scrollTop / WH)))][0]; if (v !== DP[c]) { DP[c] = v; dpFix(); } }
-ACT.dayPick = k => { const o = FM[k]; Object.assign(DP, o, { k, y: o.y || (o.m ? '' : String(guessY(k))) });
+function dpRead(c) { const a = dpAt[c], v = a[Math.max(0, Math.min(a.length - 1, Math.round(wheel(c).scrollTop / WH)))][0]; if (v !== DP[c]) { DP[c] = v; (DP.fix || dpFix)(); } } // fix：滚的是地址时，用 area.js 的
+ACT.dayPick = k => { const o = FM[k]; Object.assign(DP, o, { k, fix: null, y: o.y || (o.m ? '' : String(guessY(k))) });
   $('#dp').innerHTML = `<div class="grab"></div>${title(k === 'b' ? '出生日期' : '去世日期')}<div class="seg cal">${['公历', '农历'].map((t, i) => `<i data-act="dpCal:${i}" class="${DP.l === i ? 'on' : ''}">${t}</i>`).join('')}</div>
     <div class="whs">${['y', 'm', 'd'].map(c => `<div class="wh" data-c="${c}"></div>`).join('')}</div><div class="dpt" id="dpT"></div>` + btns(['取消', 'dpOff'], ['确定', 'dpOk', 1]);
   document.activeElement.blur(); dpFill('y'); dpFix(); $('#mask2').classList.add('on'); $('#dp').classList.add('on'); };

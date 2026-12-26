@@ -10,6 +10,7 @@ body{font-family:var(--hei);color:#2a2420}
 .nav{height:50px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
 .nav .t{font-size:17px;font-weight:600;letter-spacing:2px}
 .capsule{position:absolute;right:8px;top:10px;width:80px;height:30px;border:1px solid rgba(52,44,34,.2);border-radius:15px;background:rgba(255,253,248,.28);display:flex;align-items:center;justify-content:space-around;color:var(--ink2);font-size:14px}
+.capsule b{font-weight:400;line-height:28px;cursor:pointer}.capsule b:first-child{padding:0 6px}
 .capsule i{width:1px;height:16px;background:rgba(52,44,34,.2)}
 .head{flex:none;padding:2px 14px 8px;display:flex;align-items:center;gap:8px 10px}
 /* 左上角两行：堂号（右边是应季入口）、几世多少人。右边三个键对着这两行的正中间 */
@@ -32,31 +33,49 @@ body{font-family:var(--hei);color:#2a2420}
 .stage{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
+/* 家族树和吊线图互相切换：旧的淡出，新的淡入，镜头一起放大缩小（app.js 的 swapTo） */
+.view.leave{display:block;pointer-events:none;animation:vOut .24s ease-out forwards}.view.enter{animation:vIn .3s .06s ease-out backwards}
+@keyframes vOut{to{opacity:0}}@keyframes vIn{from{opacity:0}}
 svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change:transform;transform-origin:0 0}
 .view{touch-action:none;cursor:grab;--bw:0px}.fade{position:absolute;inset:0;overflow:hidden}#svgB,#svgG{pointer-events:none}.fade.mist{pointer-events:none}
 /* 看全图和定位（同一个键）/ 拍照 / 设置：在胶囊按钮正下方，右边和胶囊对齐（都是 right:8px），高度和胶囊一样 30 */
-/* 圆按钮：右上角三个、右下角两个，中间隔一样多，都用 --gap */
-.phone{--gap:6px}
+/* 圆按钮：右上角三个、右下角两个，一样大、隔一样多，都用 --ib、--gap。全屏、横过来时地方宽，五个一起放大 */
+.phone{--ib:30px;--gap:6px}.phone.only,.phone.land{--ib:38px;--gap:8px}
 .tools{position:absolute;right:8px;top:9.5px;display:flex;align-items:center;gap:var(--gap);z-index:2}
-.ibtn{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.ibtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ibtn{width:var(--ib);height:var(--ib);border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn svg{width:calc(var(--ib)*.533);height:calc(var(--ib)*.533);stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* 导出和打印：右下角，和右上角那四个一样大、离边一样远 */
 #btnZoom .z-me,#btnZoom.me .z-all{display:none}#btnZoom.me .z-me{display:block}
 #btnOut{position:absolute;right:8px;bottom:10px;z-index:2}
 .tools .ibtn{position:relative}.tools .ibtn::after,#btnOut::after,#btnTurn::after{content:'';position:absolute;inset:-7px calc(var(--gap)/-2 - 1px)}#btnOut::after,#btnTurn::after{inset:calc(var(--gap)/-2 - 1px) -7px}
 /* 横过来看：在打印键正上方，右边对齐、一样大 */
-#btnTurn{position:absolute;right:8px;bottom:calc(40px + var(--gap));z-index:2}
+#btnTurn{position:absolute;right:8px;bottom:calc(10px + var(--ib) + var(--gap));z-index:2}
 .flat #btnTurn{display:none}
+/* 只看族谱（全屏）：只留树、左上角「退出全屏」和微信的胶囊（去不掉），两边一样高、离边一样远。放大键挪到右下角，横屏键下移到打印键的位置 */
+.exit{display:none;position:absolute;left:8px;top:10px;height:30px;padding:0 13px 0 8px;align-items:center;gap:3px;border:1px solid var(--bd);border-radius:15px;background:var(--card);font-size:14px;color:var(--ink);cursor:pointer}.exit::after{content:'';position:absolute;inset:-9px -8px}
+.exit svg{width:13px;height:13px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.only .exit{display:flex}.only .nav .ttl,.only .nav .goback,.only .head,.only .tabs,.only #btnOut{display:none}
+.only .nav{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none}.only .nav>*{pointer-events:auto}
+.only #btnTurn{bottom:10px}.stage>#btnZoom{position:absolute;right:8px;bottom:calc(10px + var(--ib) + var(--gap));z-index:2}.stage>#btnZoom::after{content:'';position:absolute;inset:calc(var(--gap)/-2 - 1px) -7px}.flat .stage>#btnZoom{bottom:10px}
+/* 两根手指缩放的引导：树稍微暗下来，手指在树上动，下面一张卡片写着怎么做，正在做的那个标红 */
+.guide{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;background:rgba(20,16,12,.4);touch-action:none;user-select:none;-webkit-user-select:none}
+.guide.on{display:flex;animation:spIn .35s ease-out}
+.gfg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:116px}.gfg svg{width:min(290px,78%);max-height:100%;overflow:visible}
+.gfg .ring{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2}
+.gcard{padding:18px 16px 14px;border-radius:18px 18px 0 0;background:var(--card);text-align:center}.gcard h3{font-size:20px;font-weight:600}
+.gtx{display:flex;margin:14px 0 2px}.gtx p{flex:1;font-size:16px;line-height:1.4;color:var(--ink2);transition:color .25s}.gtx p+p{border-left:1px solid var(--hair)}.gtx b{display:block;font-size:22px;font-weight:600}.gtx .on{color:var(--accent)}
+.land .gfg{padding-top:12px}.land .gcard{width:min(420px,60%);margin:0 auto;padding:10px 16px}.land .gtx{margin-top:6px}.land .gtx b{display:inline;margin-left:6px;font-size:17px}
 /* 横屏排版：顶部并成一行，底栏收起，弹框靠右站，左边还看得到树 */
 .phone.land{width:min(760px,calc(100vw - 32px));height:375px}
 .land .nav{position:absolute;left:0;right:0;top:0;height:44px;justify-content:flex-start;padding-left:12px;z-index:3;pointer-events:none}
 .land .nav>*{pointer-events:auto}
-.land .capsule{top:7px}
+.land .capsule,.land .exit{top:7px}
 .land .head{height:44px;padding:0;position:relative}
 .land .hall,.land .tabs{display:none}
-.land .tab3{position:absolute;left:168px;right:214px;top:6px;margin:0 auto;max-width:360px}
+.land .tab3{position:absolute;left:170px;right:calc(112px + var(--ib)*3 + var(--gap)*2);top:6px;margin:0 auto;max-width:360px;container-type:inline-size}
 .land .tab3 i{padding:5px 0}
-.land .tools{right:100px;top:7px}
+@container (max-width:200px){.land .tab3 i small{display:none}} /* 窄手机横过来，标签里放不下人数 */
+.land .tools{right:100px;top:calc(22px - var(--ib)/2)}
 .land .sheet{left:auto;width:min(380px,58%);max-height:calc(100% - 44px);border-radius:18px 0 0 0;transform:translateX(105%)}
 .land .sheet.on{transform:none}
 /* 手机竖着拿时转 90 度铺满；手机真的横过来时直接铺满 */
@@ -342,8 +361,8 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .splash{display:none;position:absolute;inset:0;z-index:20;background:var(--paperImg),url(splash.jpg) 50% 72%/cover #e9e6dd;opacity:1;transition:opacity .4s}
 .splash.on{display:block}.splash.off{opacity:0}
 .land .splash{background-position:0 0,50% 55%}
-.hello{position:absolute;left:0;right:0;top:32%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;animation:spIn .7s ease-out}
-.mk{position:relative;width:136px;margin-top:52px}.mk svg{display:block;width:100%}.mk .kids{position:absolute;left:0;top:-37.5%}
+.hello{position:absolute;left:0;right:0;top:28.5%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;animation:spIn .7s ease-out} /* 标志和口号一组，放在天空正中，字不压到山尖 */
+.mk{position:relative;width:136px}.mk.wk{margin-top:52px}.mk svg{display:block;width:100%}.mk .kids{position:absolute;left:0;top:-37.5%}
 /* 两个孩子：每个关节绕自己的根转，来回都用正弦那样的快慢，没有停顿和急拐；同一条腿上越往外慢得越多 */
 .kids{will-change:transform}.kids g[class]{transform-origin:0 0;--e:cubic-bezier(.37,0,.63,1)}
 .kids .ey{transform-origin:0 -8.6px;animation:blink 3.4s linear infinite}.girl .ey{animation-delay:-1.5s}
@@ -357,8 +376,8 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 @keyframes r4{from{transform:rotate(-11deg)}to{transform:rotate(13deg)}}@keyframes r5{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}@keyframes r6{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}@keyframes r7{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
 @keyframes bh{0%,to{transform:rotate(-4deg)}28%{transform:rotate(-2deg)}56%{transform:rotate(5deg)}80%{transform:rotate(3deg)}}@keyframes bf{0%,to{transform:translate(-.8px,-1.2px)}28%{transform:translate(-.2px,-1.6px)}56%{transform:translate(2.6px,-.4px)}80%{transform:translate(1.8px,-.2px)}}
 @keyframes gh{0%,to{transform:rotate(3deg)}26%{transform:rotate(5deg)}56%{transform:rotate(-9deg)}80%{transform:rotate(-6deg)}}@keyframes gf{0%,to{transform:translate(.4px,-.6px)}26%{transform:translate(1.2px,-1px)}56%{transform:translate(-2.4px,1px)}80%{transform:translate(-1.8px,.8px)}}
-.hello p{margin-top:16px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
-.hello span{margin-top:6px;font-size:15px;letter-spacing:1px;color:#5c5248}
+.hello p{margin-top:24px;font-size:21px;font-weight:500;letter-spacing:1px;line-height:1.4}
+.hello span{margin-top:8px;font-size:15px;letter-spacing:1px;color:#5c5248}
 /* 加入的家庭和人数：两栏，左边全国，右边本市 */
 .joined{position:absolute;isolation:isolate;left:0;right:0;bottom:76px;display:flex;justify-content:center;text-align:center;text-shadow:0 0 3px #f1ecdf,0 0 7px #f1ecdf,0 0 12px rgba(241,236,223,.9);animation:spIn .7s .25s ease-out backwards}
 /* 字底下一层薄雾，只托住字，山和云要透得出来；看不清的地方靠字边上那圈浅色 */
@@ -372,7 +391,7 @@ b[data-pid]{font-weight:600;cursor:pointer;margin:0 2px}
 .joined b.no{font-size:16px;line-height:32px}
 .joined span{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#2f2822}
 .land .joined{bottom:26px}.land .joined::before{top:-34px;bottom:-26px}
-.land .hello{top:34%}.land .mk{width:88px;margin-top:33px}.land .hello p{margin-top:8px}
+.land .hello{top:32%}.land .mk{width:88px}.land .mk.wk{margin-top:33px}.land .hello p{margin-top:12px}
 @keyframes spIn{from{opacity:0}}
 /* 帮别人建、只给看的：收起拍照和打印，底下一条是下一步 */
 .lend #btnCam,.lend #btnOut{display:none}
@@ -456,7 +475,13 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 /* 很窄的手机（宽 340 以下）。要放在最后，不然会被前面的通用样式盖掉 */
 /* 填日期的一格，点开是日期控件：两层弹框，盖在表单上面 */
 .dayf{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;font-size:17px;white-space:nowrap;cursor:pointer}
-.dayf .no{color:#766a5a;font-size:16px}.dayf svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ink2);stroke-width:1.3}.fld small:empty{display:none}
+.dayf .no{color:#766a5a;font-size:16px}
+/* 地址的一格：长的折成两行。选地址的弹框：四个滚轮（露三格），下面填村 */
+.dayf.ar{height:auto;min-height:48px;padding:7px 12px;gap:10px;white-space:normal;line-height:1.35}
+.whs.four{grid-template-columns:.85fr .9fr 1.1fr 1.35fr}.whs.four::before{top:42px}.four .wh{height:126px;padding:42px 0}.four .wh i{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.avl{display:flex;align-items:center;gap:12px;margin-top:10px}.avl label{flex:none;font-size:15px;color:var(--ink2)}.avl input{flex:1;min-width:0;height:48px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 12px;outline:none}.avl input:focus{border-color:var(--accent)}
+.aus{margin-top:8px}.aus em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}.aus span{display:block;margin-top:6px;padding:0 12px;line-height:42px;border:1px solid var(--bd);border-radius:10px;background:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.land .aus{display:none}
+.dayf svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ink2);stroke-width:1.3}.fld small:empty{display:none}
 #mask2{z-index:7}#dp{z-index:8;max-height:none}
 .cal{margin:12px auto 0;width:240px;border-radius:21px}.cal i{flex:1;padding:0;line-height:40px;font-size:17px;text-align:center}
 /* 三个滚轮：一格 42 高，露出五格，中间那格是选中的 */

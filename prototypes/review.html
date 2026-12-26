@@ -44,13 +44,52 @@ a.item{display:block;color:inherit;text-decoration:none}
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 26.12.26（本轮）：长幼顺序用下拉框选</h2>
+  <h2>★ 26.12.26（本轮）：跑测试查出来的，都修好了</h2>
+  <div class="item" data-go="areaMove"><b>换了市或乡镇，旧村名跟着清掉</b><span>把「潍坊」滚到「青岛」看看。以前「张家庄」还留在下面，点确定会被拦住。滚回原来的乡镇，村名自己回来。</span></div>
+  <div class="item" data-go="posYear"><b>改了出生年份，兄弟几个重新数</b><span>李强从 1958 年改成 1963 年，从大哥变成二哥，李刚接着当大哥，中间不会空出一个。</span></div>
+  <div class="item" data-go="pinch1"><b>引导收起以后，灯笼上的字还看得到</b><span>第一次打开时，「拜年怎么叫」以前在引导盖着的时候就收走了，现在等引导收起再数 3 秒。</span></div>
+  <div class="item" data-go="swap"><b>切吊线图时，两张图不再错开</b><span>慢一点的手机上，两张图里的人会差几个像素，现在从头到尾叠在一起。</span></div>
+  <h2>26.12.26（上一轮）：全屏、横屏时图标放大</h2>
+  <div class="item" data-go="landKeys"><b>横屏：五个图标都放大了</b><span>从 30 放大到 38，手指更好点。横过来先是全屏，这里点了「退出全屏」，五个都看得到。</span></div>
+  <div class="item" data-go="onlyAll"><b>全屏：右下角两个也一样大</b><span>平时竖着看的时候不变，那一行放不下更大的。</span></div>
+  <h2>26.12.26（更早）：切到吊线图也有动效</h2>
+  <div class="item" data-go="swap"><b>直系、全族、吊线图来回切</b><span>点一下自己切一遍，也可以自己点标签。去吊线图是缩小，回来是放大，和直系、全族之间一样连着走。吊线图本身没改。</span></div>
+  <h2>26.12.26（更早）：缩放引导、首页布局</h2>
+  <div class="item" data-go="pinch"><b>两根手指缩放的引导</b><span>两根手指往两边拉、往中间收，后面的族谱真的跟着放大缩小。点「知道了」收起；直接用两根手指照着做，也会收起，马上就能缩放。</span></div>
+  <div class="item" data-go="pinch1"><b>从打开小程序开始，从头看一遍</b><span>首页走完，进到族谱，引导自己出来。每个人只出现一次；谱里不到 6 个人时先不出，等人多了再出。</span></div>
+  <div class="item" data-go="splash"><b>首页：标志往上走</b><span>标志和口号上移到天空正中，中间多留了一点空。短屏上小字也不再压到山尖。</span></div>
+  <h2>26.12.26（更早）：你提的几点</h2>
+  <h3>一、长幼顺序，到老十五</h3>
+  <div class="item" data-go="posMany"><b>选他真实排老几</b><span>从老大到老十五。这里哥哥选了老四，下面就写明「我改成老五」。</span></div>
+  <div class="item" data-go="posHole"><b>中间可以空着</b><span>只录了老二、老四两个哥哥，都先叫「哥哥」；把人录全了，自动变成大哥、二哥。</span></div>
+  <div class="item" data-go="posFull"><b>十二个哥哥</b><span>从大哥到十二哥，都叫得对。原来第 11 个以后只写「哥哥」。</span></div>
+  <div class="item" data-go="posFlip"><b>和「哥哥、弟弟」对得上</b><span>点了弟弟又选老大，自动变成哥哥。</span></div>
+  <div class="item" data-go="posKid"><b>加孩子也一样</b><span>选的位置有人了，写明谁往后让。</span></div>
+  <div class="item" data-go="posMe"><b>我自己排老几，在「编辑」里改</b><span>谱里还没有兄弟姐妹时也能先填。</span></div>
+  <h3>二、地址记到村</h3>
+  <div class="item" data-go="areaEdit"><b>「编辑」里有籍贯、现住址</b><span>籍贯默认跟着这本谱，现住址默认空着。</span></div>
+  <div class="item" data-go="areaPick"><b>打开就停在你所在的市</b><span>和进入页是同一个市，不弹授权框。省、市、县、乡镇滚着选，村自己填；家里人填过的，点一下就行。演示里只放了几个省市。</span></div>
+  <div class="item" data-go="areaCard"><b>详情里怎么显示</b></div>
+  <div class="item" data-go="areaSv"><b>立碑登记的「在哪里」也用它</b></div>
+  <h3>三、放大键：全屏，只留族谱</h3>
+  <div class="item" data-go="onlyAll"><b>点右上角第一个键</b><span>谱名、三个标签、底下的族谱、动态、我的都收起来。左上角「退出全屏」。</span></div>
+  <div class="item" data-go="onlyNear"><b>再点一下，放大到我</b></div>
+  <div class="item" data-go="onlyC"><b>吊线图也一样</b></div>
+  <div class="item" data-go="onlyLand"><b>横过来，自动只留族谱</b></div>
+  <h3>四、两根手指放大缩小</h3>
+  <div class="item" data-go="pinch"><b>往两边拉是放大，往中间收是缩小</b><span>空白的地方、卡片上都行，三张图都能用。</span></div>
+  <h3>五、转发给别人</h3>
+  <div class="item" data-go="wx"><b>第 1 步：点右上角「···」</b><span>这是微信自己的菜单，每一页都有，点「发送给朋友」。</span></div>
+  <div class="item" data-go="wxSend"><b>第 2 步：选一个群或一个人</b><span>发出去的固定是这张介绍卡片，不带你家的谱。</span></div>
+  <div class="item" data-go="wxOpen"><b>第 3 步：他点开卡片</b><span>先看到首页，再看示例族谱，右下角「建我家的」。</span></div>
+  <h3>六、生平简介</h3>
+  <div class="item" data-go="bioEdit2"><b>「介绍」改叫「生平简介」</b><span>「编辑」里也能写了，不限字数。</span></div>
+  <div class="item" data-go="bio"><b>很长的先收起来</b><span>点「展开全文」看完。</span></div>
+  <h2>26.12.26（更早）：长幼顺序用下拉框选</h2>
   <div class="item" data-go="posSib"><b>加兄弟姐妹：选老大、老二、老三</b><span>每次都有，头一个哥哥也能选。右边小字写着他比谁大、比谁小。</span></div>
-  <div class="item" data-go="posFlip"><b>哥哥选了老二，自动变成弟弟</b><span>我是老大，排第二的只能是弟弟。两处永远对得上。</span></div>
-  <div class="item" data-go="posKid"><b>加儿子、女儿也是同一个下拉框</b><span>默认最小。填了出生日期会自动排好。头一个孩子没人可比，不出现。</span></div>
   <div class="item" data-go="posKin"><b>给妈妈加兄弟姐妹，也一样</b></div>
   <div class="item" data-go="bro2Edit"><b>选错了，在「编辑」里改</b></div>
-  <h2>26.12.26（上一轮）：新 logo 都换上，拖动更顺</h2>
+  <h2>26.12.26（更早）：新 logo 都换上，拖动更顺</h2>
   <h3>一、新 logo 换到所有地方</h3>
   <div class="item" data-go="shareLogo"><b>发出去的分享卡片</b><span>中间的 logo 顺便放大了一点，字才看得清。</span></div>
   <div class="item" data-go="about"><b>关于我们</b></div>
@@ -66,12 +105,10 @@ a.item{display:block;color:inherit;text-decoration:none}
   <h2>26.12.26（更早）：logo 和两个哥哥</h2>
   <h3>一、logo</h3>
   <div class="item lg3" data-go="logo"><i data-logo></i><p><b>四个字修成一套</b><span>字体没换。「谱」原来右边挤成一团，看着像另一种字体；现在笔画拉开了，四个字粗细、收笔都一样。</span></p></div>
-  <div class="item" data-go="logo"><b>两个孩子都坐着，一左一右</b><span>小男生改回坐着，手撑在印边，两条腿荡来荡去。两人离印边一样远。</span></div>
-  <div class="item" data-go="logo"><b>动作更顺</b><span>腿带着脚，一节跟一节，来回没有停顿。看久一点，两个人会互相看一眼。</span></div>
   <h3>二、两个哥哥，谁大谁小</h3>
   <div class="item" data-go="bro2"><b>加第二个哥哥时，选长幼</b><span>老大、老二、老三里选。填了出生年份，会自动选好。</span></div>
   <div class="item" data-go="bro2Tree"><b>树上写大哥、二哥</b><span>大的在左边。只有一个哥哥，还叫哥哥。姐姐、弟弟、妹妹、伯伯、舅舅也都这样分。</span></div>
-  <div class="item" data-go="bro2Edit"><b>选错了能改</b><span>在「编辑」里改长幼顺序。兄弟姐妹的出生年份都填了，就按年份排，不再问。</span></div>
+  <div class="item" data-go="bro2Edit"><b>选错了能改</b><span>在「编辑」里改长幼顺序。填了出生年份的，按年份排。</span></div>
   <div class="item" data-go="bro2Call"><b>拜年称呼表也分开了</b><span>我叫大哥、大嫂、二哥、二嫂，孩子叫大伯、二伯。</span></div>
   <div class="item" data-go="ciRow"><b>顺带修了：小屏手机上，详情里两栏字贴得太近</b><span>「世代」和「配偶」中间留开了。大屏手机上看不出差别。</span></div>
   <h2>26.12.26（更早）</h2>
@@ -167,7 +204,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="dayNew"><b>新建族谱时填自己</b></div>
   <div class="item" data-go="dayKin"><b>添加亲戚</b></div>
   <h3>三、编辑能用了</h3>
-  <div class="item" data-go="edit"><b>点「编辑」</b><span>姓名、出生日期、是否在世、籍贯、手机号，一页改完。</span></div>
+  <div class="item" data-go="edit"><b>点「编辑」</b><span>姓名、出生日期、长幼顺序、是否在世、籍贯、现住址、手机号、生平简介，一页改完。</span></div>
   <div class="item" data-go="editDead"><b>过世的人：填去世日期</b><span>只记得忌日、不记得哪年，也能存。</span></div>
   <div class="item" data-go="editAsk"><b>改已经认领的人</b><span>姓名和生日要等他本人确认，别的马上生效，会告诉他。</span></div>
   <div class="item" data-go="editMe"><b>改自己</b><span>「我的」右上角的编辑。</span></div>
@@ -279,7 +316,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <h3>十六、新建页上的示例族谱</h3>
   <div class="item" data-go="fresh"><b>还没有族谱的人，打开就看到</b><span>没有底栏，先把自己家的建起来。最下面那行小字是演示用的，正式版没有。</span></div>
   <div class="item" data-go="freshPeek"><b>点开示例：只能看</b><span>系统预设的，人物都是虚构的。能切标签、放大缩小、横过来看；没有加号、拍照、设置、打印。</span></div>
-  <div class="item" data-go="freshCard"><b>点一个人：只看资料</b><span>没有编辑、添加家人、介绍这些。</span></div>
+  <div class="item" data-go="freshCard"><b>点一个人：只看资料</b><span>没有编辑、添加家人、生平简介这些。</span></div>
   <h3>十七、新建族谱：先加谁都行</h3>
   <div class="item" data-go="empty"><b>中间是「我」，四边能先加家人</b><span>和树上的 ＋ 一个样：上面父母，下面子女，左右都是兄弟姐妹、配偶。</span></div>
   <div class="item" data-go="newUp"><b>点上面：直接填爸爸或妈妈</b><span>取消就当没发生，不会留下一本空的。</span></div>
@@ -353,7 +390,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="callC"><b>名字下面选「称呼」</b><span>吊线图也写上我该叫他什么，只在屏幕上看，不印出来。</span></div>
   <div class="item" data-go="yrC"><b>名字下面选「生卒年」</b><span>吊线图用汉字数字。选「自动」时，直系写称呼、全族写生卒年、吊线图不写。</span></div>
   <h3>二十九、点开一个人，给他加家人</h3>
-  <div class="item" data-go="famMe"><b>弹框里只有一行「添加家人」</b><span>右边写着还能加哪几类。出生日期、籍贯、世代、配偶收成了两行，弹框比原来短。</span></div>
+  <div class="item" data-go="famMe"><b>弹框里只有一行「添加家人」</b><span>右边写着还能加哪几类。出生日期、配偶、世代、排行收成了两行，弹框比原来短。</span></div>
   <div class="item" data-go="famPick"><b>点开再选：父母、兄弟姐妹、妻子、子女</b><span>点一行就去填。已经有谁也写在这里，点名字看那个人；已经齐了的那类没有「添加」。</span></div>
   <div class="item" data-go="famAdd"><b>选了妻子</b><span>填名字保存试试：回到「张志明的家人」，新名字标红，可以接着加下一位。</span></div>
   <div class="item" data-go="famWife"><b>媳妇、女婿也一样</b><span>妈妈的父母、兄弟姐妹就是外公外婆、舅舅、姨，算亲戚；加子女就是加进本族。</span></div>
@@ -379,10 +416,10 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="faceOff"><b>关掉头像，只显示名字</b><span>名字变大一点。直系、全族一起生效。</span></div>
   <div class="item" data-go="setMore"><b>开关在设置的「更多」里</b><span>默认打开。</span></div>
   <h3>三十三、右上角两个键合成一个</h3>
-  <div class="item" data-go="big"><b>正看着近处：键是四个角</b><span>点它，缩小到整张图，键变成「定位」。</span></div>
+  <div class="item" data-go="big"><b>正看着近处：键是四个角</b><span>点它，全屏看整张图，键变成「定位」。</span></div>
   <div class="item" data-go="fitF"><b>正看着整张图：键是「定位」</b><span>点它，放大到父母、我和配偶、子女，键又变回四个角。用两根手指缩放，键也会跟着变。</span></div>
   <div class="item" data-go="tabMe"><b>切标签时按钮不再闪</b><span>在「全族」和「直系」之间来回点。原来切过去会先闪一下另一个图标，现在直接就是对的。</span></div>
-  <div class="item" data-go="fitA"><b>全族一样</b><span>现在是整张图，点「定位」放大到我。</span></div>
+  <div class="item" data-go="fitA"><b>全族一样</b><span>现在是整张图，点「定位」全屏放大到我。</span></div>
   <div class="item" data-go="openC"><b>吊线图一样</b><span>不会跳到别的标签。</span></div>
   <h3>三十四、生日、忌日分成两个功能</h3>
   <div class="item" data-go="feed"><b>动态：各是一张卡片</b><span>各有各的「提醒我」，打开一个不影响另一个。最近没有的那张不显示。</span></div>
@@ -425,9 +462,9 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="kinAunt"><b>录姑姑的小家庭</b><span>点开姑姑 →「添加家人」，选丈夫或子女。</span></div>
   <div class="item" data-go="kinMom"><b>录舅舅、姨</b><span>点开妈妈 →「添加家人」，选父母或兄弟姐妹。</span></div>
   <div class="item" data-go="kinDeep"><b>想录几层就录几层</b><span>这里是舅舅的儿子王磊，继续加他的妻子、孩子，再往下也一样。</span></div>
-  <h3>文字介绍</h3>
-  <div class="item" data-go="bio"><b>介绍不限字数</b><span>很长的先收起来，点「展开全文」看完。</span></div>
-  <div class="item" data-go="bioEdit"><b>写介绍</b><span>想写多长写多长。</span></div>
+  <h3>生平简介</h3>
+  <div class="item" data-go="bio"><b>不限字数</b><span>很长的先收起来，点「展开全文」看完。</span></div>
+  <div class="item" data-go="bioEdit"><b>写生平简介</b><span>想写多长写多长。</span></div>
   <h3>导出和打印</h3>
   <div class="item" data-go="outKey"><b>入口在右下角</b><span>和右上角的图标一样大。直系、全族、吊线图都有，原来的两个入口去掉了。</span></div>
   <div class="item" data-go="bk1"><b>做书第一步：选内容</b><span>大部分自动排好。谱序、家训这些自己写，没写就不印。</span></div>
@@ -447,7 +484,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="upPick"><b>点上边的 ＋，可以选父亲或母亲</b><span>先加哪位都行。加完一位，上边的 ＋ 就收掉。</span></div>
   <div class="item" data-go="upMom"><b>先加了母亲：给父亲留个位置</b><span>母亲旁边自动有一张「待补」的父亲卡片，点它补名字。</span></div>
   <div class="item" data-go="firstLeft"><b>还没有父亲，也能先加兄弟姐妹</b><span>加完后，上面自动给父亲留一张「待补」的卡片，点它就能补名字。</span></div>
-  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>已经有孩子时多一行「长幼顺序」，默认最小；选了出生日期会自动排好。</span></div>
+  <div class="item" data-go="order"><b>从父亲下边加兄弟姐妹，能选长幼</b><span>有一行「长幼顺序」，默认最小；选了出生日期会自动排好。</span></div>
   <div class="item" data-go="hideDau"><b>女儿和女婿，下边也有 ＋</b><span>中间是姑姑张建芳一家，＋ 在两人正中间，加的孩子算亲戚，不计入族谱人数。</span></div>
   <div class="item" data-go="added"><b>「已添加」提示往下挪</b><span>落在三个标签的下面，不再遮住标签。真去加一个人，画面会让开，也不会盖住刚加的人。</span></div>
   <div class="item" data-go="empty"><b>从零开始建谱</b><span>先加自己或家人都行，加完就是一棵树，点四边的 ＋ 往外长。建好的谱，点最上面的谱名能切换。</span></div>
@@ -489,6 +526,7 @@ a.item{display:block;color:inherit;text-decoration:none}
 <script src="logo.js"></script>
 <script src="app.js"></script>
 <script src="date.js"></script>
+<script src="area.js"></script>
 <script src="edit.js"></script>
 <script src="bainian.js"></script>
 <script src="book.js"></script>

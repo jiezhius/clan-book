@@ -1,34 +1,39 @@
-// 编辑、删除、邀请认领。引用顺序：hant → app → date → edit → bainian → book，几个脚本共用顶层的名字（byId、ACT、show……都在 app.js）。
+// 编辑、删除、邀请认领。引用顺序：hant → app → date → area → edit → bainian → book，几个脚本共用顶层的名字（byId、ACT、show……都在 app.js）。
 
 // ---------- 编辑一个人 ----------
 // 谁都能改谁。改的是已经认领的人：姓名、生日要等他本人确认，别的马上生效
-const ED = { id: '', from: '', name: '', dead: false, pos: null, place: '', tel: '', b: {}, e: {}, again: () => drawEdit() }; // from：me = 从「我的」点进来的，day = 在详情里点了日期。b、e：出生、去世的日期
-const homeOf = p => p.place ?? (p.added ? '' : BOOK.place); // 籍贯：自己填了的用自己的，没填过的跟着这本谱
+const ED = { id: '', from: '', name: '', dead: false, pos: null, place: '', live: '', bio: '', tel: '', b: {}, e: {}, again: () => drawEdit() }; // from：me = 从「我的」点进来的，day = 在详情里点了日期。b、e：出生、去世的日期
+const homeOf = p => p.place ?? (p.added && !isBlood(p) ? '' : BOOK.place || byId[ME].place || ''); // 籍贯：自己填了的用自己的，没填过的跟着这本谱；嫁进来的、女婿有自己的籍贯，不跟
+const same = (a, b) => JSON.stringify(a || '') === JSON.stringify(b || '');
 const tell = p => claimed(p) && !p.me ? `，会告诉${p.name}` : '';
 const need = p => claimed(p) && !p.me; // 改姓名、生日要等本人确认
 ACT.edit = a => { const [id, from = ''] = a.split(':'), p = byId[id]; AD.gift = false;
-  Object.assign(ED, { id, from, name: p.name, dead: !!p.d, pos: null, place: homeOf(p) || '', tel: p.phone || '', b: dayOf(p.b, p.bd, p.bl), e: dayOf(p.d, p.dd, p.dl) }); drawEdit(); if (from === 'day') $('#sheet .dayf').scrollIntoView({ block: 'center' }); };
-const keepEd = () => { keepTel(); ED.name = val('fName'); if ($('#edPlace')) ED.place = val('edPlace'); };
+  Object.assign(ED, { id, from, name: p.name, dead: !!p.d, pos: null, place: homeOf(p) || '', live: p.live || '', bio: p.bio || '', tel: p.phone || '', b: dayOf(p.b, p.bd, p.bl), e: dayOf(p.d, p.dd, p.dl) }); drawEdit(); if (from === 'day') $('#sheet .dayf').scrollIntoView({ block: 'center' }); };
+const keepEd = () => { keepTel(); ED.name = val('fName'); if ($('#edBio')) ED.bio = val('edBio'); };
 ACT.edDead = v => { keepEd(); ED.dead = v === '1'; drawEdit(); };
-const orderRow = p => { const ks = posIn(ED).ks; return ks.length && (!p.b || ks.some(k => !k.b)) ? posField(ED, ED.b.y) : ''; }; // 年份都知道的，长幼按年份排，不用问
+const orderRow = p => isBlood(p) || p.rp ? posField(ED) : ''; // 嫁进来的、女婿，在自己家排老几，这本谱里不问
 function drawEdit() {
-  const p = byId[ED.id], me = own(p), only = !!BOOK.gift, by = byId[BOOK.by]; FM = ED; // only：帮别人建的，只有姓名
+  const p = byId[ED.id], me = own(p), only = !!BOOK.gift, by = byId[BOOK.by], hid = need(p) && p.priv; FM = ED; // only：帮别人建的，只有姓名
   show(title(me ? '编辑我的资料' : `编辑${esc(p.name)}`, need(p) && !ED.dead ? `姓名和生日，要等${ta(p)}本人确认才改` : '')
     + field('姓名', input('fName', ED.name, '请输入姓名', 'maxlength="6"')) + (only ? orderRow(p) : '')
     + (only ? '' : (need(p) && p.priv ? field('出生日期', '<div class="shut">本人没公开</div>') : dayRow('b', '出生日期')) + orderRow(p)
       + (me ? '' : field('是否在世', chips('edDead', [['0', '在世'], ['1', '已故']], ED.dead ? '1' : '0'))) + (ED.dead ? dayRow('e', '去世日期') : '')
-      + (p.rel ? '' : field('籍贯（可以不填）', input('edPlace', ED.place, '例如 山东潍坊', 'maxlength="12"')))
-      + (me || p.claimed ? '' : telRow(ED, p.rel ? '填了的话，在详情里点一下就能拨号' : '填了的话，本人用这个手机号登录就能直接认领')))
+      + (p.rel ? '' : areaRow('place', '籍贯（可以不填）')) + (ED.dead ? '' : hid ? p.live ? field('现住址', '<div class="shut">本人没公开</div>') : '' : areaRow('live', '现住址（可以不填）'))
+      + (me || p.claimed ? '' : telRow(ED, p.rel ? '填了的话，在详情里点一下就能拨号' : '填了的话，本人用这个手机号登录就能直接认领'))
+      + field('生平简介（可以不填）', `<textarea id="edBio" rows="3" placeholder="经历、性格、做过的事，写多长都行">${esc(ED.bio)}</textarea>`))
     + (p.me ? '' : maker() ? `<div class="alt" data-act="del:${p.id}">删除${esc(p.name)} ›</div>` : `<div class="note mid">加错了要删，请找建谱的${esc(by.name)}</div>`)
     + btns(['取消', ED.from === 'me' ? 'close' : 'who:' + p.id], ['保存', 'edSave', 1]));
 }
+const brief = t => t && t.length > 14 ? t.slice(0, 14) + '……' : t || ''; // 记录里只写开头几个字
 const log1 = o => { (BOOK.hist = BOOK.hist || []).unshift({ day: today(), by: ME, ...o }); }; // 每一笔都记进修改记录，today 在 book.js，back 是退回去的办法
 const fresh = () => { C.render(); if (!byId[A.focusId]) { A.reset(); A.inited = tab === 'tree' && cur === 'A'; } else treeSync(); updateNav(); if (tab === 'me') renderMe(); if (tab === 'feed') renderFeed(); };
 // 在兄弟姐妹里挪到第 i 个
 const placeKid = (p, i) => { const ks = sibsOf(p).filter(k => k !== p); if (!ks.length) return;
   if (p.father) { P.splice(P.indexOf(p), 1); P.splice(ks[i] ? P.indexOf(ks[i]) : P.indexOf(ks[ks.length - 1]) + 1, 0, p); } else byId[p.rp].rk = [...ks.slice(0, i), p, ...ks.slice(i)].map(k => k.id); };
 // 改了出生年份：在兄弟姐妹里重新排一下先后
-const resort = p => { if (!p.b) return; const ks = sibsOf(p).filter(k => k !== p), i = ks.findIndex(k => k.b > p.b); placeKid(p, i < 0 ? ks.length : i); };
+const resort = p => { if (!p.b) return; const ks = sibsOf(p).filter(k => k !== p), i = ks.findIndex(k => k.b > p.b); const j = i < 0 ? ks.length : i, all = sibsOf(p);
+  if (j !== all.indexOf(p)) { const ns = nthsOf(all); all.forEach((k, n) => { if (k === p || ns[n] === (ns[n - 1] || 0) + 1) k.nth = undefined; }); } // 改年份挪了位置：他自己选过的老几不算了，别人本来一个挨一个的重新数，不留空位
+  placeKid(p, j); };
 const kinNow = p => p.me ? '' : p.rel ? byId[p.rp] ? kidCall(byId[p.rp], p) : '' : isBlood(p) ? kin(p) : '';
 // f 改了年份或长幼：我叫他们的称呼分大小的（哥哥弟弟、堂哥堂弟、伯伯叔叔），变了的跟着改
 const recall = f => { const ps = [...P, ...REL].filter(isHost), was = ps.map(kinNow); f();
@@ -43,13 +48,15 @@ ACT.edSave = () => {
   const wait = [], diff = (o, what, ask, from, to) => { const old = {}; let n = 0; for (const k in o) { old[k] = p[k]; if (JSON.stringify(p[k]) !== JSON.stringify(o[k])) n++; } if (!n) return false;
     if (ask) { wait.push(what); return false; }
     Object.assign(p, o); log1({ who: p.id, what, from, to, back: () => recall(() => { Object.assign(p, old); if ('b' in old) resort(p); }) }); return true; };
-  const ask = need(p) && !ED.dead, y0 = p.b, i0 = posIn(ED).near, n0 = p.name, sec = !p.d && !ED.dead && !p.me; // 在世的人，记录里不写生日
+  const ask = need(p) && !ED.dead, y0 = p.b, i0 = posIn(ED).near, r0 = nthNo(p), n0 = p.name, sec = !p.d && !ED.dead && !p.me; // 在世的人，记录里不写生日
   diff({ name: ED.name }, '姓名', ask, esc(p.name), esc(ED.name));
   recall(() => { diff(birth, '出生日期', ask, sec ? '**** 年 ** 月 ** 日' : txt(p, 'b'), sec ? '**** 年 ** 月 ** 日' : txt(birth, 'b'));
     if (p.b !== y0) resort(p);
-    if (ED.pos !== null && ED.pos !== posIn(ED).near) { log1({ who: p.id, what: '长幼顺序', from: posName(i0), to: posName(ED.pos), back: () => recall(() => placeKid(p, i0)) }); placeKid(p, ED.pos); } });
+    if (ED.pos !== null && ED.pos !== r0) { const i = kidPos(ED, +ED.b.y), was = p.nth; log1({ who: p.id, what: '长幼顺序', from: r0 ? posName(r0) : '（空）', to: posName(ED.pos), back: () => recall(() => { p.nth = was; placeKid(p, i0); }) }); p.nth = ED.pos; placeKid(p, i); } });
   diff(death, ED.dead ? '去世日期' : '在世情况', false, p.d ? txt(p, 'd') === '（空）' ? '已故' : txt(p, 'd') : '在世', ED.dead ? txt(death, 'd') === '（空）' ? '已故' : txt(death, 'd') : '在世');
-  if (!only && !p.rel && ED.place !== (homeOf(p) || '')) diff({ place: ED.place }, '籍贯', false, esc(homeOf(p)) || '（空）', esc(ED.place) || '（空）');
+  if (!only && !p.rel && !same(ED.place, homeOf(p))) diff({ place: ED.place }, '籍贯', false, esc(areaText(homeOf(p))) || '（空）', esc(areaText(ED.place)) || '（空）');
+  if (!only && !hid && !ED.dead && !same(ED.live, p.live)) diff({ live: ED.live || undefined }, '现住址', false, esc(areaCity(p.live)) || '（空）', esc(areaCity(ED.live)) || '（空）');
+  if (!only && ED.bio !== (p.bio || '')) diff({ bio: ED.bio }, '生平简介', false, esc(brief(p.bio)) || '（空）', esc(brief(ED.bio)) || '（空）');
   if (!only && !p.claimed && !p.me && !ED.dead) diff({ phone: telOf(ED) || undefined }, '手机号', false, mask(p.phone), mask(telOf(ED)));
   if (p.name !== n0 && isBlood(p) && surOf(n0) === BOOK.sur && !P.some(x => x !== p && !x.blank && isBlood(x) && surOf(x.name) === BOOK.sur)) BOOK.sur = surOf(p.name); // 只有他姓这个：谱名跟着改
   if (wait.length) p.wait = wait.join('、'); fresh();
@@ -130,6 +137,7 @@ const keepP = f => mine(() => { const a = [...P], r = [...REL], o = new Map([...
 const toBottom = () => { const b = $('#sheet .sbody'); b.scrollTop = b.scrollHeight; };
 Object.assign(SCENE, {
   dayAdd: mine(() => { openAdd(ME, 'down'); ACT.addRel('son'); }), dayPick: mine(() => { openAdd(ME, 'down'); ACT.addRel('son'); ACT.dayPick('b'); }), dayLun: keepP(() => { ACT.edit('p5'); ACT.dayPick('b'); }), dayDead: keepP(() => { ACT.edit('p2'); toBottom(); ACT.dayPick('e'); }), dayMe: inMe(() => { ACT.edit(ME + ':me'); ACT.dayPick('b'); }), dayNew: () => { SCENE.fresh(); ACT.newMe(); ACT.addRel('m'); ACT.dayPick('b'); }, dayKin: mine(() => { ACT.kinAdd('r1:kid'); ACT.dayPick('b'); }),
+  areaMove: mine(() => { ACT.edit('p6'); toArea(); ACT.areaPick('place'); }), areaKeep: keepP(() => { byId.p6.live = ['山东省', '青岛市', '崂山区', '王哥庄街道', '']; openSheet('p6'); }),
   edit: keepP(() => ACT.edit('p5')), editDead: keepP(() => { ACT.edit('p2'); toBottom(); }), editAsk: keepP(() => ACT.edit('p9')), editMe: keepP(() => { setTab('me'); ACT.edit(ME + ':me'); }), lunCard: mine(() => openSheet('p2')), lunFeed: () => setTab('feed'),
   delRow: keepP(() => { ACT.edit('p12'); toBottom(); }), del: keepP(() => ACT.del('p12')), delNo: keepP(() => { ACT.edit('p5'); toBottom(); ACT.del('p5'); }), delHist: keepP(() => { ACT.delGo('p12'); openHistory(); }), delXu: inTree(() => { useBook('xu'); ACT.edit('x9'); toBottom(); }),
   invite: mine(() => ACT.invite('p5')), inviteAll: mine(() => ACT.inviteAll()), joinSee: mine(() => ACT.join('p5')), joinYes: mine(() => { ACT.join('p5'); ACT.joinYes(); }), joinTake: mine(() => { ACT.join('p5'); ACT.joinTake(); }), joinWife: mine(() => { ACT.join('s10'); ACT.joinTake(); }), joinWho: mine(() => ACT.join('')), joinLook: mine(() => { ACT.join(''); ACT.joinLook(); }),
