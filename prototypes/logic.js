@@ -46,6 +46,10 @@ const LOGIC = (() => {
     const rows = famRows(p), has = k => rows.find(r => r.t === k), par = has('父母') || has('娘家') || has('父母家');
     const kid = isKid(p), gap = (r, k) => { if (!r) bad.push(`${n}：${k}没有，也加不了`); };
     gap(par, '父母'); if (!has('娘家') && !has('父母家')) gap(has('兄弟姐妹'), '兄弟姐妹'); if (!kid) { gap(has(mateName(p)) || partnerOf(p), '配偶'); gap(has('子女'), '子女'); }
+    const ac = acKinds(p), mate = acMate(p), show = acMine(p).length; // 账本：过世的才有白事，有配偶的才有结婚，夫妻是同一本；不该看到的人看不到
+    if (!p.rel && ac.includes('gone') !== !!p.d) bad.push(`${n}的白事账本不对`); if (!p.rel && mate && !mate.rel && (!ac.includes('wed') || acKey(p, 'wed') !== acKey(mate, 'wed'))) bad.push(`${n}和配偶的结婚账本不是同一本`);
+    if (!!s.querySelector('[data-act^="acct:"]') !== !!show) bad.push(`${n}的账本${show ? '没显示' : '不该显示'}`);
+    if (p.id !== ME && sibsOf(byId[ME]).includes(p) && s.querySelector('[data-act^="acct:"]')) bad.push(`${n}是兄弟姐妹，不该看到账本`);
     closeSheet(); return bad;
   }
   // 树和吊线图：画得出来，看得见的人不叠在一起
@@ -131,7 +135,7 @@ const LOGIC = (() => {
     '不是一家人，标别人已故 → 不生效，等他家里人': () => keepAll(() => { useBook('xu'); const p = P.find(x => claimed(x) && !x.me && !near(x)); if (!p) throw Error('没找到合适的人'); const n = p.name; ACT.edit(p.id); btn('edDead:1'); $('#fName').value = n + '错'; go1(); if (p.d || p.name !== n) throw Error('还没人点头就改了'); if (!/家里人确认/.test($('#sheet').innerText)) throw Error('没写在等谁'); }),
     '改了认领过的人的姓名生日 → 等他本人': () => keepAll(() => { const p = byId.p9, n = p.name, b = p.b; ACT.edit(p.id); $('#fName').value = n + '错'; keepEd(); ED.b = dayOf(b - 1); go1(); if (p.name !== n || p.b !== b) throw Error('没等他确认就改了'); if (!/本人确认/.test($('#sheet').innerText)) throw Error('没写在等谁'); }),
     '同一个人录了两遍 → 加之前先问': () => keepAll(() => { const n = people().length; openAdd('p1', 'down'); btn('addRel:son'); $('#fName').value = byId.p2.name; go1(); if (people().length !== n) throw Error('没问就加了'); btn('who:p2'); if (!$('#sheet').innerText.includes(byId.p2.name)) throw Error('没打开原来那位'); }),
-    '认领错了 → 建谱的人退回，能重新邀请': () => keepAll(() => { openSheet('p9'); btn('unclaim:'); btn('unclaimGo:'); if (byId.p9.claimed) throw Error('没退回'); btn('invite:'); }),
+    '认领错了 → 建谱的人退回，能重新邀请': () => keepAll(() => { openSheet('p9'); btn('edit:'); btn('unclaim:'); btn('unclaimGo:'); if (byId.p9.claimed) throw Error('没退回'); btn('invite:'); }),
     '孩子比父母还大 → 拦下，说清楚是跟谁对不上': () => keepAll(() => { const n = people().length; openAdd('p5', 'down'); btn('addRel:son'); $('#fName').value += '大'; AD.b = dayOf(byId.p5.b - 3); go1(); if (people().length !== n) throw Error('没拦住'); if (!$('#toast').textContent.includes(byId.p5.name)) throw Error('没说跟谁对不上'); }),
   };
   const fixes = () => Object.entries(FIXES).map(([t, f]) => { try { clear(); f(); const b = rules(); return [t, b.length ? b[0] : '']; } catch (e) { return [t, e.message]; } finally { clear(); useBook('zhang'); Object.keys(BOOKS).forEach(k => { if (!['zhang', 'xu'].includes(k)) delete BOOKS[k]; }); } });

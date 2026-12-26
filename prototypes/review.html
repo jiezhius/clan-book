@@ -44,14 +44,44 @@ a.item{display:block;color:inherit;text-decoration:none}
 <div class="panel">
   <h1>demo 验收页</h1>
   <div class="sub">示例数据：虚构的张家五代 25 人，"我" 是第四世张志远。</div>
-  <h2>★ 26.12.26（本轮）：整体复盘，我自己查出来、自己改的</h2>
+  <h2>★ 26.12.26（本轮）：账本的图标，多本账本好切换</h2>
+  <div class="item" data-go="cardUp"><b>在世的人：账本 + 打电话</b><span>电话改回原样；账本跟它一样，红底白线条，本子上一把锁。</span></div>
+  <div class="item" data-go="ciRow"><b>过世的人：账本 + 祠堂，都不要底色（刚改的）</b><span>还是那本带锁的册子，颜色跟着祠堂走：封面是屋顶的颜色，书脊是柱子的红。</span></div>
+  <div class="item" data-go="acGone"><b>一个人有几本账：点进去，最上面切换</b><span>张永福有两本：结婚的还没记，白事的 8 笔。先打开最近的、记过的那本。</span></div>
+  <div class="item" data-go="ciMe"><b>「我的」里的祠堂</b><span>屋顶、柱子、门，跟树上是同一座，这一页都是线条的，它也用线条。</span></div>
+  <h2>26.12.26：个人详情重新排过</h2>
+  <div class="item" data-go="cardUp"><b>点开一个人，一屏看完</b><span>张建军以前要往下滑才看得到账本和简介，现在全露出来，弹框还是六成多高。</span></div>
+  <div class="item" data-go="acRow"><b>账本放到右上角</b><span>本子上有一把锁，写着「私密账本」。自己看自己，没有打电话那个键。</span></div>
+  <div class="item" data-go="ciRow"><b>过世的人，右上角是账本和祠堂</b><span>墓地和立碑修墓并成一行，都还在。</span></div>
+  <div class="item" data-go="kidCard"><b>孩子的详情</b><span>没有配偶这一格，手机号补到那个位置。</span></div>
+  <div class="item" data-go="mateBook"><b>我的配偶</b><span>多一行「许氏族谱」，也放得下。</span></div>
+  <div class="item" data-go="cardFar"><b>堂哥：没公开、没开放拨号的</b><span>账本看不到，右上角就空着，不放灰的键。</span></div>
+  <div class="item" data-go="cardOut"><b>「不是他本人认领的？」收进了编辑</b><span>一年用不到一次，放在「编辑」最下面，和「删除」挨着。</span></div>
+  <h2>26.12.26：每个人的账本</h2>
+  <h3>一、只有直系亲属能看</h3>
+  <div class="item" data-go="acTip"><b>第一次进账本，专门提醒</b><span>能看的、不能看的都列清楚，点「知道了」就行，以后不再弹。</span></div>
+  <div class="item" data-go="acWed"><b>以后每次进来，最上面都写着</b><span>不用往下翻，一进来就看得到。</span></div>
+  <div class="item" data-go="acBro"><b>兄弟姐妹看不到</b><span>现在是张建国在看，点开的是亲弟弟张建军，右上角没有「私密账本」。建谱的人也一样。</span></div>
+  <h3>二、谁有哪一本</h3>
+  <div class="item" data-go="acWife"><b>结婚：夫妻两个共用一本</b><span>点张志远、点许静，进的是同一本，不用记两遍。许静娘家收的礼，记在许氏那本里。</span></div>
+  <div class="item" data-go="acKid"><b>出生：挂在孩子身上</b><span>没成年的都有。长大以后，记过的一直留着，没记过的就不再显示。</span></div>
+  <div class="item" data-go="acGone"><b>白事：过世的人才有</b><span>这一本不用红色。他结过婚，所以上面能切换「结婚」和「白事」。</span></div>
+  <div class="item" data-go="acNone"><b>还没记过的</b><span>一句话说清楚怎么记，底下两个大按钮。</span></div>
+  <h3>三、拍照记账</h3>
+  <div class="item" data-go="acScan"><b>拍下礼簿，自动认字</b><span>等两秒看它走完，自己进到核对。demo 里认字是模拟的；你传自己的照片，认出来的也是示例。</span></div>
+  <div class="item" data-go="acChk"><b>对着照片核对</b><span>点哪一行，照片上那一列就亮；字小看不清，点照片放大。看不清的标红，不点一下看过，记不上去；前面已经记过的，先不重复记。</span></div>
+  <div class="item" data-go="acWait"><b>核对到一半关掉，也不会丢</b><span>照片和认出来的都留着，账本上有一行红字，点了接着核对。</span></div>
+  <h3>四、手工记和改</h3>
+  <div class="item" data-go="acNew"><b>一笔接一笔地记</b><span>点「记上」不关，直接记下一笔。送东西没送钱的，写在备注里。</span></div>
+  <div class="item" data-go="acFix"><b>记错了能改能删</b><span>点那一笔就行，删之前再问一遍。</span></div>
+  <h2>26.12.26（上一轮）：整体复盘，我自己查出来、自己改的</h2>
   <h3>一、你提的</h3>
   <div class="item lg3" data-go="logo"><i data-logo></i><p><b>口号跟着往上挪了一点</b><span>印章压低以后空出来的那几个像素补上了。最矮的手机上，印顶到了右上角胶囊的高度，也往下让开了。点开会停住。</span></p></div>
   <div class="item" data-go="about"><b>关于我们：印章放到最上面</b><span>以前压在最底下一行小字里，要滑到底才看得到。现在一打开就是它，整页也不用再滑。</span></div>
   <div class="item" data-go="splash"><b>首页点一下就进</b><span>首页只有竖屏，横屏的样式都删了。3.5 秒不想等的，点一下马上进族谱。</span></div>
   <div class="item" data-go="joinOne"><b>只有 1 个家庭、1 个人，也照样显示</b><span>数字从第一天起就实时显示，多小都不藏。这一条停在 1，方便你看。</span></div>
   <h3>二、添加和详情：填错了，都有路改回来</h3>
-  <a class="item" href="logic.html" target="_blank"><b>逻辑检查：打开就自己点 ›</b><span>像一个乱点的用户，加人、补名字、编辑、删除、恢复随便来，每一步查 12 条规矩；16 种填错，每种都走一遍改回来的路。大约半分钟出结果。</span></a>
+  <a class="item" href="logic.html" target="_blank"><b>逻辑检查：打开就自己点 ›</b><span>像一个乱点的用户，加人、补名字、编辑、删除、恢复随便来，每一步查 13 条规矩；16 种填错，每种都走一遍改回来的路。大约半分钟出结果。</span></a>
   <div class="item" data-go="sexMe"><b>性别选错了，能改</b><span>以前自己的性别选错，没有任何地方能改，也删不掉自己。现在编辑里有一行；录了配偶、子女以后就不问了。</span></div>
   <div class="item" data-go="yearStop"><b>孩子比父母还大，会拦下</b><span>写清楚是跟谁对不上。父母去世以后才出生的、没成年就有配偶的，也一样。</span></div>
   <div class="item" data-go="twinAsk"><b>同一个人录了两遍，先问一句</b><span>几个家人一起录，最容易重复。真是同名的，点「只是同名」接着加。</span></div>
@@ -65,7 +95,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="feedAll"><b>动态里不再有一串星号</b><span>以前写「** 月 ** 日」，看了也没用。现在就写「生日快到了」，点名字看得到日期。</span></div>
   <div class="item" data-go="meAll"><b>开关、小按钮更好点</b><span>提醒的三个选项高了一点；开关和小按钮样子不变，手指点得到的范围大了一圈。</span></div>
   <div class="item" data-go="waiSet"><b>打开弹框，底下不再露白</b><span>矮一点的窗口里，弹框自动滚到某一行时，会把整个手机往上推。</span></div>
-  <h2>26.12.26（上一轮）：跑测试查出来的，都修好了</h2>
+  <h2>26.12.26（更早）：跑测试查出来的，都修好了</h2>
   <div class="item" data-go="areaMove"><b>换了市或乡镇，旧村名跟着清掉</b><span>把「潍坊」滚到「青岛」看看。以前「张家庄」还留在下面，点确定会被拦住。滚回原来的乡镇，村名自己回来。</span></div>
   <div class="item" data-go="posYear"><b>改了出生年份，兄弟几个重新数</b><span>李强从 1958 年改成 1963 年，从大哥变成二哥，李刚接着当大哥，中间不会空出一个。</span></div>
   <div class="item" data-go="pinch1"><b>引导收起以后，灯笼上的字还看得到</b><span>第一次打开时，「拜年怎么叫」以前在引导盖着的时候就收走了，现在等引导收起再数 3 秒。</span></div>
@@ -131,7 +161,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="bro2Tree"><b>树上写大哥、二哥</b><span>大的在左边。只有一个哥哥，还叫哥哥。姐姐、弟弟、妹妹、伯伯、舅舅也都这样分。</span></div>
   <div class="item" data-go="bro2Edit"><b>选错了能改</b><span>在「编辑」里改长幼顺序。填了出生年份的，按年份排。</span></div>
   <div class="item" data-go="bro2Call"><b>拜年称呼表也分开了</b><span>我叫大哥、大嫂、二哥、二嫂，孩子叫大伯、二伯。</span></div>
-  <div class="item" data-go="ciRow"><b>顺带修了：小屏手机上，详情里两栏字贴得太近</b><span>「世代」和「配偶」中间留开了。大屏手机上看不出差别。</span></div>
+  <div class="item" data-go="ciRow"><b>顺带修了：小屏手机上，详情里两栏字贴得太近</b><span>左右两栏中间留开了。大屏手机上看不出差别。</span></div>
   <h2>26.12.26（更早）</h2>
   <h3>一、祠堂要有家里人开启</h3>
   <div class="item" data-go="ciNone"><b>没人开启的，小祠堂是灰的</b><span>看张秀英、赵国栋是灰的，左边张永禄已经有人开启，是彩色。人刚过世、新建的谱，一开始都是灰的。</span></div>
@@ -193,7 +223,7 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="hallP"><b>点进去：一家一个祠堂</b><span>先供着你点的那位，下面按辈分换人，看谁上过多少次香。</span></div>
   <div class="item" data-go="hallGive"><b>义捐：全家一本账</b><span>谁捐了多少、用在哪。</span></div>
   <div class="item" data-go="giveNew"><b>记一笔</b><span>只记账，不收钱。</span></div>
-  <div class="item" data-go="ciRow"><b>详情里也有「祠堂」一行</b><span>卡片上的图标小，老人不一定点得准。</span></div>
+  <div class="item" data-go="ciRow"><b>详情右上角也有「祠堂」</b><span>卡片上的图标小，老人不一定点得准。</span></div>
   <div class="item" data-go="ciMe"><b>「我的」里也能进</b></div>
   <div class="item" data-go="hallSet"><b>设置：祠堂里，从你往上显示几代</b><span>五代、八代、十代、全部，默认五代。</span></div>
   <div class="item" data-go="hallDeep"><b>家里有八代人时，默认只显示五代</b><span>更早的提示一行，点一下去设置。</span></div>
@@ -246,11 +276,11 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="joinWho"><b>点「不是我」，或者从家族群点进来</b><span>点一下自己的名字。</span></div>
   <div class="item" data-go="joinLook"><b>先看看</b><span>不登录也能看整棵树，下面留着「选自己是谁」。</span></div>
   <h3>六、认领错了能退回</h3>
-  <div class="item" data-go="unclaimFeed"><b>有人认领，动态里会写</b><span>时间右边有「不是本人？」，只有建谱的人看得到。详情里也有。</span></div>
+  <div class="item" data-go="unclaimFeed"><b>有人认领，动态里会写</b><span>时间右边有「不是本人？」，只有建谱的人看得到。「编辑」最下面也有。</span></div>
   <div class="item" data-go="unclaim"><b>先问一遍</b></div>
   <div class="item" data-go="unclaimed"><b>退回以后，能重新邀请</b></div>
   <h3>七、未成年不邀请，显示设置收短</h3>
-  <div class="item" data-go="kidCard"><b>孩子的详情</b><span>写「未成年，不用认领」，没有邀请；「我的」里的未认领人数也不算他们。</span></div>
+  <div class="item" data-go="kidCard"><b>孩子的详情</b><span>写「未成年」，没有邀请；「我的」里的未认领人数也不算他们。</span></div>
   <div class="item" data-go="Aset"><b>外面只留四样</b><span>背景、名字下面、亲戚、兄弟排序。</span></div>
   <div class="item" data-go="setMore"><b>其他的点「更多」</b><span>头像、配偶、女儿、字体这些。</span></div>
   <h2>26.12.24</h2>
@@ -524,9 +554,9 @@ a.item{display:block;color:inherit;text-decoration:none}
   <div class="item" data-go="pages"><b>对着老谱录入</b><span>选一页点「对着它录入」，回到树上，这页一直挂在下面，边看边加。</span></div>
   <div class="item" data-go="meCam"><b>「我的」去掉老谱拍照</b><span>首页右上角的相机就是它，不用放两处。</span></div>
   <h3>详情卡和墓地</h3>
-  <div class="item" data-go="sheet"><b>详情卡：出生日期、拨号</b><span>大伯：出生日期直接显示，手机号打码，点名字右边的电话拨号。</span></div>
+  <div class="item" data-go="sheet"><b>详情卡：出生日期、拨号</b><span>大伯：出生日期直接显示，手机号打码，点右上角的「打电话」拨号。</span></div>
   <div class="item" data-go="priv"><b>详情卡：本人没公开</b><span>堂哥关掉了公开，出生日期不显示，也不能拨号。</span></div>
-  <div class="item" data-go="dead"><b>已故的人详情卡</b><span>多了「墓地」一行，立碑修墓只在最下面一行。</span></div>
+  <div class="item" data-go="dead"><b>已故的人详情卡</b><span>墓地、立碑修墓并排一行。</span></div>
   <div class="item" data-go="grave"><b>墓地</b><span>地图、怎么走、坐向罗盘、现场照片。只记坐向，不写吉凶。</span></div>
   <div class="item" data-go="graveNew"><b>记录墓地</b><span>在地图上点一下就选好位置。</span></div>
   <div class="item" data-go="serve"><b>立碑修墓登记</b><span>只登记，信息交给商家去联系。不勾同意交不了。</span></div>
@@ -554,6 +584,7 @@ a.item{display:block;color:inherit;text-decoration:none}
 <script src="xing.js"></script>
 <script src="citang.js"></script>
 <script src="share.js"></script>
+<script src="acct.js"></script>
 <script>
 logoIn();
 // 窄屏时清单在手机上面：点一条就滚到手机，左上角「↑ 清单」回来

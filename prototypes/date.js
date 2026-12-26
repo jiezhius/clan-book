@@ -57,6 +57,7 @@ const dpOpts = { // 每一栏能选什么：[存的值, 显示的字]。闰月�
     return [...Array(n).keys()].map(i => [String(i + 1), o.l ? LD[i] : `${i + 1} 日`]); },
 };
 function guessY(k) { // 还没填过：从一个差不多的年份开始滚，父母往前推、子女往后推
+  if (FM.guess) return Math.min(new Date().getFullYear(), FM.guess);
   const now = new Date().getFullYear(); if (k === 'e') return +FM.b.y ? Math.min(now, +FM.b.y + 75) : now;
   const p = byId[ED.id], t = FM === KA ? byId[KA.to] : byId[AD.target], [q, n] = FM === ED ? [partnerOf(p) && partnerOf(p).b ? partnerOf(p) : byId[p.father], partnerOf(p) && partnerOf(p).b ? 0 : 26] : [t, { up: -26, par: -26, down: 26, kid: 26 }[FM === KA ? KA.grp : AD.dir] || 0];
   return Math.min(now, q && q.b ? q.b + n : 1980);
@@ -75,7 +76,7 @@ function dpFix() { // 年、月变了，后面的跟着对上：没有这个闰�
 }
 function dpRead(c) { const a = dpAt[c], v = a[Math.max(0, Math.min(a.length - 1, Math.round(wheel(c).scrollTop / WH)))][0]; if (v !== DP[c]) { DP[c] = v; (DP.fix || dpFix)(); } } // fix：滚的是地址时，用 area.js 的
 ACT.dayPick = k => { const o = FM[k]; Object.assign(DP, o, { k, fix: null, y: o.y || (o.m ? '' : String(guessY(k))) });
-  $('#dp').innerHTML = `<div class="grab"></div>${title(k === 'b' ? '出生日期' : '去世日期')}<div class="seg cal">${['公历', '农历'].map((t, i) => `<i data-act="dpCal:${i}" class="${DP.l === i ? 'on' : ''}">${t}</i>`).join('')}</div>
+  $('#dp').innerHTML = `<div class="grab"></div>${title(FM.what || (k === 'b' ? '出生日期' : '去世日期'))}<div class="seg cal">${['公历', '农历'].map((t, i) => `<i data-act="dpCal:${i}" class="${DP.l === i ? 'on' : ''}">${t}</i>`).join('')}</div>
     <div class="whs">${['y', 'm', 'd'].map(c => `<div class="wh" data-c="${c}"></div>`).join('')}</div><div class="dpt" id="dpT"></div>` + btns(['取消', 'dpOff'], ['确定', 'dpOk', 1]);
   document.activeElement.blur(); dpFill('y'); dpFix(); $('#mask2').classList.add('on'); $('#dp').classList.add('on'); };
 const dpNow = () => ['y', 'm', 'd'].forEach(dpRead); // 还没停稳就点了按钮，也按现在的位置算

@@ -27,6 +27,7 @@ function drawEdit() {
       + (p.rel ? '' : areaRow('place', '籍贯（可以不填）')) + (ED.dead ? '' : hid ? p.live ? field('现住址', '<div class="shut">本人没公开</div>') : '' : areaRow('live', '现住址（可以不填）'))
       + (me || p.claimed ? '' : telRow(ED, p.rel ? '填了的话，在详情里点一下就能拨号' : '填了的话，本人用这个手机号登录就能直接认领'))
       + field('生平简介（可以不填）', `<textarea id="edBio" rows="3" placeholder="经历、性格、做过的事，写多长都行">${esc(ED.bio)}</textarea>`))
+    + (claimed(p) && !p.me && maker() ? `<div class="alt" data-act="unclaim:${p.id}">不是${ta(p)}本人认领的？退回 ›</div>` : '')
     + (p.me ? '' : maker() ? `<div class="alt" data-act="del:${p.id}">删除${esc(p.name)} ›</div>` : `<div class="note mid">加错了要删，请找建谱的${esc(by.name)}</div>`)
     + btns(['取消', ED.from === 'me' ? 'close' : 'who:' + p.id], ['保存', 'edSave', 1]));
 }
@@ -160,5 +161,5 @@ Object.assign(SCENE, {
   edit: keepP(() => ACT.edit('p5')), editDead: keepP(() => { ACT.edit('p2'); toBottom(); }), editAsk: keepP(() => ACT.edit('p9')), editMe: keepP(() => { setTab('me'); ACT.edit(ME + ':me'); }), lunCard: mine(() => openSheet('p2')), lunFeed: () => setTab('feed'),
   delRow: keepP(() => { ACT.edit('p12'); toBottom(); }), del: keepP(() => ACT.del('p12')), delNo: keepP(() => { ACT.edit('p5'); toBottom(); ACT.del('p5'); }), delHist: keepP(() => { ACT.delGo('p12'); openHistory(); }), delXu: inTree(() => { useBook('xu'); ACT.edit('x9'); toBottom(); }),
   invite: mine(() => ACT.invite('p5')), inviteAll: mine(() => ACT.inviteAll()), joinSee: mine(() => ACT.join('p5')), joinYes: mine(() => { ACT.join('p5'); ACT.joinYes(); }), joinTake: mine(() => { ACT.join('p5'); ACT.joinTake(); }), joinWife: mine(() => { ACT.join('s10'); ACT.joinTake(); }), joinWho: mine(() => ACT.join('')), joinLook: mine(() => { ACT.join(''); ACT.joinLook(); }),
-  unclaim: keepP(() => ACT.unclaim('p9')), unclaimFeed: () => { setTab('feed'); toMid($('#feed .fm u')); }, unclaimed: keepP(() => ACT.unclaimGo('p9')), kidCard: mine(() => openSheet('p15')), setMore: mine(() => { openSettings(); ACT.setMore(); }), topLine: mine(() => {}), season: mine(() => { seasonNew(); seasonRun(); }),
+  cardUp: mine(() => openSheet('p6')), cardFar: mine(() => openSheet('p9')), cardOut: keepP(() => { ACT.edit('p9'); toBottom(); }), unclaim: keepP(() => ACT.unclaim('p9')), unclaimFeed: () => { setTab('feed'); toMid($('#feed .fm u')); }, unclaimed: keepP(() => ACT.unclaimGo('p9')), kidCard: mine(() => openSheet('p15')), setMore: mine(() => { openSettings(); ACT.setMore(); }), topLine: mine(() => {}), season: mine(() => { seasonNew(); seasonRun(); }),
 });
