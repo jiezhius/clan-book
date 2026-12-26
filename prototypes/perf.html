@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大家族谱 · 性能检查</title>
+<style>
+body{margin:0 auto;max-width:560px;padding:20px 16px;font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;background:#f4efe4;color:#2b2622}
+h1{font-size:19px;margin:0 0 4px}#s{margin:0 0 12px;font-weight:600}.ok{color:#2e7a45}.bad{color:#a8382b}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}td{padding:7px 10px;border-top:1px solid #eee6d8}td:nth-child(2){text-align:right;white-space:nowrap;font-weight:600}td:nth-child(3){text-align:right;white-space:nowrap;color:#7a6f63;font-size:13px}
+iframe{width:375px;height:760px;border:0;margin-top:20px;display:block}
+</style>
+</head>
+<body>
+<h1>性能检查</h1>
+<p id="s">正在量，大约 10 秒……</p>
+<table id="t"></table>
+<iframe id="f"></iframe>
+<script>
+// 树上加了东西就要跑这一页，全部通过才算改完。拖动卡过两次，都是不知不觉加进去的，所以两样都查：
+// 一、写法：树里不许有遮罩和滤镜、卡片上不许一笔笔画、拖动时不许动树里的东西。这几样跟机器快慢无关
+// 二、快慢：把手机屏幕那么大的一块实打实画一遍，跟一张固定的参照图比倍数，换一台机器限度也不用改
+// 结果在 window.RESULT。?page= 换成别的版本的 index.html，可以拿来对比
+const wait = ms => new Promise(r => setTimeout(r, ms)), mid = a => a.sort((p, q) => p - q)[a.length >> 1], rows = [], NS = 'http://www.w3.org/2000/svg';
+const put = (name, v, max, unit = '') => { const ok = v <= max; rows.push({ name, v, max, ok }); document.querySelector('#t').insertAdjacentHTML('beforeend', `<tr><td>${name}</td><td class="${ok ? 'ok' : 'bad'}">${v}${unit}</td><td>不超过 ${max}${unit}</td></tr>`); };
+let W, D, css = '';
+const run = s => W.eval(s), all = q => [...D.querySelectorAll(q)], DATA = {};
+const data = async u => DATA[u] ||= await new Promise(async r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(await (await fetch(u)).blob()); });
+
+// 把一段 SVG 按 3 倍清晰度画满一屏，画 15 遍取中间那次
+async function paint(src) {
+  const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(src); await im.decode();
+  const c = document.createElement('canvas'), a = []; c.width = 1170; c.height = 1710; const x = c.getContext('2d', { willReadFrequently: true });
+  for (let i = 0; i < 15; i++) { x.clearRect(0, 0, 1170, 1710); const t = performance.now(); x.drawImage(im, 0, 0); x.getImageData(5, 5, 1, 1); a.push(performance.now() - t); if (i % 5 === 4) await wait(10); }
+  return mid(a);
+}
+// 参照图：24 张带字的卡片和 24 条线，永远不变
+const REF = `<svg xmlns="${NS}" width="1170" height="1710" viewBox="0 0 390 570">` + Array.from({ length: 24 }, (_, i) => { const x = i % 4 * 95 + 10, y = (i >> 2) * 94 + 8; return `<rect x="${x}" y="${y}" width="72" height="80" rx="8" fill="#fffdf7" stroke="#caa"/><text x="${x + 36}" y="${y + 60}" font-size="15" text-anchor="middle">参照图</text><path d="M${x},${y + 86}h72v6" fill="none" stroke="#544"/>`; }).join('') + '</svg>';
+// 树上的一屏：z 是缩放，cx、cy 是正中间的位置
+async function tree(svg, z, cx, cy) {
+  const el = D.querySelector(svg), sv = el.cloneNode(true), cs = W.getComputedStyle(D.querySelector('#phone')), w = 390 / z, h = 570 / z, st = document.createElementNS(NS, 'style');
+  for (const e of sv.querySelectorAll('image')) { const u = e.getAttribute('href'); if (u && !u.startsWith('data:')) e.setAttribute('href', await data(u)); }
+  const vars = [...new Set(css.match(/--[\w-]+/g))].map(v => `${v}:${cs.getPropertyValue(v)}`).filter(v => !/:$/.test(v)).join(';');
+  Object.entries({ xmlns: NS, width: 1170, height: 1710, viewBox: `${cx - w / 2} ${cy - h / 2} ${w} ${h}`, style: `${vars};font-family:${cs.fontFamily}` }).forEach(([k, v]) => sv.setAttribute(k, v));
+  sv.firstElementChild.removeAttribute('transform'); st.textContent = css; sv.prepend(st);
+  return paint(new XMLSerializer().serializeToString(sv));
+}
+const me = z => { const m = D.querySelector(`#gA .node[data-id="${run('ME')}"]`).style.transform.match(/(-?[\d.]+)px, ?(-?[\d.]+)px/); return tree('#svgA', z, +m[1] + 36, +m[2] + 50); };
+const full = async () => { for (let i = 0; i < 60 && all('#gA image').some(e => !e.getAttribute('href')); i++) await wait(50); await wait(100); };
+const heavy = () => all('.view svg, .view svg *').filter(e => { const c = W.getComputedStyle(e); return [c.maskImage || c.webkitMaskImage, c.filter, c.backdropFilter, c.boxShadow].some(v => v && v !== 'none') || e.getAttribute('filter') || e.getAttribute('mask') || c.mixBlendMode !== 'normal'; }).length;
+const shapes = () => Math.max(...all('#gA .node:not(.plus):not(.ci)').map(n => [...n.querySelectorAll('path,circle,ellipse,rect,line,polygon')].filter(e => !e.closest('.plus,.ci')).length));
+
+// 拖一段，看树里的东西动没动
+async function drag(view) {
+  const pz = D.querySelector(`${view} svg.pz:not(#svgB)`), n = [], ev = (t, x, y) => pz.dispatchEvent(new W.PointerEvent(t, { bubbles: true, pointerId: 7, clientX: x, clientY: y, isPrimary: true })), mo = new W.MutationObserver(l => n.push(...l.filter(m => !(m.target.matches('svg.pz') && m.attributeName === 'style'))));
+  all(`${view} svg.pz`).forEach(e => mo.observe(e, { subtree: true, childList: true, attributes: true })); let js = 0;
+  ev('pointerdown', 190, 400); for (let i = 1; i <= 30; i++) { const t = performance.now(); ev('pointermove', 190 + i * 4, 400 - i * 3); js += performance.now() - t; if (i % 10 === 0) await wait(17); }
+  ev('pointerup', 310, 310); await wait(700); mo.disconnect(); return { n: n.length, js: +(js / 30).toFixed(2) };
+}
+
+(async () => {
+  const f = document.querySelector('#f'); f.src = new URLSearchParams(location.search).get('page') || '../index.html'; await new Promise(r => f.onload = r); await wait(400);
+  W = f.contentWindow; D = f.contentDocument; run('splashOff();go("A");A.setMode("focus",ME,false)'); await full();
+  css = [...D.styleSheets].flatMap(s => [...s.cssRules]).filter(r => r.type === 1).map(r => r.cssText.replace(/(transition|animation|will-change)[^;]*;/g, '')).join('\n');
+  const ref = await paint(REF), x = v => +(v / ref).toFixed(1);
+
+  put('直系：画一屏', x(await me(1.05)), 4, ' 倍'); put('直系：遮罩和滤镜', heavy(), 0, ' 处');
+  run('A.setMode("all",null,false,ME)'); await wait(200);
+  put('全族：画一屏', x(await me(.75)), 4, ' 倍'); put('全族：看整张图', x(await me(.38)), 4, ' 倍'); put('全族：遮罩和滤镜', heavy(), 0, ' 处'); put('一张卡片画几笔', shapes(), 3, ' 笔');
+  let d = await drag('#vA'); put('拖动全族：树里跟着改的', d.n, 0, ' 处'); put('拖动全族：每动一下', d.js, 1, ' 毫秒');
+  put('一直在动的：除了位移和透明度还改了别的', D.getAnimations().filter(a => a.effect.getComputedTiming().iterations === Infinity && a.effect.getKeyframes().some(k => Object.keys(k).some(p => !/^(offset|computedOffset|easing|composite|transform|opacity|translate|rotate|scale)$/.test(p)))).length, 0, ' 处');
+
+  run('go("C");C.open()'); await wait(300); const b = D.querySelector('#gC').getBBox();
+  put('吊线图：画一屏', x(await tree('#svgC', 1, b.x + b.width / 2, b.y + 285)), 6, ' 倍'); d = await drag('#vC'); put('拖动吊线图：树里跟着改的', d.n, 0, ' 处');
+
+  run('go("A");SCENE.many()'); await wait(400); await full(); const n = run('P.length');
+  put(`${n} 人：画一屏`, x(await me(.75)), 4, ' 倍'); put(`${n} 人：看整张图`, x(await me(.3)), 4, ' 倍'); put(`${n} 人：遮罩和滤镜`, heavy(), 0, ' 处'); put(`${n} 人：平均每人几个元素`, Math.round(all('#gA *').length / n), 40, ' 个');
+  const t = []; for (let i = 0; i < 5; i++) { const a = performance.now(); run('A.sync()'); t.push(performance.now() - a); } put(`${n} 人：加一个人重排一次`, Math.round(mid(t)), 150, ' 毫秒');
+  d = await drag('#vA'); put(`拖动 ${n} 人：树里跟着改的`, d.n, 0, ' 处');
+
+  const bad = rows.filter(r => !r.ok), s = document.querySelector('#s'); s.className = bad.length ? 'bad' : 'ok'; s.textContent = bad.length ? `有 ${bad.length} 项没通过，变慢了` : `${rows.length} 项全部通过`; f.remove();
+  window.RESULT = { ref: +ref.toFixed(2), bad: bad.map(r => `${r.name} ${r.v}（不超过 ${r.max}）`), rows };
+})().catch(e => { window.RESULT = { bad: [...rows.filter(r => !r.ok).map(r => `${r.name} ${r.v}（不超过 ${r.max}）`), '出错 ' + e.message], rows }; document.querySelector('#s').textContent = '出错：' + e.message; });
+</script>
+</body>
+</html>

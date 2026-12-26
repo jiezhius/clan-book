@@ -68,13 +68,13 @@ const NOTES = () => { const a = festOn(FEST.qing), b = festOn(FEST.zhong), early
   return [['12 月 20 日', '忌日提醒', [['先人', '太爷爷 张德厚'], ['时间', '12 月 23 日 农历冬月十五'], ['提示', '跟家里人说一声，一起想想他']], 'card:death:p1'], ['12 月 25 日', '家人生日提醒', [['家人', '女儿 张宏欣'], ['时间', '3 天后'], ['提示', '祝福备好了，点开就能发']], 'card:birth:p15'],
     [early(a, 7), '节日提醒', [['节日', '清明节'], ['时间', `${mdText(a)} 星期${'日一二三四五六'[a.getDay()]}`], ['提示', FEST.qing.tip]], 'card:fest:qing'], [early(b, 3), '节日提醒', [['节日', '中元节'], ['时间', `${mdText(b)} 农历七月十五`], ['提示', FEST.zhong.tip]], 'card:fest:zhong']]; };
 ACT.notice = () => openSub('note');
-const drawNote = () => { $('#pgNote').innerHTML = `<div class="scroll">${NOTES().map(([d, t, rows, act]) => `<div class="nt-d">${d} 09:00</div><div class="nt" data-act="${act}"><div class="nt-h">${logo('s')}<b>${NAME}</b></div><h5>${t}</h5>${rows.map(([k, v]) => `<p><em>${k}</em><span>${v}</span></p>`).join('')}<div class="nt-g">进入小程序查看<i>›</i></div></div>`).join('')}</div>`; };
+const drawNote = () => { $('#pgNote').innerHTML = `<div class="scroll">${NOTES().map(([d, t, rows, act]) => `<div class="nt-d">${d} 09:00</div><div class="nt" data-act="${act}"><div class="nt-h">${logo()}<b>${NAME}</b></div><h5>${t}</h5>${rows.map(([k, v]) => `<p><em>${k}</em><span>${v}</span></p>`).join('')}<div class="nt-g">进入小程序查看<i>›</i></div></div>`).join('')}</div>`; };
 
 const born9 = f => keepP(() => { const d = new Date(); d.setDate(d.getDate() - 6); const p = byId[addPerson('dau', byId[ME], { name: '张宏悦', b: d.getFullYear(), bd: [d.getMonth() + 1, d.getDate()] }, 2)]; C.render(); A.reset(); f(p.id); });
 const gone9 = f => keepP(() => { const d = new Date(); d.setDate(d.getDate() - 2); Object.assign(byId.s3, { d: d.getFullYear(), dd: [d.getMonth() + 1, d.getDate()], dl: 0 }); C.render(); A.reset(); f('s3'); });
 const inFeed = f => () => { if (BOOK.k !== 'zhang') useBook('zhang'); setTab('feed'); f(); };
 Object.assign(SCENE, {
-  callPic: inMe(() => { ACT.calls(); ACT.callPic(); }), nianNext: inMe(() => { ACT.calls(); ACT.card('nian', 0, 2); }),
+  callPic: inMe(() => { ACT.calls(); ACT.callPic(); }), nianCard: inMe(() => ACT.card('nian')), nianNext: inMe(() => { ACT.calls(); ACT.card('nian', 0, 2); }),
   dayBirth: inFeed(() => ACT.card('birth:p15')), dayOld: inFeed(() => ACT.card('birth:s6')), dayDeath: inFeed(() => ACT.card('death:p1')), feedFest: inFeed(() => { const t = NOW, B = BOOK, { birth, death } = B; undo = () => { NOW = t; Object.assign(B, { birth, death }); DAYS.fest.to = ''; }; NOW = new Date(2027, 2, 30, 12); Object.assign(B, { birth: [], death: [] }); renderFeed(); $('.card.fest').scrollIntoView({ block: 'center' }); }),
   festSet: inMe(() => { closeSheet(); renderMe(); undo = () => { DAYS.fest.to = ''; }; $('#mine').scrollTop = 999; }), festQing: inFeed(() => ACT.card('fest:qing')), festZhong: inFeed(() => ACT.card('fest:zhong')), notice: inMe(() => ACT.notice()),
   bornRow: born9(id => openSheet(id)), born: born9(id => ACT.card('born:' + id)), goneRow: gone9(id => openSheet(id)), gone: gone9(id => ACT.card('gone:' + id)), rite: gone9(id => ACT.riteForm(id)),

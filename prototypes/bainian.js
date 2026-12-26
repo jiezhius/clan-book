@@ -66,7 +66,7 @@ ACT.callSave = a => { const { k, id, ps } = callAt(a); ps.forEach((g, i) => { co
 // ---------- 存成图片 ----------
 // 图下面带小程序码：每家的叫法不一样，亲戚扫了看自己家的
 const wxCode = () => { let d = ''; for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r1 = 25 + (i * 7 % 5) * 2, r2 = r1 + 4 + (i * 11 % 4) * 3; if (i % 15 > 1) d += `M${(50 + r1 * Math.cos(a)).toFixed(1)} ${(50 + r1 * Math.sin(a)).toFixed(1)}L${(50 + Math.min(r2, 46) * Math.cos(a)).toFixed(1)} ${(50 + Math.min(r2, 46) * Math.sin(a)).toFixed(1)}`; }
-  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="${d}" stroke="#2b2520" stroke-width="2.6" stroke-linecap="round"/>${logo('s', 'x="32" y="32" width="36" height="36"')}</svg>`; };
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="${d}" stroke="#2b2520" stroke-width="2.6" stroke-linecap="round"/>${logo('x="32" y="32" width="36" height="36"')}</svg>`; };
 const callTable = D => `<p class="psub">拜年称呼表 · ${esc(byId[ME].blank ? '我' : byId[ME].name)}${D.cols.length > 1 || D.cols[0].t !== '我' ? '一家' : ''} · ${nextYear()}</p><div class="clt${D.cols[1] ? '' : ' one'}">${callHead(D)}${callRows(D)}</div>`; // 图和要说的话在 share.js
 
 Object.assign(SCENE, {

@@ -67,7 +67,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .pale .face{opacity:.75}
 #gG.off>path{display:none}
 .pale text{opacity:.95}
-#gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s}
+#gA .node{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .35s,visibility .35s}
 #gA.instant .node{transition:none}
 /* 缩得很小时（.far）卡片里只留头像和大名字；＋ 这时收起来了，卡片借用它的空位撑宽一点 */
 #svgA.far.faces .frame{transform:var(--far)}
@@ -77,7 +77,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 #svgA .cl{display:none}
 #svgA.callmode .cl{display:inline}
 #svgA.callmode .yr{display:none}
-.fade{transition:opacity .25s}
+.ln{transition:opacity .25s} /* 连线别叫 .fade：会跟树外面那层撞名，每条线都被套上渐隐遮罩，重画一遍慢十倍 */
 /* 树下面细细一条：平时没有；对着老谱录入时是那一页 */
 .strip:empty{display:none!important}
 .strip{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;position:relative;z-index:1}
@@ -182,7 +182,7 @@ svg.pz{position:absolute;left:0;top:0;overflow:visible;display:block;will-change
 .sh-head .av{width:64px;height:64px;line-height:64px;font-size:28px;font-weight:600;flex:none}
 .sh-name{font-size:21px;font-weight:600;letter-spacing:1px}
 .sh-st{font-size:13.5px;color:var(--ink2);margin-top:3px}
-.tick{width:16px;height:16px;vertical-align:-2.5px}.sh-st .tick{margin-right:4px}
+.tick{display:inline-block;width:16px;height:16px;vertical-align:-2.5px;border-radius:50%;background:url(mark-yes.png) 50%/114.3%}.tick.no{background-image:url(mark-no.png)}.sh-st .tick{margin-right:4px}
 .sh-grid{display:grid;grid-template-columns:3fr 2fr;border-top:1px solid var(--hair)}
 .sh-cell{padding:9px 0;border-bottom:1px solid var(--hair);font-size:16px;text-wrap:balance}.sh-st i{font-style:normal;white-space:nowrap}
 .sh-cell em{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-bottom:1px}
@@ -484,7 +484,6 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 .clh{flex:none;min-height:42px;border:0;background:var(--accent);color:#fff;cursor:default}.clh b,.clh span{font-size:16px;font-weight:600}
 .cls{padding:5px 14px;font-size:15px;font-weight:600;color:var(--accent);background:rgba(163,58,44,.07)}.cls small{margin-left:8px;font-size:13px;font-weight:400}.cls+.clr{border-top:0}
 .poster{position:relative;margin-top:12px;padding:20px 14px 16px;border:1px solid #c9553f;outline:3px solid #f6ecd9;outline-offset:-5px;box-shadow:inset 0 0 0 6px #f6ecd9,inset 0 0 0 7px rgba(163,58,44,.45);border-radius:4px;background:var(--paperImg),#f6ecd9;color:#2b2520;text-align:center}
-.poster>.logo{display:block;width:46px;height:46px;margin:0 auto}
 .poster h4{margin-top:8px;font-size:24px;font-weight:600;letter-spacing:4px;text-indent:4px;color:#a33a2c}.poster p{margin-top:2px;font-size:14px;color:#5c5248}
 .poster .clt{margin-top:14px;text-align:left}.poster .clr{min-height:31px;padding:0 0 0 10px;border-top-color:rgba(163,58,44,.16);cursor:default}.poster .clr b{font-size:15.5px}.poster .clr span{font-size:16.5px}.poster .clr em{font-size:14px}
 .poster .clr .kd2{padding:3px 0;font-size:12.5px}.poster .kd2 u{font-size:15px}.poster .clh{min-height:32px;border-radius:4px}.poster .clh b,.poster .clh span{font-size:14.5px}.poster .cls{padding:3px 10px;font-size:14.5px}
@@ -531,7 +530,7 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 @keyframes fl2{0%,100%{transform:none}14%{transform:skewX(9deg) scale(.96,1.08)}30%{transform:skewX(-4deg) scale(1.04,.88)}46%{transform:skewX(-11deg) scale(.95,1.1)}60%{transform:skewX(3deg) scale(1.03,.92)}76%{transform:skewX(7deg) scale(.97,1.1)}88%{transform:skewX(-5deg) scale(1,.94)}}
 @keyframes glow{0%,100%{opacity:.75;transform:none}40%{opacity:1;transform:scale(1.1)}70%{opacity:.6;transform:scale(.95)}}
 .burn{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-top:6px}.burn>svg{width:72px;height:67px}.burn .fw,.burn>i{width:50px;height:72px}.burn .stick,.burn .smoke{display:none}.burn.lit .stick,.burn.lit .smoke{display:block}.smoke path{animation:sm 3.6s ease-in-out infinite}.smoke path:nth-child(2){animation-delay:.9s}.smoke path:nth-child(3){animation-delay:1.7s}@keyframes sm{0%{opacity:0;transform:translateY(4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-6px)}}
-.tabs9{margin:10px 12px 0;padding:4px 14px 8px;border:1px solid var(--hair);border-radius:12px;background:rgba(255,251,243,.82)}.gn{display:flex;gap:10px;padding:5px 0}.gn em{flex:none;width:3em;font-style:normal;font-size:14px;line-height:40px;color:var(--ink2)}.gn div{display:flex;flex-wrap:wrap;gap:8px}.gn span{padding:0 12px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-size:16px;line-height:38px;cursor:pointer}.gn .on{border-color:#7d5a34;background:#7d5a34;color:#fdf3de}.gn .off{border-style:dashed;background:transparent;color:var(--ink2)}.gn .off svg{width:19px;height:16px;margin-right:5px;vertical-align:-2px}
+.tabs9{margin:10px 12px 0;padding:4px 14px 8px;border:1px solid var(--hair);border-radius:12px;background:rgba(255,251,243,.82)}.gn{display:flex;gap:10px;padding:5px 0}.gn em{flex:none;width:3em;font-style:normal;font-size:14px;line-height:40px;color:var(--ink2)}.gn div{display:flex;flex-wrap:wrap;gap:8px}.gn span{padding:0 12px;border:1px solid var(--bd);border-radius:8px;background:#fff;font-size:16px;line-height:38px;cursor:pointer}.gn .on{border-color:#7d5a34;background:#7d5a34;color:#fdf3de}.gn .off{border-style:dashed;background:transparent;color:var(--ink2)}.gn .off img{width:19px;height:16px;margin-right:5px;vertical-align:-2px}
 /* 刚开启：从灰的慢慢亮起来 */
 .hs.wake{animation:wake 1.6s ease-out}@keyframes wake{0%,20%{filter:grayscale(1) brightness(.93)}}
 .ci-t{display:flex;margin:0 -14px;border-bottom:1px solid var(--hair)}.ci-t span{flex:1;font-size:16px;line-height:44px;text-align:center;color:var(--ink2);cursor:pointer}.ci-t .on{font-weight:600;color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
