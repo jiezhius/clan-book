@@ -259,7 +259,7 @@ function rollIn(root, o = JOIN, spin = true) {
   if (spin) { const a = [...root.querySelectorAll('.roll')].map(v => [...v.children]); a.flat().forEach(e => to(e, 0, 0)); root.offsetWidth; a.forEach(v => v.forEach((e, i) => to(e, 10 + +e.textContent, 1 + i * .12))); }
   rollT = setInterval(() => {
     if (!root.classList.contains('on') || !root.querySelector('.roll')) return clearInterval(rollT);
-    const c = rollC++ % 3; o.all[1] += c + 1; if (c === 1) o.all[0]++; if (c === 2 && o.here[0]) { o.here[1]++; }
+    if (o.still) return; const c = rollC++ % 3; o.all[1] += c + 1; if (c === 1) o.all[0]++; if (c === 2 && o.here[0]) { o.here[1]++; }
     root.querySelectorAll('.roll').forEach(v => { const t = rollN(o, v.dataset.n), d = t.replace(/\D/g, ''), es = [...v.children]; if (d.length !== es.length) return v.innerHTML = digits(t); // 多了一位，直接换
       es.forEach((e, i) => { const a = +e.textContent, b = +d[i]; if (a === b) return; to(e, 10 + a, 0); e.offsetWidth; to(e, (b > a ? 10 : 20) + b, .6); e.textContent = b; }); }); }, ROLL);
 }
@@ -1833,7 +1833,7 @@ const SCENE = {
   cardNew: mine(() => A.setMode('focus', ME, false)), tickCard: mine(() => {}), tickAll: inTree(() => A.setMode('all', null, false, ME)), hallTop: inTree(() => A.setMode('all', null, false, 'p2')), tickNo: mine(() => openSheet('p11')),
   cardAll: inTree(() => A.setMode('all', null, false, ME)), cardFar: inTree(() => { A.setMode('all', null, false, ME); A.fit(false); }), cardNoAv: setting({ photo: false }, () => A.setMode('focus', ME, false)),
   splash: () => { go('A'); splash(); mark('splash'); }, splashNew: newbie(() => splash()), fresh: newbie(() => {}), freshPeek: () => { his('朋友'); ACT.introPeek(); }, freshCard: () => { his('朋友'); ACT.introPeek(); openSheet('d2'); },
-  ...Object.fromEntries(SLOS.map((t, i) => ['slo' + i, () => splash(t)])), joinFirst: () => splash(SLOS[0], { ...JOIN, here: [0, 0] }), joinNone: () => splash(SLOS[0], { ...JOIN, city: '' }),
+  ...Object.fromEntries(SLOS.map((t, i) => ['slo' + i, () => splash(t)])), joinFirst: () => splash(SLOS[0], { ...JOIN, here: [0, 0] }), joinOne: () => splash(SLOS[0], { all: [1, 1], city: JOIN.city, here: [1, 1], still: true }), joinNone: () => splash(SLOS[0], { ...JOIN, city: '' }),
   find: newbie(() => ACT.find()), findGo: newbie(() => ACT.findGo()), findNo: newbie(() => ACT.findNo()), few: newbie(() => { ACT.findGo(); go('C'); }),
   empty: () => ACT.newBook(), peekOwn: () => { ACT.newBook(); ACT.introPeek('new'); }, newUp: plant('up'), newUpOk: plant('up', 'father', '李国富'), newFill: plant('up', 'father', '李国富', () => ACT.meFill()), newKid: plant('down'), newMom: plant('up', 'mother', '赵英'),
   recomRow: () => setTab('me'), recom: inMe(() => ACT.recom()), intro: inMe(() => ACT.intro()), introPeek: () => ACT.introPeek(), 
