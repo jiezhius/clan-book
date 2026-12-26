@@ -1,4 +1,4 @@
-// 账本：红事、白事收了谁的礼、多少钱。一件事一本，挂在当事人身上，从详情卡右上角的「私密账本」进。
+// 账本：红事、白事收了谁的礼、多少钱。一件事一本，挂在当事人身上，从详情卡右上角的「私密账本」进，自己的在「我的」里也能进。
 // 出生挂在孩子身上；结婚是夫妻两个共用一本，点谁都是同一本；白事只有过世的人才有。
 // 私密的：只有本人、配偶和直系亲属看得到。不进动态、不印进书里。
 // 存在 BOOK.acct：钥匙 → { list: [{ n 谁, m 多少元, t 备注, by 谁记的, day 哪天记的 }], pics: [照片], day 结婚那天 }
@@ -15,8 +15,10 @@ const acMine = p => BOOK.gift || BOOK.ro ? [] : acKinds(p).filter(k => acSee(p, 
 const LOCK = '<svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/></svg>';
 const acSum = a => a.reduce((n, x) => n + (+x.m || 0), 0), acYuan = n => n.toLocaleString() + ' 元';
 const acTop = p => acMine(p).length ? topKey('acct:' + p.id, p.d ? markPic('acct') : icon('acct'), '私密账本', p.d ? '' : 'pri') : '';
+// 「我的」里那一行右边写的：记了几笔，不写金额。有两本族谱的，写明是哪家的（两家各记各的）
+const acNote = p => { const has = acMine(p).filter(k => acHas(acOf(p, k))), two = myBooks().filter(b => !b.gift).length > 1; return (two ? `${esc(BOOK.sur)}氏 · ` : '') + (has.length ? has.map(k => `${ACN[k]} ${acOf(p, k).list.length} 笔`).join('、') : '还没记'); };
 const acNow = () => { const p = byId[ACC.id], key = acKey(p, ACC.k), B = acBook(); return B[key] = B[key] || { list: [], pics: [] }; };
-ACT.acct = a => { const [id, k] = a.split(':'), p = byId[id], ks = acMine(p); ACC.id = id; ACC.k = ks.includes(k) ? k : ks.filter(x => acHas(acOf(p, x))).pop() || ks[ks.length - 1]; if (tab === 'acct') setTab('acct'); else openSub('acct'); $('#pgAcct .scroll').scrollTop = 0;
+ACT.acct = a => { const [id, k, from] = a.split(':'), p = byId[id], ks = acMine(p); ACC.id = id; ACC.me = from === 'me'; ACC.k = ks.includes(k) ? k : ks.filter(x => acHas(acOf(p, x))).pop() || ks[ks.length - 1]; if (tab === 'acct') setTab('acct'); else openSub('acct'); $('#pgAcct .scroll').scrollTop = 0;
   if (!ACC.told) { ACC.told = true; show(title(`<i class="lk">${LOCK}</i>账本是私密的`, '只有配偶和直系亲属能看') + dots('父母、祖辈、子女、孙辈，能看', '兄弟姐妹、堂亲表亲，看不到') + btns(['知道了', 'close', 1])); } }; // 第一次进来，专门说一遍；以后每次进来，最上面都写着
 ACT.acctTab = k => { ACC.k = k; drawAcct(); };
 
@@ -102,7 +104,7 @@ $('#sheet').addEventListener('focusin', e => { const r = e.target.closest('.acr'
 
 const acKeep = f => mine(() => { ACC.told = true; const B = BOOKS.zhang, was = structuredClone(B.acct); undo = () => { B.acct = was; if (tab === 'acct') setTab('tree'); }; f(); });
 Object.assign(SCENE, {
-  acTip: acKeep(() => { ACC.told = false; ACT.acct(ME); }), acBro: mine(() => { ACT.join('p5'); ACT.joinTake(); openSheet('p6'); }), acRow: mine(() => { ACC.told = false; openSheet(ME); }), acWed: acKeep(() => ACT.acct(ME)), acWife: acKeep(() => ACT.acct('s10')), acKid: acKeep(() => ACT.acct('p15')), acGone: acKeep(() => ACT.acct('p2')), acNone: acKeep(() => ACT.acct('p14')),
+  acMe: acKeep(() => setTab('me')), acTip: acKeep(() => { ACC.told = false; ACT.acct(ME); }), acBro: mine(() => { ACT.join('p5'); ACT.joinTake(); openSheet('p6'); }), acRow: mine(() => { ACC.told = false; openSheet(ME); }), acWed: acKeep(() => ACT.acct(ME)), acWife: acKeep(() => ACT.acct('s10')), acKid: acKeep(() => ACT.acct('p15')), acGone: acKeep(() => ACT.acct('p2')), acNone: acKeep(() => ACT.acct('p14')),
   acCam: acKeep(() => { ACT.acct(ME); ACT.acctCam(); }), acScan: acKeep(() => { ACT.acct(ME); ACT.acctDemo(); }), acChk: acKeep(() => { ACT.acct(ME); ACT.acctDemo(); acChk(ACC.pi); }), acWait: acKeep(() => { ACT.acct(ME); ACT.acctDemo(); closeSheet(); }),
   acNew: acKeep(() => { ACT.acct('p14'); ACT.acctNew(); }), acFix: acKeep(() => { ACT.acct(ME); ACT.acctNew('4'); }), acDay: acKeep(() => { ACT.acct(ME); ACT.acctDay(); }),
 });

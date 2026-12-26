@@ -1413,7 +1413,7 @@ ACT.hisEnd = () => { const t = GOT; hisOff(); setTab('tree'); if (t) toast(`${t}
 // 左上角的返回：做书的回到原来那页；帮别人建的先存着；看朋友那边、看家人点开卡片的，回到刚才的弹框；从新建页看示例的，回新建页
 ACT.bkBack = () => {
   if (tab === 'book') return setTab(BK.from);
-  if (tab === 'acct') { setTab(SUB.acct || 'tree'); return openSheet(ACC.id); } // 从谁的详情进来的，回到谁的详情
+  if (tab === 'acct') { if (ACC.me) return setTab('me'); setTab(SUB.acct || 'tree'); return openSheet(ACC.id); } // 从「我的」进来的回「我的」，从谁的详情进来的回到谁的详情
   if (SUB[tab]) return setTab(SUB[tab]);
   if (BOOK.ro === 'join') { const { anon, me } = BOOK; ACT.book(HOME); return anon ? ACT.inviteAll() : ACT.invite(me); }
   if (BOOK.ro === 'gift') { BOOK.ro = ''; useBook(BOOK.k); return ACT.giftSend(); }
@@ -1663,7 +1663,7 @@ function renderMe() {
     <div class="card prof">${fav(ME, 64)}<div class="pb"><div class="pn">${me.blank ? '还没填名字' : `${esc(me.name)}${tick('yes')}`}</div>
       <span>${isBlood(me) ? genText(me) + (rankOf(me) ? ' · ' + rankOf(me) : '') : `第${GEN[me.gen - 1]}世 · ${esc(partnerOf(me).name)}的${me.g === 'm' ? '丈夫' : '妻子'}`}</span><span>${me.phone}</span></div>
       <span class="mini" data-act="${me.blank ? 'meFill' : 'edit:' + ME + ':me'}">${me.blank ? '去填' : '编辑'}</span></div>
-    <div class="card">${row('box', '我的订单', 'orders', ordNow())}${row('nian', '拜年称呼表', 'calls', '见面该怎么叫')}${row('gift', '推荐给朋友', 'recom', giftNow())}</div>
+    <div class="card">${acMine(me).length ? row('acct', '私密账本', `acct:${ME}::me`, acNote(me)) : ''}${row('box', '我的订单', 'orders', ordNow())}${row('nian', '拜年称呼表', 'calls', '见面该怎么叫')}${row('gift', '推荐给朋友', 'recom', giftNow())}</div>
     <div class="card"><div class="ch pick" data-act="books:1">${esc(clan())}族谱${CHEV}</div>
       ${row('invite', '邀请家人', 'inviteAll', n ? `${n} 人未认领` : '')}${row('hall', '祠堂', 'hall1', P.some(ciIn) ? `${P.filter(ciIn).length} 位先人` : P.some(ciOk) ? '还没开启' : '')}${BOOK.sur ? row('root', `${esc(BOOK.sur)}姓的来历`, 'xing', '从哪来，怎么搬的') : ''}${row('hist', '字辈和记录', 'records')}</div>
     <div class="card"><div class="ch">其他</div>

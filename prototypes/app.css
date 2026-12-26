@@ -573,3 +573,4 @@ svg.pp{background:#f4eee2;box-shadow:0 1px 6px rgba(70,50,30,.25)}
 .sh-cell i{font-style:normal;white-space:nowrap}
 @media (max-width:340px){.sh-head{gap:8px}.sh-head .av{width:52px;height:52px;line-height:52px}.sh-name{font-size:18px;letter-spacing:0}.sh-name small{margin-left:3px;font-size:12px}.sh-name .tick{margin-right:2px}.sh-st{font-size:12.5px}.phone:not(.land) .sheet:has(.sh-head){max-height:82%}}
 .ac-t{display:flex;margin:10px 0 0;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}.ac-t span{flex:1;font-size:16.5px;font-weight:600;line-height:44px;text-align:center;color:var(--ink);cursor:pointer}.ac-t span+span{border-left:1px solid var(--bd)}.ac-t small{margin-left:5px;font-size:13px;font-weight:400;color:var(--ink2)}.ac-t .on{background:var(--accent);color:#fff}.ac-t .on small{color:#fff}
+.mr .ico{color:var(--accent)}
