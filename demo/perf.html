@@ -61,7 +61,7 @@ async function drag(view) {
 }
 
 (async () => {
-  const f = document.querySelector('#f'); f.src = new URLSearchParams(location.search).get('page') || '../index.html'; await new Promise(r => f.onload = r); await wait(400);
+  const f = document.querySelector('#f'); f.src = new URLSearchParams(location.search).get('page') || 'index.html'; await new Promise(r => f.onload = r); await wait(400);
   W = f.contentWindow; D = f.contentDocument; run('splashOff();go("A");A.setMode("focus",ME,false)'); await full();
   css = [...D.styleSheets].flatMap(s => [...s.cssRules]).filter(r => r.type === 1).map(r => r.cssText.replace(/(transition|animation|will-change)[^;]*;/g, '')).join('\n');
   const ref = await paint(REF), x = v => +(v / ref).toFixed(1);

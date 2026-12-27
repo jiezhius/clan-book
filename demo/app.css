@@ -1,4 +1,4 @@
-/* 族谱小程序预览：手机里的全部样式。review.html（验收页）和根目录 index.html（展示页）共用 */
+/* 族谱小程序预览：手机里的全部样式。review.html（验收页）和index.html（展示页）共用 */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 /* 屏幕上统一用黑体：Windows 是微软雅黑，苹果是苹方，安卓是思源黑体，都用手机电脑自带的（微软不允许把雅黑的字体文件放上网）。印出来默认也是它，见 book.css 的 .fs-hei */

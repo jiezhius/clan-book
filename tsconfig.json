@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2020", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "lib": ["ES2020"], "types": [], "allowJs": false, "skipLibCheck": true }, "include": ["core", "adapters/types.d.ts"] }

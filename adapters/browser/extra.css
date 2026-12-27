@@ -1,0 +1,6 @@
+/* 只有浏览器要的：仿微信滚轮、假键盘 */
+.wh{position:relative;display:flex}.wbar{position:absolute;left:18px;right:18px;top:84px;height:42px;border-radius:10px;background:rgba(163,58,44,.09)}
+.wcol{position:relative;flex:1;height:210px;box-sizing:border-box;padding:84px 0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.wcol::-webkit-scrollbar{display:none}.wcol .wi{scroll-snap-align:center}
+.fakekb{position:fixed;left:0;right:0;bottom:0;background:#cfd2d8 repeating-linear-gradient(#cfd2d8 0 8px,#fff 8px 46px,#cfd2d8 46px 54px)}
+.inp:focus{border-color:#a33a2c}.inp::placeholder{color:#8b7f70}[data-a]{cursor:pointer}.sheet,.toast{cursor:default}

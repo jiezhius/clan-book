@@ -31,9 +31,9 @@ iframe{width:375px;height:760px;border:0;margin-top:20px;display:block}
 // 改过添加、编辑、删除、认领的，都要跑这一页，全部通过才算改完。规矩和走法在 logic.js；结果在 window.RESULT。?seeds= 每种开头走几遍，?steps= 每遍走几步
 const q = new URLSearchParams(location.search), SEEDS = +q.get('seeds') || 3, STEPS = +q.get('steps') || 30, wait = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), esc = t => t.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]);
 (async () => {
-  const f = $('#f'); f.src = '../index.html'; await new Promise(r => f.onload = r); await wait(400); const W = f.contentWindow, D = f.contentDocument, bad = [];
+  const f = $('#f'); f.src = 'index.html'; await new Promise(r => f.onload = r); await wait(400); const W = f.contentWindow, D = f.contentDocument, bad = [];
   const st = D.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; D.head.append(st);
-  await new Promise((r, no) => { const s = D.createElement('script'); s.src = 'prototypes/logic.js'; s.onload = r; s.onerror = no; D.head.append(s); }); W.eval('guideDone=true');
+  await new Promise((r, no) => { const s = D.createElement('script'); s.src = 'logic.js'; s.onload = r; s.onerror = no; D.head.append(s); }); W.eval('guideDone=true');
   const L = W.eval('LOGIC'), row = (t, sub, ok, v) => `<tr><td>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="${ok ? 'ok' : 'bad'}">${v}</td></tr>`;
   const fx = L.fixes(); $('#fx').innerHTML = fx.map(([t, e]) => row(t, e, !e, e ? '不通' : '通')).join(''); fx.forEach(([t, e]) => { if (e) bad.push(t + '：' + e); });
   let n = 0; for (const k of Object.keys(L.START)) { let m = 0, max = 0; const b = []; for (let s = 1; s <= SEEDS; s++) { const x = L.walk(k, s, STEPS); m += x.n; max = Math.max(max, x.max); b.push(...x.bad.map(t => `第 ${s} 遍 ${t}`)); await wait(0); }
