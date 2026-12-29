@@ -1,7 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大家族谱 · 需求文档</title>
-<!-- 需求文档的网页：打开时现去读 docs/requirements.md，整份显示。内容改 md，不改这里 -->
-<link rel="stylesheet" href="../arch/reader.css">
-<main></main><script src="../arch/reader.js"></script><script>
-const jump = () => { const e = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e) e.scrollIntoView(); };
-get('requirements').then(L => { document.querySelector('main').innerHTML = md(L); jump(); });
+<!-- 需求文档的网页：打开时现去读 docs/requirements.md，按章（##）、按节（###）切换。内容改 md，不改这里 -->
+<link rel="stylesheet" href="../arch/reader.css?v=2">
+<nav></nav><main></main><script src="../arch/reader.js?v=2"></script><script>
+tabs('requirements', { '3.': ['3. 基本概念'], '11.': ['11. 要查的规则'], '13.': ['13. 公司和资质'], '附：': ['决策记录'] });
 </script></html>

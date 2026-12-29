@@ -37,9 +37,9 @@
 两份文档各有一个网页，网址分开，互不切换（26.12.29 用户定）。网页打开时现去读 md，不存内容，**改文档只改 md 一处**；外网的要推上去才更新：
 
 - 需求文档：`http://localhost:8766/docs/requirements/`，外网 <https://jiezhius.github.io/clan-book/docs/requirements/>
-- 技术文档：`http://localhost:8766/docs/tech-design/`，外网 <https://jiezhius.github.io/clan-book/docs/tech-design/>，按章、按节切换，`#api` 直接到接口设计
+- 技术文档：`http://localhost:8766/docs/tech-design/`，外网 <https://jiezhius.github.io/clan-book/docs/tech-design/>，`#api` 直接到接口设计
 
-两个网页共用 `docs/arch/reader.js` 和 `reader.css`；`docs/arch/` 这个旧地址只负责转过去。
+两个网页都按章、按节切换，最后一个键是「全文」（要在整份里查找时用）；md 里加了章、节，键自己会多出来。共用 `docs/arch/reader.js` 和 `reader.css`，改了它们，两个网页里的 `?v=` 要加一。`docs/arch/` 这个旧地址只负责转过去。
 
 1. **`app/core/` 只写一份**：规则、族谱图、所有页面都在里面，不许直接碰浏览器或微信的东西，要用就走 `app/core/platform.ts` 里的 `Platform`。两边各一个薄适配：`app/adapters/browser/`、`app/adapters/wechat/`
 2. **日常只在内置浏览器里验收**。只有第一次上线前、改到 `app/adapters/` 或 `app/core/tree/gesture.cjs` 时，提醒我拿手机验
