@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 4693" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱核心业务序列图</title><desc>建谱的人、家人、小程序前端、cb-server 四方，从建谱、录入、邀请认领到一起维护，每一步调哪个接口。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="4693" fill="#fbf7ee"/>
-<line x1="120" y1="150" x2="120" y2="4669" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
-<line x1="330" y1="150" x2="330" y2="4669" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
-<line x1="640" y1="150" x2="640" y2="4669" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
-<line x1="1040" y1="150" x2="1040" y2="4669" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 4435" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱核心业务序列图</title><desc>建谱的人、家人、小程序前端、cb-server 四方，从建谱、录入、邀请认领到一起维护，每一步调哪个接口。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="4435" fill="#fbf7ee"/>
+<line x1="120" y1="150" x2="120" y2="4411" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
+<line x1="330" y1="150" x2="330" y2="4411" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
+<line x1="640" y1="150" x2="640" y2="4411" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
+<line x1="1040" y1="150" x2="1040" y2="4411" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="4 6"/>
 <g fill="none" stroke="#2a2420" stroke-width="2.5" stroke-linecap="round"><circle cx="120" cy="42" r="13"/><path d="M120 55V88M100 67H140M120 88L103 112M120 88L137 112"/></g>
 <text x="120" y="140" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">建谱的人</text>
 <g fill="none" stroke="#2a2420" stroke-width="2.5" stroke-linecap="round"><circle cx="330" cy="42" r="13"/><path d="M330 55V88M310 67H350M330 88L313 112M330 88L347 112"/></g>
@@ -27,214 +27,203 @@
 <polyline points="1038,449 642,449" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
 <text x="840" y="440" font-size="17" fill="#5c5346" text-anchor="middle">一本都没有</text>
 <polyline points="638,495 122,495" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="486" font-size="17" fill="#2a2420" text-anchor="middle">打开填自己的页面，问能否定位</text>
+<text x="485" y="486" font-size="17" fill="#2a2420" text-anchor="middle">打开填自己的页面</text>
 <polyline points="122,541 638,541" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="532" font-size="17" fill="#2a2420" text-anchor="middle">允许</text>
+<text x="485" y="532" font-size="17" fill="#2a2420" text-anchor="middle">填好自己、选籍贯，点「添加」</text>
 <polyline points="642,593 1038,593" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="584" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">9.6 查所在地区</text>
-<text x="840" y="614" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/region/locate，带经纬度</text>
-<rect x="922" y="631" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="655" font-size="16" fill="#2a2420" text-anchor="middle">算出在哪个省、市、县</text>
-<polyline points="1038,707 642,707" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="698" font-size="17" fill="#5c5346" text-anchor="middle">省、市、县</text>
+<text x="840" y="584" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.1 建谱</text>
+<text x="840" y="614" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/book/create</text>
+<polyline points="1038,655 642,655" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="646" font-size="17" fill="#5c5346" text-anchor="middle">族谱和我的编号、发卡片的签名</text>
+<rect x="522" y="671" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="640" y="695" font-size="16" fill="#2a2420" text-anchor="middle">树上只有自己，直接画</text>
 <polyline points="638,753 122,753" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="744" font-size="17" fill="#2a2420" text-anchor="middle">籍贯先填好，不对就改</text>
-<polyline points="122,799 638,799" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="790" font-size="17" fill="#2a2420" text-anchor="middle">填好自己，点「添加」</text>
-<polyline points="642,851 1038,851" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="842" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.1 建谱</text>
-<text x="840" y="872" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/book/create</text>
-<polyline points="1038,913 642,913" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="904" font-size="17" fill="#5c5346" text-anchor="middle">族谱和我的编号、发卡片的签名</text>
-<rect x="522" y="929" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="640" y="953" font-size="16" fill="#2a2420" text-anchor="middle">树上只有自己，直接画</text>
-<polyline points="638,1011 122,1011" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="1002" font-size="17" fill="#2a2420" text-anchor="middle">显示族谱树</text>
-<rect x="40" y="1041" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="58" y="1069" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">2. 录入家人</text>
-<text x="187.6" y="1069" font-size="17" fill="#5c5346" text-anchor="start">每加一位走一遍</text>
-<rect x="68" y="1091" width="104" height="24" fill="#fbf7ee"/>
-<text x="120" y="1109" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
-<rect x="278" y="1091" width="104" height="24" fill="#fbf7ee"/>
-<text x="330" y="1109" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
-<rect x="588" y="1091" width="104" height="24" fill="#fbf7ee"/>
-<text x="640" y="1109" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
-<rect x="988" y="1091" width="104" height="24" fill="#fbf7ee"/>
-<text x="1040" y="1109" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
-<polyline points="122,1169 638,1169" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="1160" font-size="17" fill="#2a2420" text-anchor="middle">点 ＋，填家人；手机号可以不填</text>
-<polyline points="642,1221 1038,1221" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="1212" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">5.1 加人</text>
-<text x="840" y="1242" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/add</text>
-<polyline points="1038,1283 642,1283" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="1274" font-size="17" fill="#5c5346" text-anchor="middle">新人的编号</text>
-<rect x="522" y="1299" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="640" y="1323" font-size="16" fill="#2a2420" text-anchor="middle">直接加到树上，不再取</text>
-<polyline points="638,1381 122,1381" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="1372" font-size="17" fill="#2a2420" text-anchor="middle">树上多了这位</text>
-<rect x="40" y="1411" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="58" y="1439" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">3. 邀请和认领</text>
-<text x="207.6" y="1439" font-size="17" fill="#5c5346" text-anchor="start">家人点开卡片进来，只查名字，不查手机号</text>
-<rect x="68" y="1461" width="104" height="24" fill="#fbf7ee"/>
-<text x="120" y="1479" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
-<rect x="278" y="1461" width="104" height="24" fill="#fbf7ee"/>
-<text x="330" y="1479" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
-<rect x="588" y="1461" width="104" height="24" fill="#fbf7ee"/>
-<text x="640" y="1479" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
-<rect x="988" y="1461" width="104" height="24" fill="#fbf7ee"/>
-<text x="1040" y="1479" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
-<polyline points="122,1539 638,1539" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="1530" font-size="17" fill="#2a2420" text-anchor="middle">点「邀请家人」</text>
-<polyline points="122,1585 328,1585" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="225" y="1576" font-size="17" fill="#2a2420" text-anchor="middle">发卡片到家族群</text>
-<polyline points="332,1631 638,1631" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="1622" font-size="17" fill="#2a2420" text-anchor="middle">点开卡片</text>
-<polyline points="638,1677 332,1677" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="1668" font-size="17" fill="#2a2420" text-anchor="middle">请他填名字，还看不到树</text>
-<polyline points="332,1723 638,1723" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="1714" font-size="17" fill="#2a2420" text-anchor="middle">填自己的名字</text>
-<polyline points="642,1775 1038,1775" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="1766" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.3 核对名字</text>
-<text x="840" y="1796" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/check-name</text>
-<rect x="922" y="1813" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="1837" font-size="16" fill="#2a2420" text-anchor="middle">名字在不在这本族谱里</text>
-<polyline points="1038,1889 642,1889" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="1880" font-size="17" fill="#5c5346" text-anchor="middle">在：是哪一位；有同名的，都列出来</text>
-<polyline points="1038,1929 642,1929" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="1920" font-size="17" fill="#5c5346" text-anchor="middle">不在：没找到，到此为止</text>
-<polyline points="638,1975 332,1975" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="1966" font-size="17" fill="#2a2420" text-anchor="middle">显示「加入族谱」</text>
-<polyline points="332,2021 638,2021" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="2012" font-size="17" fill="#2a2420" text-anchor="middle">点「加入族谱」，授权手机号</text>
-<polyline points="642,2073 1038,2073" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="2064" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.2 注册</text>
-<text x="840" y="2094" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/user/register</text>
-<polyline points="642,2147 1038,2147" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="2138" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.1 认领</text>
-<text x="840" y="2168" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/claim，带卡片签名和名字</text>
-<rect x="922" y="2185" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="2209" font-size="16" fill="#2a2420" text-anchor="middle">再核对一次，绑定账号</text>
-<rect x="922" y="2237" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="2261" font-size="16" fill="#2a2420" text-anchor="middle">手机号存到这一位上</text>
-<polyline points="1038,2313 642,2313" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="2304" font-size="17" fill="#5c5346" text-anchor="middle">认领成功</text>
-<polyline points="642,2365 1038,2365" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="2356" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1、4.2 同时取</text>
-<text x="840" y="2386" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me、/api/book/tree</text>
-<polyline points="1038,2427 642,2427" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="2418" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树</text>
-<polyline points="638,2473 332,2473" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="2464" font-size="17" fill="#2a2420" text-anchor="middle">进树，停在自己的卡片上</text>
-<rect x="40" y="2503" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="58" y="2531" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">4. 一起维护</text>
-<text x="187.6" y="2531" font-size="17" fill="#5c5346" text-anchor="start"></text>
-<rect x="68" y="2553" width="104" height="24" fill="#fbf7ee"/>
-<text x="120" y="2571" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
-<rect x="278" y="2553" width="104" height="24" fill="#fbf7ee"/>
-<text x="330" y="2571" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
-<rect x="588" y="2553" width="104" height="24" fill="#fbf7ee"/>
-<text x="640" y="2571" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
-<rect x="988" y="2553" width="104" height="24" fill="#fbf7ee"/>
-<text x="1040" y="2571" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
-<polyline points="332,2631 638,2631" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="2622" font-size="17" fill="#2a2420" text-anchor="middle">补家人，改资料</text>
-<polyline points="642,2683 1038,2683" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="2674" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">5.1 加人、5.3 改人物资料</text>
-<text x="840" y="2704" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/add、/api/person/update</text>
-<rect x="922" y="2721" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="2745" font-size="16" fill="#2a2420" text-anchor="middle">查他是不是这本族谱的人</text>
+<text x="485" y="744" font-size="17" fill="#2a2420" text-anchor="middle">显示族谱树</text>
+<rect x="40" y="783" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="811" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">2. 录入家人</text>
+<text x="187.6" y="811" font-size="17" fill="#5c5346" text-anchor="start">每加一位走一遍</text>
+<rect x="68" y="833" width="104" height="24" fill="#fbf7ee"/>
+<text x="120" y="851" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
+<rect x="278" y="833" width="104" height="24" fill="#fbf7ee"/>
+<text x="330" y="851" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
+<rect x="588" y="833" width="104" height="24" fill="#fbf7ee"/>
+<text x="640" y="851" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
+<rect x="988" y="833" width="104" height="24" fill="#fbf7ee"/>
+<text x="1040" y="851" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
+<polyline points="122,911 638,911" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="902" font-size="17" fill="#2a2420" text-anchor="middle">点 ＋，填家人；手机号可以不填</text>
+<polyline points="642,963 1038,963" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="954" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">5.1 加人</text>
+<text x="840" y="984" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/add</text>
+<polyline points="1038,1025 642,1025" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="1016" font-size="17" fill="#5c5346" text-anchor="middle">新人的编号</text>
+<rect x="522" y="1041" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="640" y="1065" font-size="16" fill="#2a2420" text-anchor="middle">直接加到树上，不再取</text>
+<polyline points="638,1123 122,1123" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="1114" font-size="17" fill="#2a2420" text-anchor="middle">树上多了这位</text>
+<rect x="40" y="1153" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="1181" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">3. 邀请和认领</text>
+<text x="207.6" y="1181" font-size="17" fill="#5c5346" text-anchor="start">家人点开卡片进来，只查名字，不查手机号</text>
+<rect x="68" y="1203" width="104" height="24" fill="#fbf7ee"/>
+<text x="120" y="1221" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
+<rect x="278" y="1203" width="104" height="24" fill="#fbf7ee"/>
+<text x="330" y="1221" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
+<rect x="588" y="1203" width="104" height="24" fill="#fbf7ee"/>
+<text x="640" y="1221" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
+<rect x="988" y="1203" width="104" height="24" fill="#fbf7ee"/>
+<text x="1040" y="1221" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
+<polyline points="122,1281 638,1281" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="1272" font-size="17" fill="#2a2420" text-anchor="middle">点「邀请家人」</text>
+<polyline points="122,1327 328,1327" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="225" y="1318" font-size="17" fill="#2a2420" text-anchor="middle">发卡片到家族群</text>
+<polyline points="332,1373 638,1373" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="1364" font-size="17" fill="#2a2420" text-anchor="middle">点开卡片</text>
+<polyline points="638,1419 332,1419" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="1410" font-size="17" fill="#2a2420" text-anchor="middle">请他填名字，还看不到树</text>
+<polyline points="332,1465 638,1465" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="1456" font-size="17" fill="#2a2420" text-anchor="middle">填自己的名字</text>
+<polyline points="642,1517 1038,1517" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="1508" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.3 核对名字</text>
+<text x="840" y="1538" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/check-name</text>
+<rect x="922" y="1555" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1040" y="1579" font-size="16" fill="#2a2420" text-anchor="middle">名字在不在这本族谱里</text>
+<polyline points="1038,1631 642,1631" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="1622" font-size="17" fill="#5c5346" text-anchor="middle">在：是哪一位；有同名的，都列出来</text>
+<polyline points="1038,1671 642,1671" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="1662" font-size="17" fill="#5c5346" text-anchor="middle">不在：没找到，到此为止</text>
+<polyline points="638,1717 332,1717" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="1708" font-size="17" fill="#2a2420" text-anchor="middle">显示「加入族谱」</text>
+<polyline points="332,1763 638,1763" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="1754" font-size="17" fill="#2a2420" text-anchor="middle">点「加入族谱」，授权手机号</text>
+<polyline points="642,1815 1038,1815" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="1806" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.2 注册</text>
+<text x="840" y="1836" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/user/register</text>
+<polyline points="642,1889 1038,1889" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="1880" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.1 认领</text>
+<text x="840" y="1910" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/claim，带卡片签名和名字</text>
+<rect x="922" y="1927" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1040" y="1951" font-size="16" fill="#2a2420" text-anchor="middle">再核对一次，绑定账号</text>
+<rect x="922" y="1979" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1040" y="2003" font-size="16" fill="#2a2420" text-anchor="middle">手机号存到这一位上</text>
+<polyline points="1038,2055 642,2055" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="2046" font-size="17" fill="#5c5346" text-anchor="middle">认领成功</text>
+<polyline points="642,2107 1038,2107" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="2098" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1、4.2 同时取</text>
+<text x="840" y="2128" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me、/api/book/tree</text>
+<polyline points="1038,2169 642,2169" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="2160" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树</text>
+<polyline points="638,2215 332,2215" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="2206" font-size="17" fill="#2a2420" text-anchor="middle">进树，停在自己的卡片上</text>
+<rect x="40" y="2245" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="2273" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">4. 一起维护</text>
+<text x="187.6" y="2273" font-size="17" fill="#5c5346" text-anchor="start"></text>
+<rect x="68" y="2295" width="104" height="24" fill="#fbf7ee"/>
+<text x="120" y="2313" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
+<rect x="278" y="2295" width="104" height="24" fill="#fbf7ee"/>
+<text x="330" y="2313" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
+<rect x="588" y="2295" width="104" height="24" fill="#fbf7ee"/>
+<text x="640" y="2313" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
+<rect x="988" y="2295" width="104" height="24" fill="#fbf7ee"/>
+<text x="1040" y="2313" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
+<polyline points="332,2373 638,2373" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="2364" font-size="17" fill="#2a2420" text-anchor="middle">补家人，改资料</text>
+<polyline points="642,2425 1038,2425" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="2416" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">5.1 加人、5.3 改人物资料</text>
+<text x="840" y="2446" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/add、/api/person/update</text>
+<rect x="922" y="2463" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1040" y="2487" font-size="16" fill="#2a2420" text-anchor="middle">查他是不是这本族谱的人</text>
+<polyline points="1038,2539 642,2539" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="2530" font-size="17" fill="#5c5346" text-anchor="middle">成功</text>
+<rect x="522" y="2555" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="640" y="2579" font-size="16" fill="#2a2420" text-anchor="middle">直接改本地的树，不再取</text>
+<polyline points="638,2637 332,2637" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="2628" font-size="17" fill="#2a2420" text-anchor="middle">马上看到改好的</text>
+<polyline points="122,2683 638,2683" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="2674" font-size="17" fill="#2a2420" text-anchor="middle">切回小程序，或在树上点了东西</text>
+<polyline points="642,2735 1038,2735" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="2726" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.2 取一本族谱</text>
+<text x="840" y="2756" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/tree</text>
 <polyline points="1038,2797 642,2797" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="2788" font-size="17" fill="#5c5346" text-anchor="middle">成功</text>
-<rect x="522" y="2813" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="640" y="2837" font-size="16" fill="#2a2420" text-anchor="middle">直接改本地的树，不再取</text>
-<polyline points="638,2895 332,2895" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="2886" font-size="17" fill="#2a2420" text-anchor="middle">马上看到改好的</text>
-<polyline points="122,2941 638,2941" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="2932" font-size="17" fill="#2a2420" text-anchor="middle">切回小程序，或在树上点了东西</text>
-<polyline points="642,2993 1038,2993" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="2984" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.2 取一本族谱</text>
-<text x="840" y="3014" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/tree</text>
-<polyline points="1038,3055 642,3055" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="3046" font-size="17" fill="#5c5346" text-anchor="middle">整棵树，有家人新补的</text>
-<polyline points="638,3101 122,3101" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="3092" font-size="17" fill="#2a2420" text-anchor="middle">显示最新的树</text>
-<polyline points="122,3147 638,3147" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="3138" font-size="17" fill="#2a2420" text-anchor="middle">点「动态」</text>
-<polyline points="642,3199 1038,3199" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="3190" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.4 取动态</text>
-<text x="840" y="3220" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/logs</text>
-<polyline points="1038,3261 642,3261" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="3252" font-size="17" fill="#5c5346" text-anchor="middle">谁加了人、谁改了什么</text>
-<polyline points="638,3307 122,3307" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="3298" font-size="17" fill="#2a2420" text-anchor="middle">显示动态</text>
-<rect x="40" y="3337" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="58" y="3365" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">另一种进来的方式</text>
-<text x="234" y="3365" font-size="17" fill="#5c5346" text-anchor="start">没点卡片，自己搜到小程序的，才按手机号找</text>
-<rect x="68" y="3387" width="104" height="24" fill="#fbf7ee"/>
-<text x="120" y="3405" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
-<rect x="278" y="3387" width="104" height="24" fill="#fbf7ee"/>
-<text x="330" y="3405" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
-<rect x="588" y="3387" width="104" height="24" fill="#fbf7ee"/>
-<text x="640" y="3405" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
-<rect x="988" y="3387" width="104" height="24" fill="#fbf7ee"/>
-<text x="1040" y="3405" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
-<polyline points="332,3465 638,3465" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="3456" font-size="17" fill="#2a2420" text-anchor="middle">点「添加我自己」，授权手机号</text>
-<polyline points="642,3517 1038,3517" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="3508" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.2 注册</text>
-<text x="840" y="3538" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/user/register</text>
+<text x="840" y="2788" font-size="17" fill="#5c5346" text-anchor="middle">整棵树，有家人新补的</text>
+<polyline points="638,2843 122,2843" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="2834" font-size="17" fill="#2a2420" text-anchor="middle">显示最新的树</text>
+<polyline points="122,2889 638,2889" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="2880" font-size="17" fill="#2a2420" text-anchor="middle">点「动态」</text>
+<polyline points="642,2941 1038,2941" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="2932" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.4 取动态</text>
+<text x="840" y="2962" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/logs</text>
+<polyline points="1038,3003 642,3003" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="2994" font-size="17" fill="#5c5346" text-anchor="middle">谁加了人、谁改了什么</text>
+<polyline points="638,3049 122,3049" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="3040" font-size="17" fill="#2a2420" text-anchor="middle">显示动态</text>
+<rect x="40" y="3079" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="3107" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">另一种进来的方式</text>
+<text x="234" y="3107" font-size="17" fill="#5c5346" text-anchor="start">没点卡片，自己搜到小程序的，才按手机号找</text>
+<rect x="68" y="3129" width="104" height="24" fill="#fbf7ee"/>
+<text x="120" y="3147" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
+<rect x="278" y="3129" width="104" height="24" fill="#fbf7ee"/>
+<text x="330" y="3147" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
+<rect x="588" y="3129" width="104" height="24" fill="#fbf7ee"/>
+<text x="640" y="3147" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
+<rect x="988" y="3129" width="104" height="24" fill="#fbf7ee"/>
+<text x="1040" y="3147" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
+<polyline points="332,3207 638,3207" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="3198" font-size="17" fill="#2a2420" text-anchor="middle">点「添加我自己」，授权手机号</text>
+<polyline points="642,3259 1038,3259" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="3250" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.2 注册</text>
+<text x="840" y="3280" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/user/register</text>
+<polyline points="642,3333 1038,3333" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="3324" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1 取我的账号和族谱</text>
+<text x="840" y="3354" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me</text>
+<rect x="922" y="3371" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1040" y="3395" font-size="16" fill="#2a2420" text-anchor="middle">按手机号找录过他没有</text>
+<polyline points="1038,3447 642,3447" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="3438" font-size="17" fill="#5c5346" text-anchor="middle">录过：是哪本、哪一位</text>
+<polyline points="638,3493 332,3493" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="3484" font-size="17" fill="#2a2420" text-anchor="middle">「张氏族谱里的张建军，是你吗？」</text>
+<polyline points="332,3539 638,3539" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="3530" font-size="17" fill="#2a2420" text-anchor="middle">点「是我」</text>
 <polyline points="642,3591 1038,3591" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="3582" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1 取我的账号和族谱</text>
-<text x="840" y="3612" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me</text>
+<text x="840" y="3582" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.1 认领</text>
+<text x="840" y="3612" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/claim</text>
 <rect x="922" y="3629" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="3653" font-size="16" fill="#2a2420" text-anchor="middle">按手机号找录过他没有</text>
+<text x="1040" y="3653" font-size="16" fill="#2a2420" text-anchor="middle">核对手机号，绑定账号</text>
 <polyline points="1038,3705 642,3705" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="3696" font-size="17" fill="#5c5346" text-anchor="middle">录过：是哪本、哪一位</text>
-<polyline points="638,3751 332,3751" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="3742" font-size="17" fill="#2a2420" text-anchor="middle">「张氏族谱里的张建军，是你吗？」</text>
-<polyline points="332,3797 638,3797" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="3788" font-size="17" fill="#2a2420" text-anchor="middle">点「是我」</text>
-<polyline points="642,3849 1038,3849" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="3840" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">6.1 认领</text>
-<text x="840" y="3870" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/claim</text>
-<rect x="922" y="3887" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="3911" font-size="16" fill="#2a2420" text-anchor="middle">核对手机号，绑定账号</text>
-<polyline points="1038,3963 642,3963" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="3954" font-size="17" fill="#5c5346" text-anchor="middle">认领成功</text>
-<polyline points="642,4015 1038,4015" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="4006" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1、4.2 同时取</text>
-<text x="840" y="4036" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me、/api/book/tree</text>
-<polyline points="1038,4077 642,4077" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="4068" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树</text>
-<polyline points="638,4123 332,4123" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="4114" font-size="17" fill="#2a2420" text-anchor="middle">进族谱</text>
-<rect x="40" y="4153" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="58" y="4181" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">以后每次打开</text>
-<text x="194" y="4181" font-size="17" fill="#5c5346" text-anchor="start">启动页显示的那 3.5 秒里，把树取好、画好</text>
-<rect x="68" y="4203" width="104" height="24" fill="#fbf7ee"/>
-<text x="120" y="4221" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
-<rect x="278" y="4203" width="104" height="24" fill="#fbf7ee"/>
-<text x="330" y="4221" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
-<rect x="588" y="4203" width="104" height="24" fill="#fbf7ee"/>
-<text x="640" y="4221" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
-<rect x="988" y="4203" width="104" height="24" fill="#fbf7ee"/>
-<text x="1040" y="4221" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
-<polyline points="122,4281 638,4281" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="4272" font-size="17" fill="#2a2420" text-anchor="middle">打开小程序</text>
-<polyline points="638,4327 122,4327" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="4318" font-size="17" fill="#2a2420" text-anchor="middle">显示启动页</text>
-<polyline points="642,4379 1038,4379" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="4370" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1 取我的账号和族谱</text>
-<text x="840" y="4400" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me</text>
-<polyline points="1038,4441 642,4441" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="4432" font-size="17" fill="#5c5346" text-anchor="middle">有族谱，上次看的是哪本</text>
-<polyline points="642,4493 1038,4493" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="840" y="4484" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.2 取一本族谱</text>
-<text x="840" y="4514" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/tree</text>
-<polyline points="1038,4555 642,4555" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="4546" font-size="17" fill="#5c5346" text-anchor="middle">族谱信息、整棵树</text>
-<rect x="522" y="4571" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="640" y="4595" font-size="16" fill="#2a2420" text-anchor="middle">先把树画好</text>
-<polyline points="638,4653 122,4653" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="485" y="4644" font-size="17" fill="#2a2420" text-anchor="middle">启动页收起，直接看到树</text>
+<text x="840" y="3696" font-size="17" fill="#5c5346" text-anchor="middle">认领成功</text>
+<polyline points="642,3757 1038,3757" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="3748" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1、4.2 同时取</text>
+<text x="840" y="3778" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me、/api/book/tree</text>
+<polyline points="1038,3819 642,3819" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="3810" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树</text>
+<polyline points="638,3865 332,3865" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="3856" font-size="17" fill="#2a2420" text-anchor="middle">进族谱</text>
+<rect x="40" y="3895" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="3923" font-size="20" fill="#a33a2c" text-anchor="start" font-weight="600">以后每次打开</text>
+<text x="194" y="3923" font-size="17" fill="#5c5346" text-anchor="start">启动页显示的那 3.5 秒里，把树取好、画好</text>
+<rect x="68" y="3945" width="104" height="24" fill="#fbf7ee"/>
+<text x="120" y="3963" font-size="16" fill="#5c5346" text-anchor="middle">建谱的人</text>
+<rect x="278" y="3945" width="104" height="24" fill="#fbf7ee"/>
+<text x="330" y="3963" font-size="16" fill="#5c5346" text-anchor="middle">家人</text>
+<rect x="588" y="3945" width="104" height="24" fill="#fbf7ee"/>
+<text x="640" y="3963" font-size="16" fill="#5c5346" text-anchor="middle">小程序前端</text>
+<rect x="988" y="3945" width="104" height="24" fill="#fbf7ee"/>
+<text x="1040" y="3963" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
+<polyline points="122,4023 638,4023" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="485" y="4014" font-size="17" fill="#2a2420" text-anchor="middle">打开小程序</text>
+<polyline points="638,4069 122,4069" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="4060" font-size="17" fill="#2a2420" text-anchor="middle">显示启动页</text>
+<polyline points="642,4121 1038,4121" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="4112" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1 取我的账号和族谱</text>
+<text x="840" y="4142" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me</text>
+<polyline points="1038,4183 642,4183" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="4174" font-size="17" fill="#5c5346" text-anchor="middle">有族谱，上次看的是哪本</text>
+<polyline points="642,4235 1038,4235" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="840" y="4226" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">4.2 取一本族谱</text>
+<text x="840" y="4256" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/book/tree</text>
+<polyline points="1038,4297 642,4297" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="840" y="4288" font-size="17" fill="#5c5346" text-anchor="middle">族谱信息、整棵树</text>
+<rect x="522" y="4313" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="640" y="4337" font-size="16" fill="#2a2420" text-anchor="middle">先把树画好</text>
+<polyline points="638,4395 122,4395" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="485" y="4386" font-size="17" fill="#2a2420" text-anchor="middle">启动页收起，直接看到树</text>
 </svg>

@@ -45,7 +45,7 @@
 <text x="58" y="412" font-size="17" fill="#5c5346" text-anchor="start">用户端</text>
 <rect x="190" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="344.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">族谱管理</text>
-<text x="344.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">人物、关系、修改记录</text>
+<text x="344.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">人物、关系</text>
 <rect x="510" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="664.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">世系展示</text>
 <text x="664.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">三种视图、称呼、高清图导出</text>
@@ -57,15 +57,15 @@
 <text x="344.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">影像、生平、字辈、墓地</text>
 <rect x="510" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="664.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">节日与提醒</text>
-<text x="664.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">提醒、祠堂、拜年、祝福</text>
-<rect x="830" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="984.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">私密账本</text>
-<text x="984.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">出生、结婚、白事</text>
+<text x="664.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">动态里提醒、拜年、祝福</text>
+<rect x="830" y="453" width="308" height="75" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="984.0" y="485.2" font-size="20" fill="#5c5346" text-anchor="middle" font-weight="600">账本与祠堂</text>
+<text x="984.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">收礼账本、上香、义捐</text>
 <rect x="190" y="538" width="468" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="424.0" y="562.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">个人中心</text>
 <text x="424.0" y="587.8" font-size="16" fill="#5c5346" text-anchor="middle">资料、隐私、反馈、举报</text>
-<rect x="670" y="538" width="468" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="904.0" y="562.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">打赏</text>
+<rect x="670" y="538" width="468" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="904.0" y="562.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">打赏</text>
 <text x="904.0" y="587.8" font-size="16" fill="#5c5346" text-anchor="middle">虚拟支付</text>
 <rect x="190" y="613" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
 <text x="304.0" y="649.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">拍照识别</text>
@@ -105,7 +105,7 @@
 <text x="745.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">老谱、礼簿</text>
 <rect x="830" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="905.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">消息</text>
-<text x="905.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">订阅消息 + 站内</text>
+<text x="905.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">站内动态</text>
 <rect x="990" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="1065.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">操作记录</text>
 <text x="1065.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">只记录、显示</text>

@@ -41,18 +41,15 @@
 <rect x="190" y="480" width="560" height="230" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="210" y="511" font-size="19" fill="#a33a2c" text-anchor="start" font-weight="600">cb-server</text>
 <text x="730" y="511" font-size="17" fill="#5c5346" text-anchor="end">Node + TypeScript + Fastify</text>
-<rect x="210" y="525" width="390" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<rect x="210" y="525" width="520" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="224" y="556" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">Route</text>
 <text x="330" y="556" font-size="16" fill="#5c5346" text-anchor="start">接口定义、参数校验、识别用户</text>
-<rect x="210" y="585" width="390" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<rect x="210" y="585" width="520" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="224" y="616" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">Service</text>
 <text x="330" y="616" font-size="16" fill="#5c5346" text-anchor="start">业务规则、权限、事务</text>
-<rect x="210" y="645" width="390" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<rect x="210" y="645" width="520" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="224" y="676" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">Repository</text>
 <text x="330" y="676" font-size="16" fill="#5c5346" text-anchor="start">唯一的 SQL 出口</text>
-<rect x="615" y="525" width="120" height="170" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="675.0" y="604.5" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">提醒 job</text>
-<text x="675.0" y="629.5" font-size="16" fill="#5c5346" text-anchor="middle">每天一次</text>
 <rect x="770" y="480" width="180" height="230" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="860" y="511" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">cb-admin</text>
 <rect x="784" y="525" width="152" height="80" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
@@ -79,7 +76,7 @@
 <text x="664.5" y="856.1" font-size="17" fill="#5c5346" text-anchor="middle">图片、照片</text>
 <rect x="835" y="795" width="305" height="80" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="987.5" y="830.1" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">微信开放接口</text>
-<text x="987.5" y="856.1" font-size="17" fill="#5c5346" text-anchor="middle">手机号、违规检测、订阅消息</text>
+<text x="987.5" y="856.1" font-size="17" fill="#5c5346" text-anchor="middle">手机号、违规检测</text>
 <rect x="40" y="915" width="1120" height="110" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="949" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">工程</text>
 <text x="58" y="975" font-size="17" fill="#5c5346" text-anchor="start"></text>
