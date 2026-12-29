@@ -46,7 +46,7 @@
 <text x="330" y="556" font-size="16" fill="#5c5346" text-anchor="start">接口定义、参数校验、识别用户</text>
 <rect x="210" y="585" width="390" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="224" y="616" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">Service</text>
-<text x="330" y="616" font-size="16" fill="#5c5346" text-anchor="start">业务规则、谁能改谁、事务</text>
+<text x="330" y="616" font-size="16" fill="#5c5346" text-anchor="start">业务规则、权限、事务</text>
 <rect x="210" y="645" width="390" height="50" rx="8" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="224" y="676" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">Repository</text>
 <text x="330" y="676" font-size="16" fill="#5c5346" text-anchor="start">唯一的 SQL 出口</text>

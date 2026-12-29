@@ -8,10 +8,10 @@
 <text x="58" y="137" font-size="17" fill="#5c5346" text-anchor="start"></text>
 <rect x="190" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="281.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">管理员</text>
-<text x="281.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">能改所有人，可多位</text>
+<text x="281.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">删人、退回认错的</text>
 <rect x="382" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="473.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">族人</text>
-<text x="473.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">直系互改，其他只看</text>
+<text x="473.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">谁都能加人、改资料</text>
 <rect x="574" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="665.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">受邀人</text>
 <text x="665.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">填对名字才能加入</text>
@@ -96,7 +96,7 @@
 <text x="265.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">手机号、openid</text>
 <rect x="350" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="425.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">权限</text>
-<text x="425.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">管理员、直系</text>
+<text x="425.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">成员、管理员</text>
 <rect x="510" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="585.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">违规检测</text>
 <text x="585.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">文字、图片</text>

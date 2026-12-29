@@ -62,7 +62,7 @@ for i,q in enumerate((('Pages','声明式节点树 + diff'),('Tree','布局、Ca
 d.l((340,410),(340,458)); d.t(355,441,'JSON over callContainer，请求由 adapter 发出',17)
 d.r(40,460,1120,270,'zone'); d.t(58,494,'服务端',20,INK,b=1); d.t(58,520,'三个独立工程',17)
 d.r(190,480,560,230,'ours'); d.t(210,511,'cb-server',19,RED,b=1); d.t(730,511,'Node + TypeScript + Fastify',17,a='end')
-for i,(a,b) in enumerate((('Route','接口定义、参数校验、识别用户'),('Service','业务规则、谁能改谁、事务'),('Repository','唯一的 SQL 出口'))):
+for i,(a,b) in enumerate((('Route','接口定义、参数校验、识别用户'),('Service','业务规则、权限、事务'),('Repository','唯一的 SQL 出口'))):
     y=525+i*60; d.r(210,y,390,50,'them',8); d.t(224,y+31,a,17,INK,b=1); d.t(330,y+31,b,16,m=265)
 d.box(615,525,120,170,'them','提醒 job','每天一次',z=18,sz=16)
 d.r(770,480,180,230,'ours'); d.t(860,511,'cb-admin',19,RED,'middle',1)
@@ -82,7 +82,7 @@ def lab(y,h,a,b=''): d.r(40,y,1120,h,'zone'); d.t(58,y+36,a,20,INK,b=1); d.t(58,
 x=40
 for k,v in (('ours','一期'),('later','二期')): d.r(x,25,30,20,k,4); d.t(x+40,41,v,17); x+=60+tw(v,17)+24
 lab(75,105,'角色')
-for i,(a,b) in enumerate((('管理员','能改所有人，可多位'),('族人','直系互改，其他只看'),('受邀人','填对名字才能加入'),('你和老板','后台运营'),('访客','官网，二期'))): d.box(190+i*192,90,182,75,'later' if a=='访客' else 'them',a,b,z=19)
+for i,(a,b) in enumerate((('管理员','删人、退回认错的'),('族人','谁都能加人、改资料'),('受邀人','填对名字才能加入'),('你和老板','后台运营'),('访客','官网，二期'))): d.box(190+i*192,90,182,75,'later' if a=='访客' else 'them',a,b,z=19)
 lab(205,120,'核心流程')
 st=('建谱','录入','邀请','认领','协作维护')
 for i,a in enumerate(st):
@@ -97,7 +97,7 @@ for i,a in enumerate(('拍照识别','打印与订单','族谱合并','白事登
 lab(720,100,'运营后台')
 for i,a in enumerate(('图片审核','举报处理','反馈处理','数据看板','应季入口配置')): d.box(190+i*192,740,182,60,'later' if a=='应季入口配置' else 'ours',a,z=19)
 lab(845,120,'公共能力')
-for i,q in enumerate((('账号','手机号、openid'),('权限','管理员、直系'),('违规检测','文字、图片'),('文字识别','老谱、礼簿'),('消息','订阅消息 + 站内'),('操作记录','只记录、显示'))): d.box(190+i*160,865,150,80,'later' if q[0]=='文字识别' else 'ours',*q,z=19,sz=16)
+for i,q in enumerate((('账号','手机号、openid'),('权限','成员、管理员'),('违规检测','文字、图片'),('文字识别','老谱、礼簿'),('消息','订阅消息 + 站内'),('操作记录','只记录、显示'))): d.box(190+i*160,865,150,80,'later' if q[0]=='文字识别' else 'ours',*q,z=19,sz=16)
 d.save()
 # ---------- 表关系 ----------
 d=D('er',1200,650,'大家族谱表关系图','人物属于族谱，用户认领人物，也就加入了族谱；其他表分别挂在用户、人物、族谱上。')
@@ -157,10 +157,10 @@ def seq(d,h):
     man(F,'显示「加入族谱」',1); man(F,'点「加入族谱」，授权手机号')
     api('3.2 注册','POST /api/user/register'); api('6.1 认领','POST /api/person/claim，带卡片签名和名字')
     note(S,'再核对一次，绑定账号'); note(S,'手机号存到这一位上'); ret('认领成功')
-    api('3.1、4.2 同时取','GET /api/user/me、/api/book/tree'); ret('我的族谱、整棵树、能改谁')
+    api('3.1、4.2 同时取','GET /api/user/me、/api/book/tree'); ret('我的族谱、整棵树')
     man(F,'进树，停在自己的卡片上',1); end()
     part('4. 一起维护')
-    man(F,'补家人，改直系的资料'); api('5.1 加人、5.3 改人物资料','POST /api/person/add、/api/person/update'); note(S,'查他能不能改这一位'); ret('成功')
+    man(F,'补家人，改资料'); api('5.1 加人、5.3 改人物资料','POST /api/person/add、/api/person/update'); note(S,'查他是不是这本族谱的人'); ret('成功')
     note(W,'直接改本地的树，不再取'); man(F,'马上看到改好的',1)
     man(P,'切回小程序，或在树上点了东西'); api('4.2 取一本族谱','GET /api/book/tree'); ret('整棵树，有家人新补的')
     man(P,'显示最新的树',1); man(P,'点「动态」'); api('4.4 取动态','GET /api/book/logs'); ret('谁加了人、谁改了什么')

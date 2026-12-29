@@ -122,7 +122,7 @@
 <text x="840" y="2356" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">3.1、4.2 同时取</text>
 <text x="840" y="2386" font-size="16" fill="#5c5346" text-anchor="middle">GET /api/user/me、/api/book/tree</text>
 <polyline points="1038,2427 642,2427" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
-<text x="840" y="2418" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树、能改谁</text>
+<text x="840" y="2418" font-size="17" fill="#5c5346" text-anchor="middle">我的族谱、整棵树</text>
 <polyline points="638,2473 332,2473" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
 <text x="485" y="2464" font-size="17" fill="#2a2420" text-anchor="middle">进树，停在自己的卡片上</text>
 <rect x="40" y="2503" width="1120" height="42" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
@@ -137,12 +137,12 @@
 <rect x="988" y="2553" width="104" height="24" fill="#fbf7ee"/>
 <text x="1040" y="2571" font-size="16" fill="#5c5346" text-anchor="middle">cb-server</text>
 <polyline points="332,2631 638,2631" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
-<text x="485" y="2622" font-size="17" fill="#2a2420" text-anchor="middle">补家人，改直系的资料</text>
+<text x="485" y="2622" font-size="17" fill="#2a2420" text-anchor="middle">补家人，改资料</text>
 <polyline points="642,2683 1038,2683" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
 <text x="840" y="2674" font-size="18" fill="#2a2420" text-anchor="middle" font-weight="600">5.1 加人、5.3 改人物资料</text>
 <text x="840" y="2704" font-size="16" fill="#5c5346" text-anchor="middle">POST /api/person/add、/api/person/update</text>
 <rect x="922" y="2721" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="1040" y="2745" font-size="16" fill="#2a2420" text-anchor="middle">查他能不能改这一位</text>
+<text x="1040" y="2745" font-size="16" fill="#2a2420" text-anchor="middle">查他是不是这本族谱的人</text>
 <polyline points="1038,2797 642,2797" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
 <text x="840" y="2788" font-size="17" fill="#5c5346" text-anchor="middle">成功</text>
 <rect x="522" y="2813" width="236" height="36" rx="6" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
