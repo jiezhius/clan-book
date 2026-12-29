@@ -191,9 +191,9 @@ clan-book/
 
 **能不能改这个人**：按顺序查，符合一条就能改，都不符合只能看。每次现算，不存
 
-1. 操作人是管理员：`is_admin = 1`，已认领、在世。这本里的所有人都能改
+1. 操作人是管理员：`is_admin = 1`。这本里的所有人都能改
 2. 这个人是操作人自己，或者他的直系
-3. 这个人是操作人加的，还没人认领：`created_by` 是操作人的 `user_id`，`claim_status` 不是 1
+3. 这个人是操作人加的，还没人认领：`created_by` 是操作人的 `user_id`，`claim_status = 0`
 
 **直系怎么找**：一路往上找父母，碰到就是。符合一条就算：
 
@@ -237,20 +237,16 @@ clan-book/
 | 建谱 | 用户的 `user_ver` |
 | 记账 | 这本账的 `ledger_ver` |
 
-- **存成功了，前端直接改本地的数据**，版本号自己加一，不再取一次。别人改的怎么看到，见[取最新的树](#取最新的树)
+- **存成功了，前端直接改本地的数据**，版本号自己加一，不再取一次；改资料时连带 `book_ver` 加一的，手里的 `book_ver` 也加一，不然下次会跟自己对不上。别人改的怎么看到，见[取最新的树](#取最新的树)
 - **按钮点下去就置灰**，接口返回了再恢复；再加上版本号，同一次提交发了两遍也不会加出两个人
 - 认领、退回、设管理员、开关祠堂、上香、开关提醒不带版本号：已经是这个结果的，直接算成功
 
 #### 版本对不上，前端怎么办
 
-接口返回 1005，`which` 写着是哪一个。先取一次最新的：`user` 取 3.1，`book` 取 4.2，`person` 取 4.2 和 5.2，`ledger` 取 8.1。取到以后：
+接口返回 1005，什么都没写进去。比对和写入是同一条 SQL：`UPDATE … SET …, ver = ver + 1 WHERE … AND ver = ?`，影响 0 行就是对不上，所以不用先单独查一次版本。
 
-| 在做什么 | 怎么办 |
-|---|---|
-| 建谱、记账 | 要加的已经在了，就算成功；不在，自动再提交一次 |
-| 加人 | 要加的已经在了，就算成功。不在，重新查一遍还能不能加：能加的自动再提交；位置刚被别人占了，提示「刚刚张志远加了爸爸「张建军」」，不再提交 |
-| 改东西 | 我要改的那一项别人没动过，自动再提交；别人刚改过，提示「刚刚某某改过」，看过新的再决定 |
-| 删人、删一笔 | 已经没了，就算成功；还在，自动再提交一次 |
+- **改资料、删人、建谱、记账、改堂号字辈迁徙，都是一条规则**：提示「刚刚有人改过，请重新填写」，取回最新的，他填的不留，也不自动再提交。删人、删一笔没有要填的，提示「刚刚有人改过，请再看一下」
+- **只有加人例外**：取一次最新的树，重新查一遍还能不能加。要加的已经在了，就算成功；能加的自动再提交；位置刚被别人占了，提示「刚刚张志远加了爸爸「张建军」」，不再提交
 
 ### 取最新的树
 
@@ -359,7 +355,7 @@ clan-book/
 | 外键 | 不建物理外键，由 Service 在事务里保证；关联字段都有索引 |
 | 枚举 | TINYINT UNSIGNED，从 1 开始，取值写在字段说明里 |
 | 空值 | 「没填、不知道」是 NULL，不用空串。例外两处：日期里不知道的年、月、日写 0；要进唯一索引的 `person_id`，没有对应的人时写 0 |
-| 删除 | `cb_book` 用 `status`，`cb_book_person` 用 `deleted_at`，都是软删除；`cb_user` 注销写 `cancelled_at`。其他表直接删 |
+| 删除 | `cb_book` 用 `status`，`cb_book_person` 用 `deleted_at`，都是软删除。其他表直接删，`cb_user` 也是：注销就删掉那一行，`created_by` 这类留在别的表里的 `user_id` 不动，只是再也找不到人 |
 | 版本号 | `cb_user`、`cb_book`、`cb_book_person`、`cb_ledger` 带 `ver`：更新时按业务编号和 `ver = ?` 一起匹配，并加一，影响 0 行就是冲突，整个事务回滚 |
 | 金额 | 存分，INT UNSIGNED |
 | 手机号 | 只存 11 位数字，不带区号 |
@@ -383,22 +379,24 @@ clan-book/
 |---|---|---|---|---|---|
 | `id` | BIGINT UNSIGNED | 否 | 自增 | 主键 | |
 | `user_id` | BIGINT UNSIGNED | 否 | | 用户编号，不会变 | 注册 → 别的表、接口 |
-| `phone` | VARCHAR(20) | 是 | NULL | 手机号；注销后为空 | 注册、换号 → 换了微信时找回账号、查家里录过他没有 |
-| `openid` | VARCHAR(64) | 是 | NULL | 小程序的 openid；注销后为空 | 注册 → 每个请求认人、发通知 |
+| `phone` | VARCHAR(20) | 否 | | 手机号 | 注册、换号 → 换了微信时找回账号、查家里录过他没有 |
+| `openid` | VARCHAR(64) | 是 | NULL | 小程序的 openid；一期都有，二期只在 App 注册、没打开过小程序的为空 | 注册 → 每个请求认人、发通知 |
 | `unionid` | VARCHAR(64) | 是 | NULL | 同一个微信在小程序和 App 里相同的编号；一期一直是空的 | 二期才写 → App 微信登录时认人 |
-| `native_province_code`、`native_province_name` | CHAR(6)、VARCHAR(20) | 是 | NULL | 他的籍贯在哪个省 | 建谱、认领、改籍贯 → 看板 |
-| `native_city_code`、`native_city_name` | CHAR(6)、VARCHAR(30) | 是 | NULL | 他的籍贯在哪个市 | 同上 → 看板的城市 TOP10 |
+| `native_province_code`、`native_province_name` | CHAR(6)、VARCHAR(20) | 是 | NULL | 他的籍贯：省 | 建谱、认领、改籍贯 → 以后按地区扩展业务 |
+| `native_city_code`、`native_city_name` | CHAR(6)、VARCHAR(30) | 是 | NULL | 市 | 同上 |
+| `native_county_code`、`native_county_name` | CHAR(6)、VARCHAR(30) | 是 | NULL | 县（区、县级市） | 同上 |
+| `native_town_code`、`native_town_name` | CHAR(9)、VARCHAR(30) | 是 | NULL | 乡镇、街道 | 同上 |
+| `native_village` | VARCHAR(50) | 是 | NULL | 村、社区 | 同上 |
 | `last_book_id` | BIGINT UNSIGNED | 是 | NULL | 上次看的那本 | 建谱、认领、切换族谱；离开这本时清空 → 打开小程序直接进这本 |
 | `settings` | JSON | 是 | NULL | 个人设置，只存改过的项 | 「我的」、显示设置 → 前端 |
-| `cancelled_at` | DATETIME(3) | 是 | NULL | 注销时间；有值就是已注销 | 注销 → 注册人数不算他 |
 | `ver` | INT UNSIGNED | 否 | 0 | 版本号；连点两次不会建出两本族谱 | |
 | `created_at` | DATETIME(3) | 否 | 当前时间 | 注册时间 | → 看板的近一周注册 |
 | `updated_at` | DATETIME(3) | 否 | 当前时间 | 更新时间，自动更新 | |
 
 - 索引：`uk_user (user_id)`、`uk_phone (phone)`、`uk_openid (openid)`、`uk_unionid (unionid)`、`idx_created (created_at)`
 - `settings` 结构：`{"view":{"bg":"cloud","hall":5},"seen":["zoom","ledger"]}`，每一项和取值见接口 3.1
-- **省、市跟着他自己的籍贯走**：注册时还不知道，先空着；建谱、认领时，写成树上他那一位的籍贯，本家的人没自己填就用族谱的；以后改了籍贯，跟着改。嫁进来的、女婿没填的一直空着，看板的城市排名不算他
-- 离开一本族谱时（退出、被退回、被删、整本被下架），`last_book_id` 是这本的，当场清空。空的就进他在的第一本；一本都没有，进新建页
+- **籍贯跟着树上他那一位走**：注册时还不知道，先空着；建谱、认领时，写成树上他那一位的籍贯，本家的人没自己填就用族谱的；以后改了籍贯，跟着改。嫁进来的、女婿没填的一直空着
+- 离开一本族谱时（退出、被退回、被删），`last_book_id` 是这本的，当场清空。空的、或者那本已下架的，就进他在的第一本；一本都没有，进新建页
 
 ### cb_book 族谱
 
@@ -407,7 +405,7 @@ clan-book/
 | `id` | BIGINT UNSIGNED | 否 | 自增 | 主键 | |
 | `book_id` | BIGINT UNSIGNED | 否 | | 族谱编号 | 建谱 → 别的表、接口 |
 | `name` | VARCHAR(30) | 是 | NULL | 自己起的谱名；空的时候前端按姓显示「张氏族谱」 | 一期没有改的入口 → 所有显示谱名的地方 |
-| `surname` | VARCHAR(10) | 否 | | 姓；跟建谱时第一个人的姓 | 建谱；姓填错了跟着改，见下 → 谱名、姓氏的来历 |
+| `surname` | VARCHAR(10) | 否 | | 姓；跟第一个人的姓 | 建谱；改第一个人的姓名 → 谱名、姓氏的来历 |
 | `hall_name` | VARCHAR(20) | 是 | NULL | 堂号 | 字辈和记录 → 首页、吊线图、祠堂的匾 |
 | `native_province_code`、`native_province_name` | CHAR(6)、VARCHAR(20) | 否 |  | **族谱的籍贯**，就是第一个人的籍贯，他自己选的老家：省。本家的人自己没填就用它 | 建谱；第一个人改籍贯 → 详情卡、各地计数 |
 | `native_city_code`、`native_city_name` | CHAR(6)、VARCHAR(30) | 否 |  | 市 | 同上 |
@@ -418,7 +416,7 @@ clan-book/
 | `gen_words_start` | SMALLINT | 是 | NULL | 第一个字对应哪一代，取值和 `cb_book_person.gen` 同一套 | 同上 |
 | `moves` | JSON | 是 | NULL | 迁徙记录，按先后排 | 字辈和记录 → 姓氏的来历 |
 | `old_pages` | JSON | 是 | NULL | 老谱照片，一页一项，按拍的先后排。**二期用**，先建上 | 二期：老谱拍照 → 老谱页、对着录入 |
-| `status` | TINYINT UNSIGNED | 否 | 1 | 族谱的状态：1 正常，2 已下架 | 后台下架违规的整本 → 所有查询都过滤 |
+| `status` | TINYINT UNSIGNED | 否 | 1 | 族谱的状态：1 正常，2 已下架 | 后台下架违规的整本，改回 1 就恢复 → 所有查询都过滤 |
 | `ver` | INT UNSIGNED | 否 | 0 | 版本号，管整棵树的结构 | |
 | `created_by` | BIGINT UNSIGNED | 否 | | 创建人，永远不变 | 建谱 → 审计；平时的权限看管理员，不看它 |
 | `updated_by` | BIGINT UNSIGNED | 否 | | 谁最后改的 | 审计 |
@@ -430,7 +428,7 @@ clan-book/
 - `old_pages` 结构：`[{"url":"网址","text":"识别并改好的字"}]`；没有 `text` 就是还没识别
 - **第一个人是谁不另存**：这本里最早加的本家人就是他，`person_id` 最小。建自己家的是我，建爱人家的是爱人
 - **谱名、族谱的籍贯没有单独改的地方，填错了这样改回来** 💡：
-  - 改了本家某个人的名字、删了本家的人以后，本家里已经没人姓 `surname` 了，就换成最上面那位有名字的本家人的姓
+  - 谱名跟第一个人的姓，改他的名字就跟着改；改别人的、删人，都不动它
   - 籍贯改第一个人的：直接写进这张表，他自己那一行空着；不能清空，至少到县
 
 ### cb_book_person 族谱里的人
@@ -445,8 +443,8 @@ clan-book/
 | `person_id` | BIGINT UNSIGNED | 否 | | 人物编号 | 建谱、加人 → 别的表、接口 |
 | `book_id` | BIGINT UNSIGNED | 否 | | 属于哪本 | |
 | `user_id` | BIGINT UNSIGNED | 是 | NULL | 哪个用户认领的 | 建谱、认领 → 权限、我在哪几本 |
-| `claim_status` | TINYINT UNSIGNED | 否 | 0 | 认领状态：0 未认领，1 已认领，3 已退出，4 已注销；认错了被退回的，改回 0 | 同上，加退出、注销、退回认领 → 绿勾和问号、打开时认人 |
-| `is_admin` | TINYINT UNSIGNED | 否 | 0 | 是不是管理员：1 是，0 不是；一本可以有几位，建谱的人一开始就是 | 建谱、设管理员、标管理员已故 → 能改所有人、删人、退回认领、改别人记的义捐 |
+| `claim_status` | TINYINT UNSIGNED | 否 | 0 | 认领状态：0 未认领，1 已认领；退出、注销、认错了被退回的，都改回 0 | 同上，加退出、注销、退回认领 → 绿勾和问号、打开时认人 |
+| `is_admin` | TINYINT UNSIGNED | 否 | 0 | 是不是管理员：1 是，0 不是；一本可以有几位，建谱的人一开始就是 | 建谱、设管理员 → 能改所有人、删人、退回认领、改别人记的义捐 |
 
 **基本资料**
 
@@ -515,7 +513,7 @@ clan-book/
 | `updated_at` | DATETIME(3) | 否 | 当前时间 | 更新时间，自动更新 | |
 
 - 索引：`uk_person (person_id)`、`uk_book_user (book_id, user_id)`、`uk_spouse (spouse_id)`、`idx_user (user_id, claim_status)`、`idx_book (book_id, deleted_at)`、`idx_phone (phone)`、`idx_created (created_at)`
-- 约束（`CHECK`）：`birth_rank` 在 1 ~ 15；`gender` 只能是 1、2；`claim_status` 只能是 0、1、3、4；三组日期的两个字段同时有或同时没有
+- 约束（`CHECK`）：`birth_rank` 在 1 ~ 15；`gender` 只能是 1、2；`claim_status` 只能是 0、1；三组日期的两个字段同时有或同时没有
 - `grave` 结构：`{"lat":36.5,"lng":118.5,"place":"张家庄村北","photo":"网址","way":"怎么走","facing":"坐北朝南","around":"周围山水","built":"1998 年清明","joint":true}`；经纬度是 gcj02，每一项都可以没有。`joint` 是夫妻合葬，配偶也用这一份
 
 **关系怎么存**
@@ -531,12 +529,11 @@ clan-book/
 
 **用户和族谱的关系怎么存**
 
-- 他在哪几本：`user_id = ? AND claim_status = 1`，最多两本，加入前锁住 `cb_user` 那一行再数。自己家、爱人家两本之间，靠同一个 `user_id` 对上
-- 一本里只能认一位，由 `uk_book_user` 保证；一位只能被一个人认，更新时带条件 `claim_status <> 1`
-- **只有 1 算认领着**：权限、本数、人数、绿勾都只看它。3、4 跟没认领的一样，家人能改他的资料、能再邀请他
-- **退出、注销都不删这一行**：删了，他就从树上没了，孩子也接不上父母。退出的留着 `user_id` 和资料，回来时改回 1，改认另一位的，先把原来那行的 `user_id`、`phone` 置空；注销的 `user_id` 置空、资料清掉
-- **管理员要三样都满足**：`is_admin = 1`、`claim_status = 1`、在世。退出、被退回、被删、注销，当场改成 0；只有标已故的留着 1，标错了改回在世，他还是管理员
-- **查家里录过他没有**：`phone` 是他授权的手机号，`claim_status <> 1`，`kind` 为 1、2，在世，没删，族谱 `status = 1`。`phone` 跟 `cb_user.phone` 重复是有意的，这里只查这一列
+- 他在哪几本：`user_id = ? AND claim_status = 1`，已下架的不算，最多两本，加入前锁住 `cb_user` 那一行再数。自己家、爱人家两本之间，靠同一个 `user_id` 对上
+- 一本里只能认一位，由 `uk_book_user` 保证；一位只能被一个人认，更新时带条件 `claim_status = 0`
+- **退出、注销都不删这一行**：删了，他就从树上没了，孩子也接不上父母。两种都是 `user_id` 置空、`claim_status` 改回 0，跟没认领过的一样，能再邀请；退出的资料都留着，注销的清掉
+- **是不是管理员只看 `is_admin`**：退出、被退回、被删、注销，当场改成 0。标已故、改回在世都不动它；唯一的管理员过世了，联系客服，手工指定一位
+- **查家里录过他没有**：`phone` 是他授权的手机号，`claim_status = 0`，`kind` 为 1、2，在世，没删，族谱 `status = 1`。`phone` 跟 `cb_user.phone` 重复是有意的，这里只查这一列
 - **族谱人数**：`kind` 为 1、2，有姓名，没删；**已认领人数**：其中在世、`claim_status = 1` 的。都由前端从树上数，只有切换族谱弹框里的由后端现查
 
 ### cb_book_log 修改记录和动态
@@ -656,7 +653,6 @@ clan-book/
 | `id` | BIGINT UNSIGNED | 否 | 自增 | 主键 | |
 | `kind` | TINYINT UNSIGNED | 否 | | 1 意见反馈；举报：2 冒用别人的信息，3 不实或辱骂，4 违法违规，5 泄露隐私，6 其他 | 用户 → 后台分类 |
 | `user_id` | BIGINT UNSIGNED | 是 | NULL | 谁提的；没注册的为空 | → 后台 |
-| `openid` | VARCHAR(64) | 是 | NULL | 没注册的人才存，看得出是不是同一个人提的 | 同上 |
 | `phone` | VARCHAR(20) | 是 | NULL | 联系方式，他自己填的手机号，可以不填；注销后清空 | 用户 → 后台，客服打电话回复 |
 | `content` | VARCHAR(1000) | 是 | NULL | 写的内容；意见反馈必填 | 用户 → 后台 |
 | `images` | JSON | 是 | NULL | 截图，最多 3 张，`["网址", …]` | 同上 |
@@ -671,7 +667,6 @@ clan-book/
 | `updated_at` | DATETIME(3) | 否 | 当前时间 | 更新时间，自动更新 | |
 
 - 索引：`idx_user (user_id)`、`idx_status (status, id)`
-- 约束（`CHECK`）：`user_id`、`openid` 至少有一个
 - 举报的是什么，看三个字段：有 `target_url` 是那张照片，只有 `person_id` 是那个人，只有 `book_id` 是整本
 
 ### cb_tip_order 打赏
@@ -770,7 +765,7 @@ clan-book/
 | 编号 | 传的都是业务编号，类型是数字 |
 | 身份 | 微信在请求头带 `x-wx-openid`，Route 统一换成 `user_id`。**入参里没有 `user_id`**，不能替别人操作 |
 | 调用来源 | 每个请求头里带 `x-client`：`wechat` 小程序，`browser` 浏览器，`ios`、`android` 是二期的 App。每条日志都记上，只用来看请求从哪来，不用来判断权限 |
-| 权限 | 每个接口路径后面写着谁能调，**后端统一先查，代码只写一份**，下面的逻辑里不再写。没注册的返回 1001，不是这种人的返回 1002。「注册用户」：`cb_user` 里有他这个 openid。「成员」：在这本里有 `claim_status = 1` 的一行。「管理员」「能改他的人」见[谁能改谁](#谁能改谁) |
+| 权限 | 每个接口路径后面写着谁能调，**后端统一先查，代码只写一份**，下面的逻辑里不再写。没注册的返回 1001，不是这种人的返回 1002。「注册用户」：`cb_user` 里有他这个 openid。「成员」：在这本里有 `claim_status = 1` 的一行；族谱已下架的，一律返回 1003。「管理员」「能改他的人」见[谁能改谁](#谁能改谁) |
 | 编号要对得上 | 入参没有 `book_id` 的，由 `person_id`、`entry_id` 找到是哪本，再查权限；一次传几个编号的，都要是同一本里、没删的，不是就返回 1003 |
 | 版本号 | `user_ver`、`book_ver`、`person_ver`、`ledger_ver` 对应各表的 `ver`。前端带上取到的那个，对不上返回 1005，怎么办见[版本对不上，前端怎么办](#版本对不上前端怎么办) |
 | 只传改了的 | 改动类接口的选填字段：不传就是不改，传 null 就是清空。日期的两个字段要一起传；籍贯、现住址整个一起传 |
@@ -800,7 +795,7 @@ HTTP 状态码一律 200，看 `code`：
 | 1002 | 没有权限：不是成员、不是管理员、不能改这一位，或者要认领的那一位对不上 | | 提示，回到能看的页面 |
 | 1003 | 不存在，或者已经删了 | | 取一次最新的 |
 | 1004 | 入参不对 | `field` 哪一项 | 提示 |
-| 1005 | 版本对不上，别人刚改过 | `which` 哪一个：`user`、`book`、`person`、`ledger`；`by_name` 谁改的，只有 `book`、`person` 有 | 见[版本对不上，前端怎么办](#版本对不上前端怎么办) |
+| 1005 | 版本对不上，别人刚改过 | `by_name` 谁改的，只有加人时有 | 见[版本对不上，前端怎么办](#版本对不上前端怎么办) |
 | 1006 | 文字违规 | `field` 哪一项 | 提示他修改 |
 | 1007 | 已经在两本族谱里了 | | 提示「一个人最多两本族谱」 |
 | 1008 | 卡片过期、无效 | | 提示「请他再发一次」 |
@@ -857,7 +852,7 @@ HTTP 状态码一律 200，看 `code`：
 | `user.reminds[].kind` | int | 1 生日，2 忌日，3 节日 |
 | `user.reminds[].scope` | int | 提醒谁：1 我家，2 全族；节日是 3 祭祖，4 全部 |
 | `user.reminds[].status` | int | 1 开，2 关 |
-| `user.last_book_id` | int | 上次看的那本；是 null 的，前端进 `books[]` 里认领了的第一本 |
+| `user.last_book_id` | int | 上次看的那本；是 null、或者不在 `books[]` 里的，前端进 `books[]` 里认领了的第一本 |
 | `user.user_ver` | int | 版本号，建谱时要带 |
 | `books[]` | array | 跟他有关的族谱：他认领了的，最多两本；还有录了他手机号、还没认领的。只有名字、人数这些，整棵树用 4.2 另取 |
 | `books[].book_id` | int | 族谱编号 |
@@ -865,7 +860,7 @@ HTTP 状态码一律 200，看 `code`：
 | `books[].surname` | string | 姓 |
 | `books[].hall_name` | string | 堂号 |
 | `books[].person_count` | int | 族谱人数，不算女儿的子女和「待补」 |
-| `books[].claim_status` | int | 1 已认领；0 未认领，3 已退出，4 已注销，这三种都按没认领的，点「添加我自己」或「新建」时问「是你吗」。打开小程序、切换族谱、还能不能新建，只看 1 |
+| `books[].claim_status` | int | 1 已认领；0 未认领，点「添加我自己」或「新建」时问「是你吗」。打开小程序、切换族谱、还能不能新建，只看 1 |
 | `books[].person_id` | int | 他是哪一位，认领时用 |
 | `books[].person_name` | string | 那一位的姓名，问「是你吗」时写出来；老两口共用一个手机号的，各返回一条，让他自己选 |
 
@@ -972,7 +967,7 @@ HTTP 状态码一律 200，看 `code`：
 
 **逻辑**
 1. 文字检测；已经有两本的返回 1007
-2. 插 `cb_book`：姓从第一个人的姓名里取，复姓按固定名单认；写籍贯；`cb_user` 按 `user_ver` 加一，`last_book_id` 改成这本；建自己家的，省、市写成这个籍贯
+2. 插 `cb_book`：姓从第一个人的姓名里取，复姓按固定名单认；写籍贯；`cb_user` 按 `user_ver` 加一，`last_book_id` 改成这本；建自己家的，`cb_user` 的籍贯也写成这个
 3. 按顺序插人：第一个是本家的，`kind = 1`；有两个人的，「我」是他的配偶，`kind = 2`、`spouse_id` 指向他
 4. 「我」那一行绑定账号：`claim_status = 1`，`is_admin = 1`
 5. 记动态，改计数：算在籍贯那个县，还没有这一行就建
@@ -1042,8 +1037,8 @@ HTTP 状态码一律 200，看 `code`：
 | `persons[].death_cal` | int | 去世日期的历法：1 公历，2 农历，3 农历闰月 |
 | `persons[].death_date` | string | 去世日期 |
 | `persons[].is_hall_open` | int | 祠堂开没开启 |
-| `persons[].claim_status` | int | 0 未认领，1 已认领，3 已退出，4 已注销；只有 1 打绿勾，其他都按未认领显示 |
-| `persons[].is_admin` | int | 是不是管理员：1 是。还要在世、`claim_status = 1` 才算数，过世的那位也可能是 1 |
+| `persons[].claim_status` | int | 0 未认领，1 已认领，打绿勾 |
+| `persons[].is_admin` | int | 是不是管理员：1 是，0 不是 |
 | `persons[].can_edit` | int | 我能不能改他：1 能，出「编辑」和 ＋；0 只能看。我刚加的人，前端直接当 1 |
 | `persons[].person_ver` | int | 这个人的版本号 |
 
@@ -1101,7 +1096,7 @@ HTTP 状态码一律 200，看 `code`：
 | `logs[].log_id` | int | 记录编号，往下翻时传最后一条的 |
 | `logs[].action` | int | 1 建谱，2 加人，3 补上名字，4 改资料，5 删人，6 认领，7 退回认领，8 退出，9 设、取消管理员，10 开启祠堂，11 改堂号、字辈、迁徙 |
 | `logs[].operator_person_id` | int | 谁做的 |
-| `logs[].operator_name` | string | 他的姓名；`user_id` 空了的（注销等）是 null，前端写「家人」 |
+| `logs[].operator_name` | string | 他的姓名 |
 | `logs[].person_id` | int | 对谁，跟具体的人无关是 null |
 | `logs[].person_name` | string | 那个人的姓名，已删的也有 |
 | `logs[].detail` | object | 改了什么，没有是 null |
@@ -1114,7 +1109,7 @@ HTTP 状态码一律 200，看 `code`：
 | `has_more` | bool | 还有没有更早的 |
 
 **逻辑**
-1. `feed` 取全部类型，去掉祠堂已经关上的「开启祠堂」；`history` 只取加人、补名字、改资料、删人、改族谱信息
+1. `feed` 取全部类型；`history` 只取加人、补名字、改资料、删人、改族谱信息
 2. 按 `log_id` 倒着取 31 条，多出来的一条用来判断还有没有
 3. 连 `cb_book_person` 带出姓名：删掉的人不在树上，前端查不到
 
@@ -1265,8 +1260,7 @@ HTTP 状态码一律 200，看 `code`：
 | `bio` | string | 否 | 生平简介，最多 2500 字 |
 | `avatar_big` | string | 否 | 大头像的网址 |
 | `avatar_small` | string | 否 | 小头像的网址，和大的一起传 |
-| `photos_add` | array | 否 | 新加的个人照片，网址 |
-| `photos_remove` | array | 否 | 去掉的个人照片，网址；有两张都是提示图的，传一个就去掉一张 |
+| `photos` | array | 否 | 个人照片的网址，传整份；后端跟原来的比，多出来的是新加的 |
 | `grave` | object | 否 | 墓地，只传改了的项；某一项传 null 就是清掉，整个传 null 就是删掉墓地 |
 | `grave.lat` | number | 否 | 纬度，gcj02 |
 | `grave.lng` | number | 否 | 经度，gcj02 |
@@ -1284,18 +1278,17 @@ HTTP 状态码一律 200，看 `code`：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `surname` | string | 谱名的姓跟着改了的，返回新的姓；没改是 null |
+| `surname` | string | 改了第一个人的姓的，返回谱名新的姓；别的都是 null |
 
 **逻辑**
 1. 认领过的人，手机号不能改；文字检测
-2. 补上名字，或者动到老几、谱名、族谱的籍贯、管理员的，先锁住这本族谱，`book_ver` 由后端加一；再按 `person_ver` 加一
+2. 补上名字，或者动到老几、谱名、族谱的籍贯的，先锁住这本族谱，`book_ver` 由后端加一；再按 `person_ver` 加一
 3. 有些改动要连带处理：
    - 补上名字：人数加一
    - 改老几：占着的那位和后面连着的各加一
-   - 改姓名：需要时谱名跟着改
-   - 改籍贯：他认领过的，`cb_user` 的省、市跟着改；第一个人的写进族谱的籍贯，跟着用它的、已认领的本家人也一起改；换了县的，改计数：这本的三个数从原来的县挪到新的县
-   - 标已故：他是唯一的管理员的，标的人也成为管理员，多记一条「设管理员」；他自己的 `is_admin` 不动
-   - 改回在世：去世日期清空，祠堂关上；他原来是管理员的，又是管理员了，接手的那位也还是
+   - 改姓名：改的是第一个人，谱名的姓跟着改
+   - 改籍贯：他认领过的，`cb_user` 的籍贯跟着改；第一个人的写进族谱的籍贯，跟着用它的、已认领的本家人也一起改；换了县的，改计数：这本的三个数从原来的县挪到新的县
+   - 改回在世：去世日期清空，祠堂关上
 4. 记动态，墓地、结婚日期不记
 
 #### 5.5 删人
@@ -1311,17 +1304,13 @@ HTTP 状态码一律 200，看 `code`：
 | `person_id` | int | 是 | 删谁 |
 | `book_ver` | int | 是 | 版本号 |
 
-**出参**
-
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `surname` | string | 谱名的姓跟着改了的，返回新的姓；没改是 null |
+**出参**：无。
 
 **逻辑**
 1. 不能删的返回 1012：下面还有子女的，最上面那位只有一个本家孩子的除外（往上误加了一位祖先，才删得掉）；要删的人里有操作的人自己的，包括删自己跟着进来的那位配偶
 2. `cb_book` 按 `book_ver` 加一
 3. 他和挂在他身上的配偶：清资料，`user_id`、`spouse_id`、结婚日期、墓地置空，`claim_status`、`is_admin` 改成 0，写 `deleted_at`；单独删媳妇、女婿的，只删这一位。认领过的，他的 `last_book_id` 是这本的，清空。账本、香火留在库里，页面上进不去
-4. 孩子指向他们的那一边置空；没用了的「待补」父亲一起删；谱名的姓没人姓了就换
+4. 孩子指向他们的那一边置空；没用了的「待补」父亲一起删
 5. 记动态，改计数
 
 ### 邀请和认领
@@ -1349,7 +1338,7 @@ HTTP 状态码一律 200，看 `code`：
    - 从卡片进来的：验签名、看过没过期，不行返回 1008；那一位要在这本里、在世，名字就是他填的
    - 没带卡片的：那一位的手机号，要跟他注册的一样
 2. 那一位已经被别人认领的返回 1009；锁住 `cb_user` 数本数，他已经有两本的返回 1007
-3. 写 `user_id`、手机号，`claim_status = 1`；`last_book_id` 改成这本，`cb_user` 的省、市写成那一位的籍贯，没有籍贯的不动
+3. 写 `user_id`、手机号，`claim_status = 1`；`last_book_id` 改成这本，`cb_user` 的籍贯写成那一位的，他自己没填的用族谱的；嫁进来的、女婿没填的不动
 4. 记动态
 
 #### 6.2 退回认错的人
@@ -1417,7 +1406,7 @@ HTTP 状态码一律 200，看 `code`：
 |---|---|---|
 | `offerings[]` | array | 每人每样一项 |
 | `offerings[].operator_person_id` | int | 谁 |
-| `offerings[].operator_name` | string | 他的姓名；`user_id` 空了的（注销等）是 null，前端写「家人」 |
+| `offerings[].operator_name` | string | 他的姓名 |
 | `offerings[].kind` | int | 1 上香，2 献花 |
 | `offerings[].times` | int | 几次 |
 | `offerings[].last_date` | string | 最近一次哪天；是今天，前端就把按钮置成已上过 |
@@ -1600,7 +1589,7 @@ HTTP 状态码一律 200，看 `code`：
 **出参**：无。
 
 **逻辑**
-1. `cb_feedback` 加一行，等后台处理：注册过的记 `user_id`，没注册的记 `openid`
+1. `cb_feedback` 加一行，等后台处理：注册过的记上 `user_id`
 
 #### 9.3 打赏下单
 
@@ -1751,9 +1740,9 @@ HTTP 状态码一律 200，看 `code`：
 |---|---|---|
 | 登录和账号 | 一人一个账号，密码加动态验证码；角色、菜单、操作日志。除了动态验证码，都是框架自带的 | |
 | 图片审核 | 列出 `status = 2` 的，加上等了超过 30 分钟的。通过：删掉登记的那一行；违规：换成提示图。已经判违规的也查得到 | 加老谱、礼簿的照片 |
-| 举报处理 | 照片：换成提示图。人：头像、照片都换成提示图，生平清空；都要把他的 `ver` 加一。整本：下架，`cb_book.status = 2`，里面的人 `claim_status` 改成 0、`last_book_id` 是这本的清空，`cb_city_stat` 减掉这一本 💡 | |
+| 举报处理 | 照片：换成提示图。人：头像、照片都换成提示图，生平清空；都要把他的 `ver` 加一。整本：下架，只把 `cb_book.status` 改成 2，别的都不动 | |
 | 反馈处理 | 看内容、截图和手机号，客服打电话回复，记一句怎么处理的 | |
-| 数据看板 | 全国的注册人数、族谱数量、家庭数、加入人数；这四个数近 7 天的新增；近 7 天注册最多的 10 个城市，按 `cb_user.native_city_code`，没有籍贯的不排。打开时按创建时间现查；7 天前有几个家庭，看配偶那一行的 `created_at` | 看更多的数 |
+| 数据看板 | 全国的注册人数、族谱数量、家庭数、加入人数；这四个数近 7 天的新增；加入人数最多的 10 个城市，查 `cb_city_stat`，按市相加。近 7 天的新增，打开时按创建时间现查；7 天前有几个家庭，看配偶那一行的 `created_at` | 看更多的数 |
 | 应季入口、查用户和族谱、打赏对账 | 分别写在前端包里、手工查库、在微信商户后台看 | 做 |
 | 订单管理、白事登记 | 不做 | 跟着功能一起做 |
 
@@ -1805,9 +1794,9 @@ HTTP 状态码一律 200，看 `code`：
 - 两种登录方式，登录后都发 token，找到的都是小程序里那一行：
   - **微信登录**：拿到 unionid 查 `cb_user`。查到就登录；查不到，再验证一次手机号，按手机号找到或新建那一行，存上 `unionid`
   - **手机号加短信验证码**：按手机号查 `cb_user`
-- **`unionid` 从这时开始写**：先把小程序和 App [绑到同一个微信开放平台账号](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/union-id.html)，绑好以后，小程序的[请求头里会带上 `x-wx-unionid`](https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloudrun/src/development/weixin/)，不用用户授权。新注册、换了微信的，跟 openid 一起写；老用户下次打开小程序时补上 💡，一直没打开的，第一次在 App 用微信登录时验证手机号，也就补上了
-- 先用 App 注册、后打开小程序的：openid 查不到时，再用 unionid 查一次，查到就补上 `openid`，不用再授权手机号
-- 苹果规定，用了微信登录就要[同时提供另一种保护隐私的登录](https://developer.apple.com/app-store/review/guidelines/#login-services)（能隐藏邮箱），手机号登录不符合，苹果版再加「通过 Apple 登录」💡
+- **`unionid` 只有一处写**：App 第一次用微信登录、验证手机号的时候。小程序不读也不写它。先把小程序和 App [绑到同一个微信开放平台账号](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/union-id.html)
+- 先用 App 注册、后打开小程序的：跟没注册的一样授权一次手机号，按手机号找到原来那一行，补上 `openid`
+- 苹果规定，用了微信登录就要[同时提供另一种保护隐私的登录](https://developer.apple.com/app-store/review/guidelines/#login-services)（能隐藏邮箱），手机号登录不符合，苹果版再加「通过 Apple 登录」，第一次也要验证手机号 💡
 - 微信的内容检测只认小程序用户，App 要另买一家
 - 从 App 上线起，接口只加字段，不改、不删原来的；真要删，就强制升级
 
@@ -1816,5 +1805,5 @@ HTTP 状态码一律 200，看 `code`：
 | # | 接口 | 谁能调 | 入参 | 逻辑 |
 |---|---|---|---|---|
 | 3.4 | 换手机号 `POST /api/user/phone` | 注册用户 | `code`：微信[实时验证](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getRealtimePhoneNumber.html)返回的 | 拿 `code` 换新号码；已有别的账号的返回 1010；改 `cb_user.phone` 和他认领着的每一行 `cb_book_person.phone` |
-| 3.5 | 注销账号 `POST /api/user/cancel` | 注册用户 | `code`：同上，确认是本人 | 每一本先按 4.5 退出；他在的每一行（含早先退出的）[清资料](#接口的统一约定)，`user_id` 置空，`claim_status = 4`；删他的提醒开关；他提过的反馈，`phone` 清空；`cb_user` 清空手机号、openid、unionid、籍贯的省和市、设置、`last_book_id`，写 `cancelled_at`。图片文件要不要真的删，到时候再定 ⚠️ |
-| 4.5 | 退出族谱 `POST /api/book/leave` | 成员 | `book_id`：哪本 | 他是唯一的管理员、里面还有别的已认领、在世的家人，返回 1012「先设一位管理员」；他那一行 `claim_status = 3`、`is_admin = 0`，资料都不动；`last_book_id` 是这本的清空；记动态 |
+| 3.5 | 注销账号 `POST /api/user/cancel` | 注册用户 | `code`：同上，确认是本人 | 他认领着的每一本：先把他那一行[清资料](#接口的统一约定)，再按 4.5 退出；删他的提醒开关；他提过的反馈，`phone` 清空；最后删掉 `cb_user` 里他那一行。图片文件要不要真的删，到时候再定 ⚠️ |
+| 4.5 | 退出族谱 `POST /api/book/leave` | 成员 | `book_id`：哪本 | 他是唯一的管理员、里面还有别的已认领、在世的家人，返回 1012「先设一位管理员」；他那一行 `user_id` 置空，`claim_status`、`is_admin` 改成 0，资料都不动；`last_book_id` 是这本的清空；记动态 |
