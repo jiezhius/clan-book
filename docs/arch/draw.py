@@ -162,7 +162,7 @@ def seq(d,h):
     part('4. 一起维护')
     man(F,'补家人，改直系的资料'); api('5.1 加人、5.3 改人物资料','POST /api/person/add、/api/person/update'); note(S,'查他能不能改这一位'); ret('成功')
     note(W,'直接改本地的树，不再取'); man(F,'马上看到改好的',1)
-    man(P,'切回小程序'); api('4.2 取一本族谱','GET /api/book/tree'); ret('整棵树，有家人新补的')
+    man(P,'切回小程序，或在树上点了东西'); api('4.2 取一本族谱','GET /api/book/tree'); ret('整棵树，有家人新补的')
     man(P,'显示最新的树',1); man(P,'点「动态」'); api('4.4 取动态','GET /api/book/logs'); ret('谁加了人、谁改了什么')
     man(P,'显示动态',1); end()
     part('另一种进来的方式','没点卡片，自己搜到小程序的，才按手机号找')
