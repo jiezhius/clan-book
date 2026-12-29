@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱业务架构图</title><desc>角色、核心流程、用户端业务域、运营后台、公共能力五层。虚线为后期版本：二期或年后。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="1010" fill="#fbf7ee"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱业务架构图</title><desc>角色、核心流程、用户端业务域、运营后台、公共能力五层。虚线为二期。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="1010" fill="#fbf7ee"/>
 <rect x="40" y="25" width="30" height="20" rx="4" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="80" y="41" font-size="17" fill="#5c5346" text-anchor="start">本期</text>
+<text x="80" y="41" font-size="17" fill="#5c5346" text-anchor="start">一期</text>
 <rect x="158" y="25" width="30" height="20" rx="4" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
-<text x="198" y="41" font-size="17" fill="#5c5346" text-anchor="start">后期：二期或年后</text>
+<text x="198" y="41" font-size="17" fill="#5c5346" text-anchor="start">二期</text>
 <rect x="40" y="75" width="1120" height="105" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="111" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">角色</text>
 <text x="58" y="137" font-size="17" fill="#5c5346" text-anchor="start"></text>
 <rect x="190" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="281.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">建谱人</text>
-<text x="281.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">族谱管理权</text>
+<text x="281.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">管理员</text>
+<text x="281.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">能改所有人，可多位</text>
 <rect x="382" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="473.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">族人</text>
-<text x="473.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">查看、编辑</text>
+<text x="473.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">直系互改，其他只看</text>
 <rect x="574" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="665.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">受邀人</text>
-<text x="665.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">不用注册，脱敏只读</text>
+<text x="665.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">填对名字才能加入</text>
 <rect x="766" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="857.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">你和老板</text>
 <text x="857.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">后台运营</text>
@@ -79,24 +79,24 @@
 <text x="58" y="756" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">运营后台</text>
 <text x="58" y="782" font-size="17" fill="#5c5346" text-anchor="start"></text>
 <rect x="190" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="281.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">内容审核</text>
+<text x="281.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">图片审核</text>
 <rect x="382" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="473.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">个人信息处理</text>
+<text x="473.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">举报处理</text>
 <rect x="574" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="665.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">反馈处理</text>
 <rect x="766" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="857.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">数据统计</text>
+<text x="857.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">数据看板</text>
 <rect x="958" y="740" width="182" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
-<text x="1049.0" y="776.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">运营位配置</text>
+<text x="1049.0" y="776.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">应季入口配置</text>
 <rect x="40" y="845" width="1120" height="120" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="881" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">公共能力</text>
 <text x="58" y="907" font-size="17" fill="#5c5346" text-anchor="start"></text>
 <rect x="190" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="265.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">账号</text>
-<text x="265.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">手机号或微信 uid</text>
+<text x="265.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">手机号、openid</text>
 <rect x="350" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="425.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">权限</text>
-<text x="425.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">成员关系、直系</text>
+<text x="425.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">管理员、直系</text>
 <rect x="510" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="585.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">违规检测</text>
 <text x="585.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">文字、图片</text>
