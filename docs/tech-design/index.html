@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大家族谱 · 技术文档</title>
+<!-- 技术文档的网页：打开时现去读 docs/tech-design.md，按章（##）、按节（###）切换。内容改 md，不改这里 -->
+<link rel="stylesheet" href="../arch/reader.css">
+<nav></nav><main></main><script src="../arch/reader.js"></script><script>
+// 章：地址里 # 后面的名字 → [键上写的, 这一章的标题开头]
+const T = { tech: ['技术架构', '一、'], deploy: ['部署架构', '二、'], mech: ['关键机制', '三、'], db: ['表设计', '四、'], api: ['接口设计', '五、'], seq: ['序列图', '六、'], admin: ['后台框架', '七、'], cross: ['需求对照', '附：'] };
+async function go() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'tech';
+  const a = (q, t, on) => `<a href="#${q}" class="${on ? 'on' : ''}">${t}</a>`, main = document.querySelector('main');
+  const S = [], at = {};   // S：全部小节，按先后排；at：每个标题在第几节。一章开头的话和图，跟第一节放在一起
+  let code = false;
+  for (const l of await get('tech-design')) {
+    if (/^\s*```/.test(l)) code = !code;
+    const m = !code && l.match(/^(#+) (.*)/), n = S.length - 1;
+    if (!S.length) S.push({ k: 'tech', t: '', L: [] });
+    else if (m && m[1] === '##') { const k = Object.keys(T).find(q => m[2].startsWith(T[q][1])); if (k !== 'tech') S.push({ k, t: '', L: [] }); }
+    else if (m && m[1] === '###') { if (S[n].t) S.push({ k: S[n].k, t: m[2], L: [] }); else S[n].t = m[2]; }
+    S[S.length - 1].L.push(l); if (m) at[slug(m[2])] = S.length - 1;
+  }
+  const first = k => S.findIndex(x => x.k === k), n = T[h] ? first(h) : at[h] ?? 0, k = S[n].k, mine = S.filter(x => x.k === k);
+  const go4 = S[n].L.filter(l => /^#### /.test(l)).map(l => l.slice(5)), to = i => S[i] ? [S[i].k === k ? slug(S[i].t) : first(S[i].k) === i ? S[i].k : slug(S[i].t), S[i].k === k ? S[i].t : T[S[i].k][0] + (S[i].t && i < n ? ' · ' + S[i].t : '')] : null, p = to(n - 1), q = to(n + 1);
+  document.querySelector('nav').innerHTML = Object.keys(T).map(c => a(c, T[c][0], c === k)).join('');
+  main.innerHTML = (mine.length > 1 ? `<div class="sec">${mine.map(x => a(slug(x.t), x.t, x === S[n])).join('')}</div>` : '') + (go4.length > 1 ? `<p class="toc">${go4.map(t => a(slug(t), t)).join('')}</p>` : '') + md(S[n].L)
+    + `<div class="turn"><span>${p ? a(p[0], '← ' + p[1]) : ''}</span><span>${q ? a(q[0], q[1] + ' →') : ''}</span></div>`;
+  document.documentElement.style.scrollPaddingTop = document.querySelector('nav').offsetHeight + 10 + 'px';   // 跳到小标题时，别被顶上的键盖住
+  const e = !T[h] && document.getElementById(h); e && e.tagName === 'H4' ? e.scrollIntoView() : scrollTo(0, 0);
+}
+onhashchange = go; go();
+</script></html>

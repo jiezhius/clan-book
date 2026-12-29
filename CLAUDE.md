@@ -32,7 +32,14 @@
 
 文档只有两份 ✅（26.12.29 用户定），**别再另开新文档**：[需求文档](docs/requirements.md)（业务架构图在开头），[技术文档](docs/tech-design.md)，动手前先看。技术文档分七章：技术架构、部署架构、关键机制、表设计、接口设计、序列图、后台框架，最后附需求逐条对照。同一条规矩只在一处写全，其他地方引用；引用写章节的名字，不写第几节；接口的编号（3.1 ~ 9.5）是固定的，图和表里都在用，别重排。
 
-图在 `docs/arch/`，由 `draw.py` 生成，改了图和文字一起改；改了流程或接口的调用顺序，序列图一起改。在浏览器里看：`http://localhost:8766/docs/arch/`，技术文档按章、按节切换，`#api` 直接到接口设计。
+图在 `docs/arch/`，由 `draw.py` 生成，改了图和文字一起改；改了流程或接口的调用顺序，序列图一起改。
+
+两份文档各有一个网页，网址分开，互不切换（26.12.29 用户定）。网页打开时现去读 md，不存内容，**改文档只改 md 一处**；外网的要推上去才更新：
+
+- 需求文档：`http://localhost:8766/docs/requirements/`，外网 <https://jiezhius.github.io/clan-book/docs/requirements/>
+- 技术文档：`http://localhost:8766/docs/tech-design/`，外网 <https://jiezhius.github.io/clan-book/docs/tech-design/>，按章、按节切换，`#api` 直接到接口设计
+
+两个网页共用 `docs/arch/reader.js` 和 `reader.css`；`docs/arch/` 这个旧地址只负责转过去。
 
 1. **`app/core/` 只写一份**：规则、族谱图、所有页面都在里面，不许直接碰浏览器或微信的东西，要用就走 `app/core/platform.ts` 里的 `Platform`。两边各一个薄适配：`app/adapters/browser/`、`app/adapters/wechat/`
 2. **日常只在内置浏览器里验收**。只有第一次上线前、改到 `app/adapters/` 或 `app/core/tree/gesture.cjs` 时，提醒我拿手机验
@@ -85,7 +92,9 @@ app/         用户端：小程序，以后的 App 也在这里
   tools/     打包、备图
   review/    正式代码的验收页
 demo/        需求阶段的可点 demo，只拿来对照，不参与正式代码
-docs/        需求文档、技术文档，图在 docs/arch/
+docs/        需求文档、技术文档两份 md
+  requirements/  tech-design/  这两份各自的网页
+  arch/      图，和两个网页共用的排版
 ```
 
 做到那一步再建：`cb-server/` API 服务、`cb-admin/` 后台、`cb-website/` 官网（二期）。`app` 查填得对不对，`cb-server` 查有没有权限、能不能存，不写两套同样的规则。

@@ -1,0 +1,12 @@
+/* 需求文档、技术文档两个网页共用的样式 */
+body{margin:0;background:#ded9cf;color:#2a2420;font:16px/1.75 "PingFang SC","Microsoft YaHei",sans-serif}
+nav{position:sticky;top:0;padding:10px 12px;background:#ded9cf;z-index:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}nav a{padding:5px 16px;border-radius:8px;background:#fff;color:#2a2420;font-size:15px;text-decoration:none}nav .on{background:#a33a2c;color:#fff}
+main{box-sizing:border-box;max-width:1080px;margin:12px auto 40px;padding:12px 36px 36px;background:#fffdf8;border-radius:12px}
+h1{font-size:26px}h2{font-size:20px;color:#a33a2c;margin:32px 0 8px}h3{font-size:18px;margin:28px 0 6px}h4{font-size:16px;margin:22px 0 6px;color:#5c5346}.toc{font-size:14px;color:#5c5346}.toc a{margin-right:14px;white-space:nowrap;display:inline-block}img{display:block;width:100%;margin:16px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid #e4dccb;text-align:left;vertical-align:top}th{color:#5c5346;font-weight:600}
+blockquote{margin:0;color:#5c5346;font-size:15px}code{padding:1px 5px;border-radius:4px;background:#f1ebdd;font-size:.9em}a{color:#a33a2c}p,ul,ol{margin:8px 0}
+@media(max-width:640px){main{padding:8px 16px 24px}table{display:block;overflow-x:auto}td{min-width:80px}td:first-child{min-width:0}}
+th { white-space: nowrap; } pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: #f1ebdd; font-size: 13px; line-height: 1.6; } hr { border: 0; border-top: 1px solid #e4dccb; margin: 24px 0; } p, li { overflow-wrap: anywhere; } .long { word-break: break-all; }
+.sec { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 20px; padding-bottom: 14px; border-bottom: 1px solid #e4dccb; } .sec a { padding: 3px 12px; border-radius: 8px; background: #f1ebdd; color: #2a2420; font-size: 14px; text-decoration: none; white-space: nowrap; } .sec .on { background: #a33a2c; color: #fff; }
+.turn { display: flex; justify-content: space-between; gap: 16px; margin-top: 36px; padding-top: 14px; border-top: 1px solid #e4dccb; font-size: 15px; } .turn a { text-decoration: none; }
+nav + main { margin-top: 0; }
