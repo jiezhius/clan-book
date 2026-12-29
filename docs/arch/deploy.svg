@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱部署架构图</title><desc>小程序经内网调用 cb-server，后台经公网访问 cb-admin，两个服务部署在微信云托管，共用 MySQL 和对象存储；官网二期再做。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="900" fill="#fbf7ee"/>
+<rect x="40" y="25" width="30" height="20" rx="4" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="80" y="41" font-size="17" fill="#5c5346" text-anchor="start">自研</text>
+<rect x="158" y="25" width="30" height="20" rx="4" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="198" y="41" font-size="17" fill="#5c5346" text-anchor="start">托管服务 / 第三方</text>
+<rect x="389.56" y="25" width="30" height="20" rx="4" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="429.56" y="41" font-size="17" fill="#5c5346" text-anchor="start">后期</text>
+<rect x="40" y="75" width="350" height="90" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="215.0" y="115.1" font-size="21" fill="#a33a2c" text-anchor="middle" font-weight="600">微信小程序</text>
+<text x="215.0" y="141.1" font-size="17" fill="#5c5346" text-anchor="middle">九成用户使用</text>
+<rect x="420" y="75" width="180" height="90" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="510.0" y="115.1" font-size="21" fill="#5c5346" text-anchor="middle" font-weight="600">Android / iOS</text>
+<text x="510.0" y="141.1" font-size="17" fill="#5c5346" text-anchor="middle">后期</text>
+<rect x="640" y="75" width="240" height="90" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="760.0" y="115.1" font-size="21" fill="#a33a2c" text-anchor="middle" font-weight="600">后台网页</text>
+<text x="760.0" y="141.1" font-size="17" fill="#5c5346" text-anchor="middle">你和老板几个人用</text>
+<rect x="930" y="75" width="230" height="90" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1045.0" y="115.1" font-size="21" fill="#5c5346" text-anchor="middle" font-weight="600">官网</text>
+<text x="1045.0" y="141.1" font-size="17" fill="#5c5346" text-anchor="middle">二期</text>
+<rect x="40" y="275" width="860" height="430" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="835" y="688" font-size="18" fill="#2a2420" text-anchor="end" font-weight="600">微信云托管（单环境）</text>
+<rect x="220" y="315" width="390" height="120" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="415.0" y="357.6" font-size="21" fill="#a33a2c" text-anchor="middle" font-weight="600">cb-server</text>
+<text x="415.0" y="383.6" font-size="17" fill="#5c5346" text-anchor="middle">API + 提醒 job（每天一次）</text>
+<text x="415.0" y="408.6" font-size="17" fill="#5c5346" text-anchor="middle">min 1，自动扩缩容，公网关闭</text>
+<rect x="640" y="315" width="240" height="120" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="760.0" y="357.6" font-size="21" fill="#a33a2c" text-anchor="middle" font-weight="600">cb-admin</text>
+<text x="760.0" y="383.6" font-size="17" fill="#5c5346" text-anchor="middle">后台前端 + API</text>
+<text x="760.0" y="408.6" font-size="17" fill="#5c5346" text-anchor="middle">min 0，公网开启</text>
+<rect x="60" y="545" width="290" height="100" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="205.0" y="577.6" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">对象存储</text>
+<text x="205.0" y="603.6" font-size="17" fill="#5c5346" text-anchor="middle">图片、照片</text>
+<text x="205.0" y="628.6" font-size="17" fill="#5c5346" text-anchor="middle">库里存路径，拼上域名显示</text>
+<rect x="480" y="545" width="340" height="100" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="650.0" y="590.1" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">MySQL 8.0</text>
+<text x="650.0" y="616.1" font-size="17" fill="#5c5346" text-anchor="middle">一个数据库，两个服务共用</text>
+<rect x="930" y="315" width="230" height="120" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1045.0" y="370.1" font-size="21" fill="#5c5346" text-anchor="middle" font-weight="600">静态托管</text>
+<text x="1045.0" y="396.1" font-size="17" fill="#5c5346" text-anchor="middle">cb-website，二期</text>
+<rect x="930" y="545" width="230" height="100" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1045.0" y="590.1" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">GitHub</text>
+<text x="1045.0" y="616.1" font-size="17" fill="#5c5346" text-anchor="middle">master 有提交，自动部署</text>
+<rect x="40" y="785" width="840" height="85" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="460.0" y="822.6" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">微信开放接口</text>
+<text x="460.0" y="848.6" font-size="17" fill="#5c5346" text-anchor="middle">手机号 · 违规检测 · 订阅消息 · 虚拟支付 · 文字识别（二期）</text>
+<polyline points="130,165 130,543" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="142" y="222" font-size="17" fill="#5c5346" text-anchor="start">文件直传</text>
+<polyline points="340,165 340,313" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="352" y="222" font-size="17" fill="#5c5346" text-anchor="start">callContainer</text>
+<polyline points="510,165 510,313" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="520" y="222" font-size="17" fill="#5c5346" text-anchor="start">HTTPS</text>
+<polyline points="760,165 760,313" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="772" y="222" font-size="17" fill="#5c5346" text-anchor="start">HTTPS</text>
+<polyline points="1045,165 1045,313" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="1057" y="222" font-size="17" fill="#5c5346" text-anchor="start">HTTPS</text>
+<polyline points="290,435 290,543" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="280" y="520" font-size="17" fill="#5c5346" text-anchor="end">删图片</text>
+<polyline points="680,435 680,468 325,468 325,543" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="335" y="520" font-size="17" fill="#5c5346" text-anchor="start">删图片</text>
+<polyline points="560,435 560,543" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="572" y="496" font-size="17" fill="#5c5346" text-anchor="start">读写</text>
+<polyline points="760,435 760,543" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="772" y="496" font-size="17" fill="#5c5346" text-anchor="start">读写</text>
+<polyline points="450,435 450,783" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="420,783 420,437" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="462" y="752" font-size="17" fill="#5c5346" text-anchor="start">云调用</text>
+<text x="408" y="752" font-size="17" fill="#5c5346" text-anchor="end">异步回调</text>
+<polyline points="1045,545 1045,437" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<polyline points="930,595 902,595" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+</svg>

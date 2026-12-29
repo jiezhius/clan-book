@@ -1,0 +1,3 @@
+/* 只有微信要的：滚轮自带的白色渐隐和两条横线，改成跟卡片一个底色、跟浏览器一样的红底选中条 */
+.wsel{background:rgba(163,58,44,.09)}.wsel::before,.wsel::after{display:none}
+.wmask{background-image:linear-gradient(180deg,rgba(255,250,241,.95),rgba(255,250,241,.55)),linear-gradient(0deg,rgba(255,250,241,.95),rgba(255,250,241,.55))}

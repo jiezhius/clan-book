@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大家族谱 · 架构</title>
+<!-- 只负责把上一层的几份 md 显示出来，内容改 md，不改这里 -->
+<style>
+body{margin:0;background:#ded9cf;color:#2a2420;font:16px/1.75 "PingFang SC","Microsoft YaHei",sans-serif}
+nav{position:sticky;top:0;display:flex;gap:8px;justify-content:center;padding:12px;background:#ded9cf;z-index:1}nav a{padding:6px 18px;border-radius:8px;background:#fff;color:#2a2420;text-decoration:none}nav .on{background:#a33a2c;color:#fff}
+main{box-sizing:border-box;max-width:1080px;margin:0 auto 40px;padding:12px 36px 36px;background:#fffdf8;border-radius:12px}
+h1{font-size:26px}h2{font-size:20px;color:#a33a2c;margin:32px 0 8px}h3{font-size:17px;margin:22px 0 6px}img{display:block;width:100%;margin:16px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid #e4dccb;text-align:left;vertical-align:top}th{color:#5c5346;font-weight:600}
+blockquote{margin:0;color:#5c5346;font-size:15px}code{padding:1px 5px;border-radius:4px;background:#f1ebdd;font-size:.9em}a{color:#a33a2c}p,ul,ol{margin:8px 0}
+@media(max-width:640px){main{padding:8px 16px 24px}table{display:block;overflow-x:auto}td{min-width:80px}td:first-child{min-width:0}}
+th { white-space: nowrap; } nav { flex-wrap: wrap; } pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: #f1ebdd; font-size: 13px; line-height: 1.6; } hr { border: 0; border-top: 1px solid #e4dccb; margin: 24px 0; } p, li { overflow-wrap: anywhere; }
+</style><nav></nav><main></main><script>
+const T = { deploy: ['部署架构', 'arch-deploy'], tech: ['技术架构', 'arch-tech'], business: ['业务架构', 'arch-business'], design: ['技术方案', 'tech-design'], db: ['表设计', 'db-design'], api: ['接口设计', 'api-design'], seq: ['序列图', 'sequence'], admin: ['后台框架', 'admin-research'], req: ['需求文档', 'requirements'] };
+const link = (m, t, u) => { const k = Object.keys(T).find(q => T[q][1] + '.md' === u); return k ? `<a href="#${k}">${t}</a>` : `<a target="_blank" href="${/^http/.test(u) ? u : '../' + u}">${t}</a>`; };
+const inl = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\\\*/g, '&#42;').replace(/!\[(.*?)\]\((.*?)\)/g, '<img alt="$1" src="../$2">').replace(/\[(.*?)\]\((.*?)\)/g, link).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/~~(.+?)~~/g, '<s>$1</s>').replace(/`(.+?)`/g, '<code>$1</code>');
+const LI = /^(\s*)(-|\d+\.) (.*)/, row = (l, g) => `<tr>${l.trim().slice(1, -1).split('|').map(x => `<${g}>${inl(x.trim())}</${g}>`).join('')}</tr>`;
+// 一行行往下认：代码块、标题、引用、表格、能套着写的列表、普通段落
+function md(L) { let o = '', i = 0; while (i < L.length) { const l = L[i], h = l.match(/^(#+) (.*)/), m = l.match(LI);
+  if (!l.trim()) i++;
+  else if (/^\s*```/.test(l)) { const c = []; while (++i < L.length && !/^\s*```/.test(L[i])) c.push(L[i]); i++; o += `<pre>${c.join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`; }
+  else if (h) { o += `<h${h[1].length}>${inl(h[2])}</h${h[1].length}>`; i++; }
+  else if (/^-{3,}\s*$/.test(l)) { o += '<hr>'; i++; }
+  else if (l[0] === '>') { const c = []; while (i < L.length && L[i][0] === '>') c.push(inl(L[i++].slice(1))); o += `<blockquote>${c.join('<br>')}</blockquote>`; }
+  else if (/^\s*\|/.test(l)) { const c = []; while (i < L.length && /^\s*\|/.test(L[i])) c.push(L[i++]); o += `<table>${row(c[0], 'th')}${c.slice(2).map(x => row(x, 'td')).join('')}</table>`; }
+  else if (m) { const n = m[1].length, g = m[2] === '-' ? 'ul' : 'ol'; o += `<${g}${g === 'ol' ? ` start="${parseInt(m[2])}"` : ''}>`;
+    for (let q; i < L.length && (q = L[i].match(LI)) && q[1].length === n && (q[2] === '-') === (g === 'ul');) { const c = []; i++; while (i < L.length && (L[i].trim() ? L[i].match(/^\s*/)[0].length > n : L[i + 1] && L[i + 1].match(/^\s*/)[0].length > n)) c.push(L[i++]); o += `<li>${inl(q[3])}${md(c)}</li>`; }
+    o += `</${g}>`; }
+  else { const c = [l]; i++; while (i < L.length && L[i].trim() && !/^(#|>|\s*\||\s*```)/.test(L[i]) && !LI.test(L[i])) c.push(L[i++]); o += `<p>${inl(c.join(' '))}</p>`; } } return o; }
+async function go() { const k = T[location.hash.slice(1)] ? location.hash.slice(1) : 'deploy'; document.querySelector('nav').innerHTML = Object.keys(T).map(q => `<a href="#${q}" class="${q === k ? 'on' : ''}">${T[q][0]}</a>`).join(''); const s = await (await fetch(`../${T[k][1]}.md`, { cache: 'no-store' })).text(); document.querySelector('main').innerHTML = md(s.split('\n')); scrollTo(0, 0); }
+onhashchange = go; go();
+</script></html>

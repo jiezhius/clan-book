@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱业务架构图</title><desc>角色、核心流程、用户端业务域、运营后台、公共能力五层。虚线为后期版本：二期或年后。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="1010" fill="#fbf7ee"/>
+<rect x="40" y="25" width="30" height="20" rx="4" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="80" y="41" font-size="17" fill="#5c5346" text-anchor="start">本期</text>
+<rect x="158" y="25" width="30" height="20" rx="4" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="198" y="41" font-size="17" fill="#5c5346" text-anchor="start">后期：二期或年后</text>
+<rect x="40" y="75" width="1120" height="105" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="111" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">角色</text>
+<text x="58" y="137" font-size="17" fill="#5c5346" text-anchor="start"></text>
+<rect x="190" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="281.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">建谱人</text>
+<text x="281.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">族谱管理权</text>
+<rect x="382" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="473.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">族人</text>
+<text x="473.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">查看、编辑</text>
+<rect x="574" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="665.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">受邀人</text>
+<text x="665.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">不用注册，脱敏只读</text>
+<rect x="766" y="90" width="182" height="75" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="857.0" y="121.8" font-size="19" fill="#2a2420" text-anchor="middle" font-weight="600">你和老板</text>
+<text x="857.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">后台运营</text>
+<rect x="958" y="90" width="182" height="75" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1049.0" y="121.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">访客</text>
+<text x="1049.0" y="147.8" font-size="17" fill="#5c5346" text-anchor="middle">官网，二期</text>
+<rect x="40" y="205" width="1120" height="120" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="241" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">核心流程</text>
+<text x="58" y="267" font-size="17" fill="#5c5346" text-anchor="start"></text>
+<rect x="190" y="225" width="166" height="50" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="273.0" y="257.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">建谱</text>
+<polyline points="356,250 380,250" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<rect x="382" y="225" width="166" height="50" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="465.0" y="257.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">录入</text>
+<polyline points="548,250 572,250" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<rect x="574" y="225" width="166" height="50" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="657.0" y="257.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">邀请</text>
+<polyline points="740,250 764,250" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<rect x="766" y="225" width="166" height="50" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="849.0" y="257.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">认领</text>
+<polyline points="932,250 956,250" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<rect x="958" y="225" width="182" height="50" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="1049.0" y="257.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">协作维护</text>
+<polyline points="1049,275 1049,303 465,303 465,277" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<text x="757" y="297" font-size="17" fill="#5c5346" text-anchor="middle">增长回路</text>
+<rect x="40" y="350" width="1120" height="345" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="386" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">业务域</text>
+<text x="58" y="412" font-size="17" fill="#5c5346" text-anchor="start">用户端</text>
+<rect x="190" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="344.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">族谱管理</text>
+<text x="344.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">人物、关系、修改记录</text>
+<rect x="510" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="664.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">世系展示</text>
+<text x="664.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">三种视图、称呼、高清图导出</text>
+<rect x="830" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="984.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">邀请与认领</text>
+<text x="984.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">邀请、认领、动态、推荐</text>
+<rect x="190" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="344.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">家史</text>
+<text x="344.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">影像、生平、字辈、墓地</text>
+<rect x="510" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="664.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">节日与提醒</text>
+<text x="664.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">提醒、祠堂、拜年、祝福</text>
+<rect x="830" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="984.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">私密账本</text>
+<text x="984.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">出生、结婚、白事</text>
+<rect x="190" y="538" width="468" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="424.0" y="562.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">个人中心</text>
+<text x="424.0" y="587.8" font-size="16" fill="#5c5346" text-anchor="middle">资料、隐私、反馈、举报</text>
+<rect x="670" y="538" width="468" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="904.0" y="562.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">打赏</text>
+<text x="904.0" y="587.8" font-size="16" fill="#5c5346" text-anchor="middle">虚拟支付</text>
+<rect x="190" y="613" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="304.0" y="649.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">拍照识别</text>
+<rect x="430" y="613" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="544.0" y="649.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">打印与订单</text>
+<rect x="670" y="613" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="784.0" y="649.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">族谱合并</text>
+<rect x="910" y="613" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1024.0" y="649.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">白事登记</text>
+<rect x="40" y="720" width="1120" height="100" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="756" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">运营后台</text>
+<text x="58" y="782" font-size="17" fill="#5c5346" text-anchor="start"></text>
+<rect x="190" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="281.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">内容审核</text>
+<rect x="382" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="473.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">个人信息处理</text>
+<rect x="574" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="665.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">反馈处理</text>
+<rect x="766" y="740" width="182" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="857.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">数据统计</text>
+<rect x="958" y="740" width="182" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="1049.0" y="776.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">运营位配置</text>
+<rect x="40" y="845" width="1120" height="120" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="58" y="881" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">公共能力</text>
+<text x="58" y="907" font-size="17" fill="#5c5346" text-anchor="start"></text>
+<rect x="190" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="265.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">账号</text>
+<text x="265.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">手机号或微信 uid</text>
+<rect x="350" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="425.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">权限</text>
+<text x="425.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">成员关系、直系</text>
+<rect x="510" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="585.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">违规检测</text>
+<text x="585.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">文字、图片</text>
+<rect x="670" y="865" width="150" height="80" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="745.0" y="899.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">文字识别</text>
+<text x="745.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">老谱、礼簿</text>
+<rect x="830" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="905.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">消息</text>
+<text x="905.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">订阅消息 + 站内</text>
+<rect x="990" y="865" width="150" height="80" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="1065.0" y="899.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">操作记录</text>
+<text x="1065.0" y="924.8" font-size="16" fill="#5c5346" text-anchor="middle">只记录、显示</text>
+</svg>

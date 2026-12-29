@@ -2,7 +2,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import { copyFileSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { drawAv, OLD } from './avatar.mjs';
-const N = 6, COL = 12, W = 72, H = 58, Z = 3, D = 44, DZ = 2.5, OUT = 'assets', SRC = 'demo';
+const N = 6, COL = 12, W = 72, H = 58, Z = 3, D = 44, DZ = 2.5, OUT = 'assets', SRC = '../demo';
 const NOW = 2026, KINDS = [['m', 8], ['m', 30], ['m', 70], ['m', 95], ['f', 8], ['f', 26], ['f', 45], ['f', 70], ['f', 95]]; // 男：孩子、大人、老人、老辈；女：孩子、年轻、中年、老人、老辈
 const cells = []; for (const dead of [0, 1]) for (const [g, age] of KINDS) { if (dead && age < 18) continue; for (let i = 0; i < N; i++) cells.push({ id: `${g}${age}v${i * 7}`, g, b: NOW - age, dead }); }
 const rows = Math.ceil(cells.length / COL), art = cells.map(p => drawAv({ id: p.id, g: p.g, b: p.b }));

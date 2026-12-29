@@ -6,26 +6,43 @@
 
 ## 仓库
 
-只有这一个仓库 `jiezhius/clan-book`，demo、正式代码、文档都在这里（26.12.27 定；原来单放 demo 的仓库已并进来，提交历史也带过来了）。改 demo 就改 `demo/`。
+只有这一个仓库 `jiezhius/clan-book`，demo、正式代码、文档都在这里（26.12.27 定；原来单放 demo 的仓库已并进来，提交历史也带过来了）。
 
 **现在是公开的**，为的是 demo 能在网上看：<https://jiezhius.github.io/clan-book/demo/>。所以密码、密钥、AppID、真实个人信息一律不放。**服务上线前后要改成私有**，到时候提醒我；改了私有，这个网址就打不开了。
 
-本次只做：微信小程序、后端、后台、官网。**安卓、苹果 App 后期再做**，现在只守一条：核心里不写死小程序。
+本次只做：微信小程序、后端、后台。**官网二期再做；安卓、苹果 App 后期再做**，现在只守一条：核心里不写死小程序。
+
+## 这是 MVP（26.12.27 用户定）
+
+能不能活过 3 个月都不知道，**精力只放在核心业务**：建谱 → 录入 → 邀请 → 认领 → 一起维护。很刁钻、极少见的业务场景不花大量精力，不拿来问、不长篇汇报。**省的是刁钻场景，不是设计质量**：架构、表设计、接口设计照成熟的方法论做完整，业务暂时不用但需求里有的字段（比如身份证）照样建。
+
+## 落地顺序（26.12.27 定）
+
+1. 需求文档和 demo 定稿
+2. 技术文档定稿：部署、技术、业务三份架构，加详细设计（表设计、接口设计）　← **现在在这一步**
+3. 写代码
+4. 本地自测
+5. 接入云托管，验收。分支两个：`test` 平时改，`master` 对应线上；`master` 有提交或合并，云托管就自动部署，**往 `master` 推就是上线**。原来的 `main` 保留，不删、不改名。不自建 CI/CD（26.12.27 定）
+
+前一步没定稿，不进下一步；第 2 步定稿前不写代码。**别急着写代码，写代码是最简单的一件事**（26.12.27 用户原话）：需求、技术方案先聊清楚，用户逐份确认无误，才开始写。第 2 步里面也有先后：需求和技术文档交叉比对通过，才做表设计和接口设计（需求、架构、技术方案 26.12.27 已定稿，表设计 26.12.28 已定稿，`cb-server` 的接口设计第一版和序列图 26.12.28 已确认，26.12.29 全部技术文档已整体核对一遍，改动用户已确认，等他完整 review 一遍才算定稿）。
+
+**`demo/` 现在一行都不许改**，只拿来对照。跟文档不一致的地方先不用管、也不用汇报，**等技术方案全部定下来，再按文档统一改 demo**（26.12.27 定）；到时候等用户说开始再动手。下面「先读这些」里讲怎么改 demo 的说明，现在只用来看懂它。
 
 ## 正式代码的规矩
 
-技术方案在 [docs/tech-design.md](docs/tech-design.md)，动手前先看。
+技术方案在 [docs/tech-design.md](docs/tech-design.md)，动手前先看。表设计在 [docs/db-design.md](docs/db-design.md)，接口设计在 [docs/api-design.md](docs/api-design.md)，核心业务的序列图在 [docs/sequence.md](docs/sequence.md)，改了流程或接口的调用顺序，图一起改。三张架构图各有一份文档：[部署](docs/arch-deploy.md)、[技术](docs/arch-tech.md)、[业务](docs/arch-business.md)，图在 `docs/arch/`，改了架构图和文字一起改。
 
-1. **`core/` 只写一份**：规则、族谱图、所有页面都在里面，不许直接碰浏览器或微信的东西，要用就走 `core/platform.ts` 里的 `Platform`。两边各一个薄适配：`adapters/browser/`、`adapters/wechat/`
-2. **日常只在内置浏览器里验收**。只有第一次上线前、改到 `adapters/` 或 `core/tree/gesture.cjs` 时，提醒我拿手机验
-3. **页面只用清单里的写法**：样式只用类名，属性要在 [tools/build.mjs](tools/build.mjs) 的清单里，超出了打包会停下。要加新写法，先在手机上验过再加进清单
-4. **`core/tree/gesture.cjs` 在微信里是 `.wxs`**，只能用很老的写法（`var`、`function`），打包会查
+1. **`app/core/` 只写一份**：规则、族谱图、所有页面都在里面，不许直接碰浏览器或微信的东西，要用就走 `app/core/platform.ts` 里的 `Platform`。两边各一个薄适配：`app/adapters/browser/`、`app/adapters/wechat/`
+2. **日常只在内置浏览器里验收**。只有第一次上线前、改到 `app/adapters/` 或 `app/core/tree/gesture.cjs` 时，提醒我拿手机验
+3. **页面只用清单里的写法**：样式只用类名，属性要在 [app/tools/build.mjs](app/tools/build.mjs) 的清单里，超出了打包会停下。要加新写法，先在手机上验过再加进清单
+4. **`app/core/tree/gesture.cjs` 在微信里是 `.wxs`**，只能用很老的写法（`var`、`function`），打包会查
 5. 输入框里正在打的字，页面不去改它；核心真的改了值才写回去
 
-- 打包：`npm run build`（`node tools/build.mjs web` 或 `wechat` 只打一边），产物在 `dist/`，不进仓库；查类型：`npm run check`
-- 验收页：[review/index.html](review/index.html)，每条场景写在 [review/scenes.js](review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/review/`
-- 手机预览：AppID 放在 `wechat.local.json`（不进仓库），打包后工程在 `dist/wechat`，用 `wechatide` 出预览码，一次约 3 分钟，放后台等
-- 图片由 [tools/bake.mjs](tools/bake.mjs) 从 demo 备好放进 `assets/`：头像 96 种拼成一张图集，一张图给树上所有人用
+- 打包（都在 `app/` 里跑）：`npm run build`（`node tools/build.mjs web` 或 `wechat` 只打一边），产物在 `app/dist/`，不进仓库；查类型：`npm run check`
+- 验收页：[app/review/index.html](app/review/index.html)，每条场景写在 [app/review/scenes.js](app/review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/app/review/`
+- 手机预览：AppID 放在 `app/wechat.local.json`（不进仓库），打包后工程在 `app/dist/wechat`，用 `wechatide` 出预览码，一次约 3 分钟，放后台等
+- 模拟器里画布永远盖在弹框上面，所以微信适配在模拟器里改用图片显示（`page.ts` 的 `flat`），手机上走的是画布，两条路不一样：**模拟器正常不等于手机正常**
+- 图片由 [app/tools/bake.mjs](app/tools/bake.mjs) 从 demo 备好放进 `app/assets/`：头像 96 种拼成一张图集，一张图给树上所有人用
 
 ## 先读这些
 
@@ -56,14 +73,17 @@
 
 ## 目录
 
+一个文件夹就是一个能单独发布的东西，**互相不共用代码**（见技术方案第 3 节）。
+
 ```
-demo/       需求阶段的可点 demo，只拿来对照，不参与正式代码
-core/       核心，只写一份：rules 规则、tree 族谱图、pages 页面
-adapters/   browser 浏览器、wechat 微信
-assets/     备好的图片
-tools/      打包、备图
-review/     正式代码的验收页
-docs/       需求文档、技术方案这类成品文档
+app/         用户端：小程序，以后的 App 也在这里
+  core/      核心，只写一份：rules 规则、tree 族谱图、pages 页面
+  adapters/  browser 浏览器、wechat 微信
+  assets/    备好的图片
+  tools/     打包、备图
+  review/    正式代码的验收页
+demo/        需求阶段的可点 demo，只拿来对照，不参与正式代码
+docs/        需求文档、技术方案这类成品文档
 ```
 
-上面是现在的摆法。**定好的新目录**（26.12.27，还没挪，见技术方案第 3 节）：`cb-server/` API 服务、`cb-admin/` 后台、`cb-website/` 官网、`app/` 用户端（`core`、`adapters`、`assets`、`tools`、`review` 都搬进去，别的服务不引用它）；**几个文件夹不共用代码，各放各的**，`app` 查填得对不对，`cb-server` 查有没有权限、能不能存，不写两套同样的规则；`demo/`、`docs/` 不动。
+做到那一步再建：`cb-server/` API 服务、`cb-admin/` 后台、`cb-website/` 官网（二期）。`app` 查填得对不对，`cb-server` 查有没有权限、能不能存，不写两套同样的规则。

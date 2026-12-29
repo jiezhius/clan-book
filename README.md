@@ -4,9 +4,14 @@
 
 - [需求文档](docs/requirements.md)
 - [技术方案](docs/tech-design.md)
+- [表设计](docs/db-design.md)
+- [接口设计](docs/api-design.md)
+- [序列图](docs/sequence.md)
+- 架构：[部署](docs/arch-deploy.md)、[技术](docs/arch-tech.md)、[业务](docs/arch-business.md)
+- [后台框架](docs/admin-research.md)
 - [demo](demo/index.html)、[demo 验收页](demo/review.html)
-- [正式代码验收页](review/index.html)
+- [正式代码验收页](app/review/index.html)
 
 ```bash
-npm install && npm run build
+cd app && npm install && npm run build
 ```

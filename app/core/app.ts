@@ -103,8 +103,8 @@ export function start(P: Platform, b: Book, o: { trial?: boolean } = {}): App {
 
   // ---------- 试验结果 ----------
   const avg = (a: number[]) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
-  function results(): [string, string][] { const s = T.stat, no = '还没拖过'; return [['手机', P.env.name], ['打开到看见树', s.open ? `${(s.open / 1000).toFixed(1)} 秒` : ''], ['拖动、缩放', s.ms ? `每秒 ${Math.round(s.frames / s.ms * 1000)} 帧` : no], ['最慢的一帧', s.ms ? `${s.max} 毫秒，超过 34 毫秒的有 ${Math.round(s.slow / s.frames * 100)}%` : no],
-    ['停手后变清楚', s.sharp.length ? `平均 ${avg(s.sharp)} 毫秒，最慢 ${Math.max(...s.sharp)}` : '还没缩放过'], ['画一次', `平均 ${avg(s.draw)} 毫秒，最慢 ${Math.max(0, ...s.draw)}，${s.cards} 人`], ['打字', typed ? `收到 ${typed} 次` : '还没打过']]; }
+  function results(): [string, string][] { const s = T.stat, no = '还没拖过'; return [['手机', P.env.name], ['打开要多久', s.open ? `${(s.open / 1000).toFixed(1)} 秒` : ''], ['拖动、缩放', s.ms ? `每秒 ${Math.round(s.frames / s.ms * 1000)} 帧` : no], ['最慢的一帧', s.ms ? `${s.max} 毫秒，超过 34 毫秒的有 ${Math.round(s.slow / s.frames * 100)}%` : no],
+    ['多久变清楚', s.sharp.length ? `平均 ${avg(s.sharp)} 毫秒，最慢 ${Math.max(...s.sharp)}` : '还没缩放过'], ['画一次', `平均 ${avg(s.draw)} 毫秒，最慢 ${Math.max(0, ...s.draw)}，${s.cards} 人`], ['打字', typed ? `收到 ${typed} 次` : '还没打过']]; }
   function statNode(): N { return box('试验结果', '先拖一拖、缩一缩、加个人，再回来看', results().map(([t, s]) => v('kr', [v('kt', t), v('ks st', s)], { y: t })), [btn('关闭', 'close'), btn('复制', 'copy', true)]); }
 
   const save = () => {
