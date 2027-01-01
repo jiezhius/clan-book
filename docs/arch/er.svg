@@ -14,19 +14,22 @@
 <text x="806" y="100" font-size="16" fill="#5c5346" text-anchor="middle">1 : N</text>
 <rect x="40" y="220" width="360" height="122" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="250" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">挂在用户上</text>
-<rect x="54" y="264" width="332" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<rect x="54.0" y="264" width="332.0" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="220.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_feedback</text>
 <text x="220.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">意见反馈</text>
 <rect x="420" y="220" width="360" height="122" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="438" y="250" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">挂在人物上</text>
-<rect x="434" y="264" width="332" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="600.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_image_check</text>
-<text x="600.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">图片审核，等结果的、违规的才有</text>
+<rect x="434.0" y="264" width="332.0" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="600.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_book_apply</text>
+<text x="600.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">申请认领，谁申请认领哪一位</text>
 <rect x="800" y="220" width="360" height="122" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="818" y="250" font-size="17" fill="#2a2420" text-anchor="start" font-weight="600">挂在族谱上</text>
-<rect x="814" y="264" width="332" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
-<text x="980.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_book_log</text>
-<text x="980.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">动态</text>
+<rect x="814.0" y="264" width="160.0" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="894.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_book_log</text>
+<text x="894.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">动态</text>
+<rect x="986.0" y="264" width="160.0" height="62" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
+<text x="1066.0" y="289.6" font-size="17" fill="#2a2420" text-anchor="middle" font-weight="600">cb_image_check</text>
+<text x="1066.0" y="313.6" font-size="15" fill="#5c5346" text-anchor="middle">图片检测</text>
 <polyline points="190,154 190,218" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
 <polyline points="600,154 600,218" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
 <polyline points="1010,154 1010,218" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>

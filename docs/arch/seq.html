@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大家族谱 · 序列图</title>
+<!-- 看序列图用的：能放大、能拖动，往下滑时最上面一排（用户、前端、后端）一直在。图由 draw.py 生成，这里只负责显示 -->
+<link rel="stylesheet" href="reader.css?v=2">
+<style>
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+nav{position:static;flex:none}nav a,nav button,nav span{box-sizing:border-box;height:36px;line-height:26px;padding:5px 12px;border:0;border-radius:8px;font:15px/26px "PingFang SC","Microsoft YaHei",sans-serif}
+nav button{background:#f1ebdd;color:#2a2420;cursor:pointer;min-width:40px}nav span{padding:5px 0;color:#5c5346;min-width:48px;text-align:center}nav i{flex:none;width:16px}
+nav .k{color:#2a2420;white-space:nowrap}nav .k b{color:#2c7350;font-weight:400}
+#box{flex:1;overflow:auto;cursor:grab;background:#fbf7ee;user-select:none;-webkit-user-select:none}#box.on{cursor:grabbing}
+#in{margin:0 auto}#in svg{display:block;width:100%;height:auto}#head{position:sticky;top:0;z-index:1;background:#fbf7ee;box-shadow:0 1px 0 #d8cfbd}
+</style>
+<nav></nav><div id="box"><div id="in"><div id="head"></div><div id="pic"></div></div></div>
+<script>
+const LIST=[['seq-1','图 1 直接打开'],['seq-1-apply','图 2 申请认领'],['seq-2','图 3 点邀请卡片'],['seq-3-image','图 4 图片检测']]
+const $=s=>document.querySelector(s),box=$('#box'),W=1000; let z=1
+$('nav').innerHTML=LIST.map(([f,t],i)=>`<a href="#${i+1}">${t}</a>`).join('')+'<i></i><button data-z="-">－</button><span id="pc"></span><button data-z="+">＋</button><button data-z="0">铺满宽度</button><i></i><span class="k">黑色：接着往下走　<b>绿色：另一种结果</b></span>'
+function zoom(n,x=box.clientWidth/2,y=box.clientHeight/2){   // x、y：放大时不动的那一点
+  n=Math.min(4,Math.max(.3,n)); const r=n/z,l=(box.scrollLeft+x)*r-x,t=(box.scrollTop+y)*r-y
+  z=n; $('#in').style.width=W*z+'px'; $('#pc').textContent=Math.round(z*100)+'%'; box.scrollLeft=l; box.scrollTop=t
+}
+const fit=()=>zoom(Math.min(1.3,box.clientWidth/W))
+async function show(){
+  const i=Math.min(LIST.length,Math.max(1,+location.hash.slice(1)||1))-1
+  const x=await (await fetch(LIST[i][0]+'.svg?t='+Date.now())).text(), s=new DOMParser().parseFromString(x,'image/svg+xml').documentElement
+  const H=s.viewBox.baseVal.height, top=s.querySelector('#g')?38:0   // 有两种颜色的图，最上面多一行图例，这里写在按钮那一排了
+  const part=(y,h)=>{ const c=document.importNode(s,true); c.setAttribute('viewBox',`0 ${y} ${W} ${h}`); c.removeAttribute('width'); c.removeAttribute('height'); return c }
+  $('#head').replaceChildren(part(top+8,62)); $('#pic').replaceChildren(part(top+70,H-top-70))
+  document.querySelectorAll('nav a').forEach((a,k)=>a.classList.toggle('on',k==i))
+  $('nav .k').hidden=!top
+  fit(); box.scrollTop=box.scrollLeft=0
+}
+$('nav').onclick=e=>{ const k=e.target.dataset.z; if(k) k=='0'?fit():zoom(z*(k=='+'?1.25:.8)) }
+box.addEventListener('wheel',e=>{ if(!e.ctrlKey&&!e.metaKey) return; e.preventDefault(); const b=box.getBoundingClientRect(); zoom(z*Math.exp(-e.deltaY*.01),e.clientX-b.left,e.clientY-b.top) },{passive:false})
+let d=null
+box.onpointerdown=e=>{ if(e.pointerType!='mouse'||e.button) return; d=[e.clientX+box.scrollLeft,e.clientY+box.scrollTop]; box.setPointerCapture(e.pointerId); box.classList.add('on') }
+box.onpointermove=e=>{ if(d){ box.scrollLeft=d[0]-e.clientX; box.scrollTop=d[1]-e.clientY } }
+box.onpointerup=box.onpointercancel=()=>{ d=null; box.classList.remove('on') }
+onhashchange=show; show()
+</script></html>

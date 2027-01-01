@@ -51,7 +51,7 @@
 <text x="664.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">三种视图、称呼、高清图导出</text>
 <rect x="830" y="368" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="984.0" y="400.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">邀请与认领</text>
-<text x="984.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">邀请、认领、动态、推荐</text>
+<text x="984.0" y="426.2" font-size="17" fill="#5c5346" text-anchor="middle">邀请、认领、申请、动态、推荐</text>
 <rect x="190" y="453" width="308" height="75" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="344.0" y="485.2" font-size="20" fill="#a33a2c" text-anchor="middle" font-weight="600">家史</text>
 <text x="344.0" y="511.2" font-size="17" fill="#5c5346" text-anchor="middle">影像、生平、字辈、墓地</text>
@@ -78,14 +78,12 @@
 <rect x="40" y="720" width="1120" height="100" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="756" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">运营后台</text>
 <text x="58" y="782" font-size="17" fill="#5c5346" text-anchor="start"></text>
-<rect x="190" y="740" width="228" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="304.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">图片审核</text>
-<rect x="430" y="740" width="228" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="544.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">反馈处理</text>
-<rect x="670" y="740" width="228" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
-<text x="784.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">数据看板</text>
-<rect x="910" y="740" width="228" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
-<text x="1024.0" y="776.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">应季入口配置</text>
+<rect x="190" y="740" width="308" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="344.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">反馈处理</text>
+<rect x="510" y="740" width="308" height="60" rx="10" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
+<text x="664.0" y="776.8" font-size="19" fill="#a33a2c" text-anchor="middle" font-weight="600">数据看板</text>
+<rect x="830" y="740" width="308" height="60" rx="10" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="984.0" y="776.8" font-size="19" fill="#5c5346" text-anchor="middle" font-weight="600">应季入口配置</text>
 <rect x="40" y="845" width="1120" height="120" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="881" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">公共能力</text>
 <text x="58" y="907" font-size="17" fill="#5c5346" text-anchor="start"></text>
