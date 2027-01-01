@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1060" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱技术架构图</title><desc>用户端分两层，上面是各平台的 adapter，下面是平台无关的 core；后端三个独立工程互不共用代码；数据层为 MySQL 和对象存储。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="1060" fill="#fbf7ee"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1160" role="img" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif"><title>大家族谱技术架构图</title><desc>最上面是用户：三个用微信小程序，一个用浏览器，两个用安卓、iOS（二期）。用户端分两层，上面是各平台的 adapter，下面是平台无关的 core；后端三个独立工程互不共用代码；数据层为 MySQL 和对象存储。</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#5c5346"/></marker></defs><rect width="1200" height="1160" fill="#fbf7ee"/>
 <rect x="40" y="25" width="30" height="20" rx="4" fill="#f7e9e2" stroke="#a33a2c" stroke-width="2"/>
 <text x="80" y="41" font-size="17" fill="#5c5346" text-anchor="start">自研</text>
 <rect x="158" y="25" width="30" height="20" rx="4" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="198" y="41" font-size="17" fill="#5c5346" text-anchor="start">托管服务 / 第三方</text>
 <rect x="389.56" y="25" width="30" height="20" rx="4" fill="none" stroke="#b9ad98" stroke-width="1.5" stroke-dasharray="7 6"/>
 <text x="429.56" y="41" font-size="17" fill="#5c5346" text-anchor="start">二期</text>
+<g transform="translate(0,100)">
 <rect x="40" y="75" width="1120" height="335" rx="10" fill="#f3ecdd" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="58" y="109" font-size="20" fill="#2a2420" text-anchor="start" font-weight="600">用户端</text>
 <text x="58" y="135" font-size="17" fill="#5c5346" text-anchor="start">app/</text>
@@ -92,4 +93,17 @@
 <rect x="910" y="930" width="230" height="80" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="1025.0" y="965.1" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">微信开发者工具</text>
 <text x="1025.0" y="991.1" font-size="17" fill="#5c5346" text-anchor="middle">上传、提审</text>
+</g>
+<circle cx="262" cy="76" r="10" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/><path d="M262 86v20M245 94h34M262 106l-14 18M262 106l14 18" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/>
+<polyline points="262,134 262,193" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="342" cy="76" r="10" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/><path d="M342 86v20M325 94h34M342 106l-14 18M342 106l14 18" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/>
+<polyline points="342,134 342,193" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="422" cy="76" r="10" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/><path d="M422 86v20M405 94h34M422 106l-14 18M422 106l14 18" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/>
+<polyline points="422,134 422,193" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="664" cy="76" r="10" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/><path d="M664 86v20M647 94h34M664 106l-14 18M664 106l14 18" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round"/>
+<polyline points="664,134 664,193" fill="none" stroke="#5c5346" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="947" cy="76" r="10" fill="none" stroke="#5c5346" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/><path d="M947 86v20M930 94h34M947 106l-14 18M947 106l14 18" fill="none" stroke="#5c5346" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+<polyline points="947,134 947,193" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<circle cx="1027" cy="76" r="10" fill="none" stroke="#5c5346" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/><path d="M1027 86v20M1010 94h34M1027 106l-14 18M1027 106l14 18" fill="none" stroke="#5c5346" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+<polyline points="1027,134 1027,193" fill="none" stroke="#5c5346" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#a)"/>
 </svg>

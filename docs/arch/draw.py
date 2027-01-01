@@ -17,6 +17,9 @@ class D:
         s.t(cx,round(y0,1),title,z,RED if k=='ours' else INK if k!='later' else SUB,'middle',1,w-16)
         for i,q in enumerate(subs): s.t(cx,round(y0+(i+1)*lh+1,1),q,sz,SUB,'middle',0,w-16)
     def l(s,*p,da=0,two=0): s.o.append(f'<polyline points="{" ".join(f"{a},{b}" for a,b in p)}" fill="none" stroke="{SUB}" stroke-width="2"{DA if da else ""} marker-end="url(#a)"{MS if two else ""}/>')
+    def man(s,x,y,later=0):   # 序列图里的标准小人：圆头、一横胳膊、两条腿；x 是中线，y 是头顶，高 58；later 画成虚线
+        st=f'fill="none" stroke="{SUB if later else INK}" stroke-width="2.2" stroke-linecap="round"'+(' stroke-dasharray="4 4"' if later else '')
+        s.o.append(f'<circle cx="{x}" cy="{y+10}" r="10" {st}/><path d="M{x} {y+20}v20M{x-17} {y+28}h34M{x} {y+40}l-14 18M{x} {y+40}l14 18" {st}/>')
     def key(s,y):
         x=40
         for k,v in (('ours','自研'),('them','托管服务 / 第三方'),('later','二期')): s.r(x,y-15,30,20,k,4); s.t(x+40,y+1,v,17); x+=60+tw(v,17)+24
@@ -49,8 +52,10 @@ d.l((1045,545),(1045,437),da=1); d.l((930,595),(902,595))
 d.save()
 
 # ---------- 技术 ----------
-d=D('tech',1200,1060,'大家族谱技术架构图','用户端分两层，上面是各平台的 adapter，下面是平台无关的 core；后端三个独立工程互不共用代码；数据层为 MySQL 和对象存储。')
+TOP=100   # 用户端上面站一排小人，下面整张图往下挪这么多
+d=D('tech',1200,1060+TOP,'大家族谱技术架构图','最上面是用户：三个用微信小程序，一个用浏览器，两个用安卓、iOS（二期）。用户端分两层，上面是各平台的 adapter，下面是平台无关的 core；后端三个独立工程互不共用代码；数据层为 MySQL 和对象存储。')
 d.key(40)
+d.o.append(f'<g transform="translate(0,{TOP})">')
 def row(y,h,a,b): d.r(40,y,1120,h,'zone'); d.t(58,y+34,a,20,INK,b=1); d.t(58,y+60,b,17)
 row(75,335,'用户端','app/')
 d.box(190,95,305,95,'ours','adapter / wechat','setData 补丁、WXS 手势、微信能力')
@@ -73,6 +78,9 @@ row(780,110,'数据','与外部接口')
 d.box(190,795,305,80,'them','MySQL 8.0','一个数据库，两个服务共用'); d.box(512,795,305,80,'them','对象存储','图片、照片'); d.box(835,795,305,80,'them','微信开放接口','手机号、违规检测')
 row(915,110,'工程','')
 for i,(a,b) in enumerate((('TypeScript','前后端统一'),('esbuild','打包工具，TS 转 JS'),('单仓库','按目录独立发布'),('微信开发者工具','上传、提审'))): d.box(190+i*240,930,230,80,'them',a,b)
+d.o.append('</g>')
+for c,n,late in ((342,3,0),(664,1,0),(987,2,1)):   # c 是下面那个 adapter 框的中线；最后画，不然箭头被底板盖住
+    for i in range(n): x=c+(i*2-n+1)*40; d.man(x,66,late); d.l((x,134),(x,93+TOP),da=late)
 d.save()
 
 # ---------- 业务 ----------
