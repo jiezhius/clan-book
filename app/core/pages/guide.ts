@@ -20,10 +20,10 @@ export function guidePage(H: Host, free: () => boolean, spots: () => Record<'tab
 
   function begin() {
     big = false; k = 0; const s = step(), T = H.T;
-    if (s === 'tabs') { const go = () => { job = H.P.later(() => { k = (k + 1) % 3; T.set(MODES[k], H.book.me); H.draw(); go(); }, TURN); }; go(); }
+    if (s === 'tabs') { const go = () => { job = H.P.later(() => { k = (k + 1) % 3; T.set(MODES[k], H.book.me, true); H.draw(); go(); }, TURN); }; go(); }
     if (s === 'zoom') { base = { ...T.cam }; const go = (ms: number) => { job = H.P.later(() => { big = !big; const p = hand(); T.pinch(base!, big ? most() : 1, p.x, p.y, MOVE); H.over(); go(MOVE + STAY); }, ms); }; go(STAY); }
   }
-  function end() { H.P.cancel(job); const s = step(), p = hand(); if (s === 'tabs') { H.T.set('home', H.book.me); H.draw(); } if (s === 'zoom' && base) H.T.pinch(base, 1, p.x, p.y, 300); base = null; }
+  function end() { H.P.cancel(job); const s = step(), p = hand(); if (s === 'tabs') { H.T.set('home', H.book.me, true); H.draw(); } if (s === 'zoom' && base) H.T.pinch(base, 1, p.x, p.y, 300); base = null; }
   function done() {
     end(); const was = seen(), now = [...new Set([...was, 'guide', ...(was.includes('zoom') || list.includes('zoom') ? ['zoom'] : [])])]; list = []; at = 0;
     if (H.me && H.me.user) H.me.user.settings.seen = now; H.api.saveMe({ settings: { seen: now } }).catch(() => {}); H.over(); // 没存上的，下次再放一遍

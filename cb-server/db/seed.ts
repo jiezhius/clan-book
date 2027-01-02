@@ -101,6 +101,11 @@ function chen(): P[] {
   return a;
 }
 
+/** 几个人有头像、照片、墓地，族谱有迁徙记录：图都是程序画的，不是真人 */
+const PIC = 'http://127.0.0.1:8787/dev/files/sample_', FACE = { avatar_big: PIC + 'face_big.jpg', avatar_small: PIC + 'face_small.jpg' };
+const MORE: Record<string, object> = { 张志远: FACE, 张永福: { photos: JSON.stringify([PIC + 'home.jpg', PIC + 'hill.jpg']) }, 张德厚: { grave: JSON.stringify({ lat: 36.412, lng: 118.386, place: '张家庄村北的坡地', photo: PIC + 'hill.jpg', way: '村北土路走到头，老槐树往东 50 米', facing: '坐北朝南', around: '背靠山坡，前面是小河', built: '1998 年清明' }) } };
+const MOVES = [{ when: '清光绪二十八年（1902）', route: '山东临朐县 → 五井镇张家庄', branch: '全族' }, { when: '1956 年', route: '张家庄 → 青岛市南区', branch: '张建军一支' }];
+
 const TABLES = ['cb_user', 'cb_book', 'cb_book_person', 'cb_book_apply', 'cb_book_log', 'cb_feedback', 'cb_image_check'];
 export const wipe = async (q: Pool) => { for (const t of TABLES) await run(q, `DELETE FROM ${t}`); };
 export async function seed(q: Pool) {
@@ -109,6 +114,8 @@ export async function seed(q: Pool) {
   const z = await book(q, { surname: '张', hall: '清河堂', words: '德永建志宏家传忠孝远', start: -3, place: LINQU, by: 'o-zhiyuan' }, ZHANG, users);
   const x = await book(q, { surname: '许', hall: '高阳堂', words: '文世国泰民安', start: -3, place: QINGDAO, by: 'o-xujing' }, XU, users);
   const c = await book(q, { surname: '陈', hall: '颍川堂', words: '启文守业承家德望远', start: 0, place: PUTIAN, by: 'o-chen' }, chen(), users);
+  for (const [n, o] of Object.entries(MORE)) await run(q, `UPDATE cb_book_person SET ${Object.keys(o).map(f => f + ' = ?').join(', ')} WHERE person_id = ?`, [...Object.values(o), z.at[n]]);
+  await run(q, 'UPDATE cb_book SET moves = ? WHERE book_id = ?', [JSON.stringify(MOVES), z.book_id]);
   const last = { 'o-zhiyuan': z, 'o-jianjun': z, 'o-xujing': z, 'o-xiaodong': z, 'o-chen': c };
   for (const [k, b] of Object.entries(last)) await run(q, 'UPDATE cb_user SET book_id_last = ? WHERE openid = ?', [b.book_id, k]);
   const log = (b: typeof z, by: string, action: number, who: string | null, hours: number, detail: object | null = null) => insertWithNo(q, 'cb_book_log', 'log_id', 'uk_log', { book_id: b.book_id, person_id_operator: b.at[by], person_name_operator: by, action, person_id: who ? b.at[who] : null, person_name: who, detail }).then(id => run(q, 'UPDATE cb_book_log SET created_at = NOW(3) - INTERVAL ? HOUR WHERE log_id = ?', [hours, id]));

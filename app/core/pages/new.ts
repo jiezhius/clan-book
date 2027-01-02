@@ -6,6 +6,7 @@ import { Kid0, N, v } from '../platform';
 import { clanOf, Place } from '../rules/book';
 import { nameBad } from '../rules/check';
 import { Box, btn, dots, field, input, note } from '../ui';
+import { fullPage } from './say';
 
 /** 同名的怎么区分：「张建国的儿子」「张建国的妻子」 */
 export const sameSay = (p: Same) => p.person_name_parent ? `${p.person_name_parent}的${p.gender === 1 ? '儿子' : '女儿'}` : p.person_name_spouse ? `${p.person_name_spouse}的${p.gender === 1 ? '丈夫' : '妻子'}` : '家里最早的那位';
@@ -45,14 +46,14 @@ export function newPage(H: Host) {
   // ---------- 没查到 ----------
   const big = (t: string, s: string, a: string) => v('bigrow', [v('bw', t), v('bs', s)], { a, y: a });
   const ask = (): Box => ({ title: '家里有人建过族谱吗？', body: [big('不清楚，帮我找找', '填两个名字，看看家里有没有', 'newFind'), big('有人建了', '让他发张邀请卡片给你', 'newCard'), big('没有', '从你开始，建一本', 'newMe')], btns: [btn('取消', 'close')] });
-  const card = (): Box => ({ title: '让家里人发张邀请卡片给你', body: [dots('请他打开「大家族谱」，点「我的」，再点「邀请家人」', '卡片会发到微信里，你点开，填上名字就进来了')], btns: [btn('返回', 'newAsk'), btn('知道了', 'close', true)] });
+  const card = (): Box => ({ title: '让家里人发张邀请卡片给你', body: [dots('请他打开「大家族谱」，点「我的」，再点「邀请家人」', '卡片会发到微信里，你点开，填上名字就加入族谱了')], btns: [btn('返回', 'newAsk'), btn('知道了', 'close', true)] });
   const find = (): Box => ({ title: '找找家里的族谱', sub: '两个名字都在同一本里，才算找到', body: [
     field('name', '你的名字', [input('new.name', name, '例如 张建军')]), field('kin', '一位家人的名字', [input('new.kin', kin, '爸爸、爷爷、兄弟姐妹都行')], '写家里人最可能录过的那位，过世的也行'),
     found && !found.length && v('none', [v('bw', '没有找到'), v('bs', '换个名字再找，或自己建')], { y: 'none' }),
     ...(found || []).map(q => v('bigrow fnd', [v('fl', [v('bw', `${clanOf(q)}`), v('bs', homeText(q.native_place))]), v('mini', '申请认领', { a: 'findPick:' + q.book_id })], { y: 'b' + q.book_id })),
   ], btns: [found && !found.length ? btn('自己建', 'newMe') : btn('返回', 'newAsk'), btn(found ? '再找一次' : '找一找', 'findGo', true)] });
   const pickMe = (): Box | null => want && ({ title: `${clanOf(want)}里有 ${want.persons.length} 位${name}`, sub: '点一下，哪一位是你', body: sameRows(want.persons, name, 'findWho'), btns: [btn('返回', 'findBack')] });
-  const avatar = (): Box | null => want && ({ title: `申请认领「${name}」`, sub: `${clanOf(want)}，${homeText(want.native_place)}`, body: [dots('家里人会看到你的头像和手机号，好认出是你', '只要有一位家人认出你，你就能进来了')], btns: [btn('返回', 'findBack'), btn('选微信头像', 'new.avatar', true, { b: 'avatar' })] });
+  const avatar = (): Box | null => want && ({ title: `申请认领「${name}」`, sub: `${clanOf(want)}，${homeText(want.native_place)}`, body: [dots('家里人会看到你的头像和手机号，好认出是你', '只要有一位家人认出你，你就能加入族谱了')], btns: [btn('返回', 'findBack'), btn('选微信头像', 'new.avatar', true, { b: 'avatar' })] });
 
   H.acts({
     agree() { H.agreed = !H.agreed; H.draw(); }, notYet() { H.toast(NOT_YET); },
@@ -71,11 +72,12 @@ export function newPage(H: Host) {
   });
 
   return (): Kid0[] => {
-    const u = user(), st = u && u.apply_status, h = H.P.env.h;
-    return [v('newp', [
+    const u = user(), st = u && u.apply_status, tall = { s: `min-height:${Math.round(H.P.env.h * .62)}px` };
+    if (H.P.load('out')) return [fullPage(H, 'newp', [v('newb', [v('first', [v('ffi', [v('ic i-back2')]), v('fft', '重新登录')], { a: 'relogin', y: 'back' }), v('under', '族谱和资料都还在')], tall)], 'out')];
+    return [fullPage(H, 'newp', [v('newb', [
       st === 1 && v('state', [v('stt', '已申请，等家里人同意'), v('sts', '跟家里人说一声，让他们打开看看')]), st === 3 && v('state', [v('stt', '上次的申请没通过'), v('sts', '可以再找一次，或者让家里人发张邀请卡片')]),
       v('first' + (u || H.agreed ? '' : ' dim'), [v('ffi', [v('ic i-find')]), v('fft', '查查家里有没有族谱')], u ? { a: 'newLook', y: 'first' } : H.agreed ? { a: 'new.phone', b: 'phone', y: 'first' } : { a: 'notYet', y: 'first0' }),
       v('under', '没有的话，从你开始建'), !u && terms(H),
-    ], { s: `min-height:${Math.round(h * .62)}px` })];
+    ], tall)])];
   };
 }

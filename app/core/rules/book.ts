@@ -10,7 +10,8 @@ export interface Person {
   birth_cal: number | null; birth_date: string | null; is_dead: number; death_cal: number | null; death_date: string | null;
   phone: string | null; avatar_small: string | null; status: 1 | 2; is_admin: number; native_place: Place | null; live_place: Place | null;
 }
-export interface BookInfo { book_id: number; name: string | null; surname: string; hall_name: string | null; native_place: Place; gen_words: string | null; gen_words_start: number | null }
+export interface Move { when?: string | null; route: string; branch?: string | null } // 一次迁徙：哪一年、从哪搬到哪、哪一支
+export interface BookInfo { book_id: number; name: string | null; surname: string; hall_name: string | null; native_place: Place; gen_words: string | null; gen_words_start: number | null; moves: Move[] }
 export interface Tree { book: BookInfo; person_id_me: number; persons: Person[] }
 
 /** 加谁：跟「给谁加」的关系 */

@@ -5,7 +5,7 @@ const solo = () => { if (TWO.A) TWO.A.stop(); TWO.A = null; TWO.slot.style.displ
 /** 走一条场景：数据恢复，手机从头开，一步步点过去 */
 async function play(i, j) {
   const n = ++running, s = LIST[i][1][j]; document.querySelectorAll('.it.on').forEach(e => e.classList.remove('on')); const b = $(`[data-i="${i},${j}"]`); if (b) b.classList.add('on');
-  offline = false; $('#net').classList.remove('on'); lastCard = null; card(null); solo(); await dev('/dev/reset', 'POST'); if (n !== running) return; await s[2](ONE, TWO); if (n === running) await wait(260); return s[3] ? s[3](ONE, TWO) : true;
+  offline = false; $('#net').classList.remove('on'); lastCard = null; card(null); solo(); await fresh(); if (n !== running) return; await s[2](ONE, TWO); if (n === running) await wait(260); return s[3] ? s[3](ONE, TWO) : true;
 }
 /** MySQL 和 cb-server 开着没有，没开的给一个启动键。网页自己开不了程序，由 app/tools/serve.mjs 来开 */
 let svc = null, doing = '';
@@ -31,9 +31,9 @@ async function begin() {
   $('#list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) play(...b.dataset.i.split(',').map(Number)).catch(x => { console.error(x); askSvc(); alert(/fetch/i.test(x.message) ? '连不上后端，看看左上角 MySQL 和 cb-server 开着没有' : '这一条没走通：' + x.message); }); };
   $('#size').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; size = b.dataset.s.split(',').map(Number); document.querySelectorAll('#size button').forEach(q => q.classList.toggle('on', q === b)); for (const p of [ONE, TWO]) if (p.A) p.open(p.who); };
   $('#two').onclick = () => { if (TWO.A) solo(); else { $('#two').classList.add('on'); TWO.open('o-jianjun'); } };
-  $('#reset').onclick = async () => { await dev('/dev/reset', 'POST'); for (const p of [ONE, TWO]) if (p.A) p.open(p.who); };
+  $('#reset').onclick = async () => { await fresh(); for (const p of [ONE, TWO]) if (p.A) p.open(p.who); };
   $('#net').onclick = e => { offline = !offline; e.target.classList.toggle('on', offline); };
   $('#card').onclick = e => { const w = e.target.dataset.open; if (w) { const q = lastCard.query; (TWO.A ? TWO : ONE).open(w, q); } };
-  await dev('/dev/reset', 'POST'); await ONE.open('o-liming', undefined, { splash: true }); window.READY = true;
+  await fresh(); await ONE.open('o-liming', undefined, { splash: true }); window.READY = true;
 }
 askSvc().then(begin);

@@ -4,9 +4,11 @@ import { Kid0, N, v } from './platform';
 export type Kid = Kid0;
 export const SOON = '功能正在开发中';
 /** 弹框里放什么。head 代替标题（详情卡那种）；to：滚到哪一行 */
-export interface Box { title: string; sub?: string; head?: N; body: Kid[]; btns?: Kid[]; to?: string }
+export interface Box { title: string; sub?: string; head?: N; body: Kid[]; btns?: Kid[]; to?: string; tall?: boolean } // tall：内容多的，弹框高一点
 export interface Sheet { key: string; draw(): Box | null; clear?: boolean } // clear：后面不压暗，改了什么马上看得清 // 返回空：这一页的人没了，收起来
 
+/** 最窄的手机上，标题往左让一点，不跟右上角的胶囊叠着 */
+export const navIn = (w: number) => w < 350 ? ';box-sizing:border-box;padding-right:44px' : '';
 export const btn = (t: string, a: string, pri = false, o: Partial<N> = {}) => v('btn' + (pri ? ' pri' : ''), t, { a, y: a, ...o });
 export const chips = (a: string, o: [string, string][], on: string) => v('chips', o.map(([k, t]) => v('chip' + (k === on ? ' on' : ''), t, { a: `${a}:${k}`, y: k })));
 export const field = (y: string, label: string, inner: N[], tip = '', em = ''): N => v('fld', [v('lb', [v('lt', label), !!em && v('le', em)]), ...inner, !!tip && v('small', tip)], { y, id: 'f-' + y });

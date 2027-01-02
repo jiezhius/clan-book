@@ -9,6 +9,7 @@ import { dateOf, Day, daySave, dayText, noDay } from '../rules/lunar';
 import { besideSay, rankName } from '../rules/order';
 import { placeText } from '../area';
 import type { Dir, Plus } from '../tree/layout';
+import { facePick } from './photo';
 import { Box, btn, chips, dots, field, input, link, note, pick, ta } from '../ui';
 
 const SIBS = ['bro', 'sis'], UPS = ['father', 'mother'], KIDS = ['son', 'dau'];
@@ -25,11 +26,11 @@ export function dateBad(d: Day, born: Day, k: 'b' | 'e'): string {
 }
 
 export function addPage(H: Host) {
-  const F = { me: false, target: 0, was: null as Person | null, next: 0, from: 0, dir: 'up' as Dir | 'mate' | 'sib', rel: '' as Rel | '' | `mate:${number}`, name: '', pre: '', rank: 0, gender: 0, b: noDay(), e: noDay(), dead: false, tel: '', place: null as Place | null, same: '', twin: 0, fresh: 0 };
+  const F = { me: false, target: 0, was: null as Person | null, next: 0, from: 0, dir: 'up' as Dir | 'mate' | 'sib', rel: '' as Rel | '' | `mate:${number}`, name: '', pre: '', rank: 0, gender: 0, b: noDay(), e: noDay(), dead: false, tel: '', place: null as Place | null, same: '', twin: 0, fresh: 0, face: null as { big: string; small: string } | null };
   const b = () => H.book, nm = (p: Person) => p.person_id === H.book.me ? '我' : p.name, short = (p: Person) => p.person_id === H.book.me ? '我' : p.name.length > 2 ? p.name.slice(1) : p.name;
   /** 真正加在谁旁边、是什么关系。中间那个 ＋ 也能给右边那位加配偶 */
   const goal = (): [Person, Rel | ''] => { const m = /^mate:(\d+)/.exec(F.rel); return m ? [H.who(+m[1]), 'mate'] : [H.who(F.target, F.was!), F.rel as Rel | '']; };
-  const start = (o: Partial<typeof F>) => { Object.assign(F, { me: false, target: 0, was: null, next: 0, from: 0, rel: '', name: '', pre: '', rank: 0, gender: 0, b: noDay(), e: noDay(), dead: false, tel: '', place: null, same: '', twin: 0, fresh: 0 }, o); };
+  const start = (o: Partial<typeof F>) => { Object.assign(F, { me: false, target: 0, was: null, next: 0, from: 0, rel: '', name: '', pre: '', rank: 0, gender: 0, b: noDay(), e: noDay(), dead: false, tel: '', place: null, same: '', twin: 0, fresh: 0, face: null }, o); };
   const opts = (): [Rel, string][] => { const t = goal()[0], o = (r: Rel): [Rel, string] => [r, r === 'mate' ? mateWord(t) : REL_NAME[r]];
     return F.dir === 'up' ? [o('father'), o('mother')] : F.dir === 'down' ? [o('son'), o('dau')] : F.dir === 'mate' || t.kind === 2 ? [o('mate')] : [o('bro'), o('sis'), ...(F.dir !== 'sib' && b().noMate(t) ? [o('mate')] : [])]; };
   const nextMate = () => { const p = F.next ? b().byId[F.next] : null; return p && b().canAdd(p, 'side') && b().noMate(p) ? p : null; };
@@ -45,7 +46,7 @@ export function addPage(H: Host) {
   const guess = (k: 'b' | 'e') => { if (F.me) return k === 'b' ? 1985 : 2000; const [t, rel] = goal(), y = b().about(t) + (UPS.includes(rel) ? -26 : KIDS.includes(rel) ? 26 : F.rank && SIBS.includes(rel) ? (F.rank - t.birth_rank) * 3 : 0); return Math.min(new Date().getFullYear(), k === 'b' ? y : (+F.b.y || y) + 75); };
 
   function form(): Box {
-    const day = (k: 'b' | 'e', label: string) => field(k, label, [pick(dayText(F[k]), '点这里选，公历农历都行', 'addDay:' + k, 'i-cal')]), name = field('name', '姓名', [input('add.name', F.name, '请输入姓名')], F.pre ? `已带出${F.pre.length > surOf(F.pre).length ? '姓和字辈，补上后面的字' : '姓，补上名字'}就行` : '');
+    const day = (k: 'b' | 'e', label: string) => field(k, label, [pick(dayText(F[k]), '点这里选，公历农历都行', 'addDay:' + k, 'i-cal')]), name = v('row', [field('name', '姓名', [input('add.name', F.name, '请输入姓名')], F.pre ? `已带出${F.pre.length > surOf(F.pre).length ? '姓和字辈，补上后面的字' : '姓，补上名字'}就行` : ''), field('face', '头像', [facePick(F.face && F.face.small, 'addFace')])], { y: 'name' });
     if (F.me) return { title: '先填你自己', sub: '建好以后，再把家里人一个个加上', body: [
       name, field('sex', '性别', [chips('addSex', [['1', '男'], ['2', '女']], String(F.gender))]), field('rank', '长幼顺序', [pick(F.rank ? rankName(F.rank) : '', '你在兄弟姐妹里排老几', 'addRank', 'i-dn')], '男女一起排，没有兄弟姐妹的选老大'),
       field('place', '族谱籍贯', [pick(placeText(F.place), '至少选到县', 'addPlace', 'i-dn')], '祖上的老家，全家都用这一个'), day('b', '出生日期（可以不填）'),
@@ -72,7 +73,7 @@ export function addPage(H: Host) {
     return nameBad(n, F.pre) || (asks() && row().some(k => k.birth_rank === F.rank) ? `${rankName(F.rank)}已经有人了，请重选` : '') || (F.dead ? '' : phoneBad(B, F.tel)) || dateBad(F.b, F.b, 'b') || (F.dead ? dateBad(F.e, F.b, 'e') : '')
       || orderBad(B, row().filter(k => k !== t || SIBS.includes(rel)), asks() ? F.rank : 0, +F.b.y) || yearBad(B, around(), +F.b.y, F.dead, F.dead ? +F.e.y : 0);
   }
-  const dated = (): Partial<NewPerson> => { const s = daySave(F.b), d = F.dead && daySave(F.e); return { ...(s ? { birth_cal: s.cal, birth_date: s.date } : {}), ...(F.dead ? { is_dead: 1 } : {}), ...(d ? { death_cal: d.cal, death_date: d.date } : {}) }; };
+  const dated = (): Partial<NewPerson> => { const s = daySave(F.b), d = F.dead && daySave(F.e); return { ...(F.face ? { avatar_big: F.face.big, avatar_small: F.face.small } : {}), ...(s ? { birth_cal: s.cal, birth_date: s.date } : {}), ...(F.dead ? { is_dead: 1 } : {}), ...(d ? { death_cal: d.cal, death_date: d.date } : {}) }; };
 
   async function makeBook() { // 4.1 建谱 → 4.2 取树，同时再取一次 3.1
     const { book_id } = await H.api.createBook({ surname: surOf(F.name), native_place: F.place!, persons: [{ name: F.name, gender: F.gender as 1 | 2, kind: F.gender === 1 ? 1 : 3, birth_rank: F.rank, is_me: 1, ...dated() }] });
@@ -107,7 +108,7 @@ export function addPage(H: Host) {
   }
   const famLine = (p: Person) => { const can = rows(p).filter(x => x.add).map(x => x.t); return link(can.length ? '＋ 添加家人' : '家人', can.join('、'), 'fam:' + p.person_id, !!can.length); };
   const fam = (id: number) => H.open({ key: 'fam', draw: () => { const p = b().byId[id]; if (!p) return null; const r = rows(p);
-    return { title: `${nm(p)}的家人`, sub: r.some(x => x.add) ? `要给${p === b().self ? '自己' : ta(p)}加哪一类？` : '', body: r.map(x => v('kr' + (x.add ? '' : ' done'), [v('kt', x.t), v('ks', x.ps.map(q => v('kn' + (q.person_id === F.fresh ? ' on' : ''), q.name, { a: 'who:' + q.person_id, y: 'k' + q.person_id }))), !!x.add && v('ka', '＋ 添加', { a: x.add })], { y: x.t })), btns: [btn('返回', 'who:' + id), btn('完成', 'close', true)] }; } });
+    return { title: `${nm(p)}的家人`, sub: r.some(x => x.add) ? `要给${p === b().self ? '自己' : ta(p)}加哪一类？` : '', body: r.map(x => v('kr', [v('kt', x.t), v('ks', x.ps.map(q => v('kn' + (q.person_id === F.fresh ? ' on' : ''), q.name, { a: 'who:' + q.person_id, y: 'k' + q.person_id }))), !!x.add && v('ka', '＋ 添加')], { y: x.t, ...(x.add ? { a: x.add } : {}) })), btns: [btn('返回', 'who:' + id), btn('完成', 'close', true)] }; } });
 
   H.acts({
     addSave: save, fam: a => { if (F.from !== +a) F.fresh = 0; fam(+a); }, addTo(a) { const [id, d, from] = a.split(':'), f = F.fresh; begin(+id, d as typeof F.dir, 0, +from); F.fresh = f; },
@@ -116,6 +117,7 @@ export function addPage(H: Host) {
     addRank() { H.pickRank({ now: F.rank, ks: F.me ? [] : row(), nm: short, ok: n => { F.rank = n; } }); },
     addDay(a) { const k = a as 'b' | 'e'; H.pickDay({ title: k === 'b' ? '出生日期' : '去世日期', day: F[k], year: guess(k), bad: d => dateBad(d, F.b, k), ok: d => { F[k] = d; } }); },
     addPlace() { H.pickPlace({ title: '族谱籍贯', place: F.place, near: [], must: true, ok: p => { F.place = p; } }); },
+    addFace() { const pick = () => H.pickFace((big, small) => { F.face = { big, small }; H.close2(); }); if (F.face) H.viewPhoto(F.face.big, '头像', { swap: pick, drop() { F.face = null; H.over(); } }); else pick(); },
     newMe() { start({ me: true }); show(); },
   });
   H.takes({ 'add.name': s => { F.name = s; }, 'add.tel': s => { F.tel = s; } });

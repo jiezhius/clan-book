@@ -18,6 +18,8 @@ export const kidsOf = (q: Conn, ids: number[]) => rows<PersonRow>(q, `SELECT ${T
 
 export const addPerson = (q: Conn, row: Record<string, unknown>) => insertWithNo(q, 'cb_book_person', 'person_id', 'uk_person', row);
 export const updatePerson = (q: Conn, person_id: number, row: Record<string, unknown>) => { const s = setOf(row); return run(q, `UPDATE cb_book_person SET ${s.sql} WHERE person_id = ? AND ${LIVE}`, [...s.args, person_id]); };
+/** 这本里的管理员有几位 */
+export const countAdmins = async (q: Conn, book_id: number) => (await one<{ n: number }>(q, `SELECT COUNT(*) AS n FROM cb_book_person WHERE book_id = ? AND is_admin = 1 AND ${LIVE}`, [book_id]))!.n;
 /** 墓地：只改传了的项，传 null 的那一项清掉 */
 export const mergeGrave = (q: Conn, person_id: number, grave: object) => run(q, "UPDATE cb_book_person SET grave = JSON_MERGE_PATCH(COALESCE(grave, '{}'), ?) WHERE person_id = ?", [JSON.stringify(grave), person_id]);
 /** 父亲或母亲空着的，填上新节点。whose：目标节点和他的兄弟姐妹，或者目标节点的孩子 */

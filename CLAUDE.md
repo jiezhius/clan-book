@@ -38,15 +38,19 @@
 - [x] ⑥ 一起维护：详情卡、改资料、标已故、删人、退回认错的人、动态、取最新的树（4.4、5.2、5.3、5.5、6.2）
 - [x] ⑦ 自测：照图一、图二、图三从第一步走到最后一步，绿色那几种结果也走；换人看；两个人同时改
 
-**第二块：补齐页面**，一页页跟 demo 并排比，用到剩下的 5 个接口（4.3、4.6、9.2、9.4、9.5）
+**第二块：补齐页面**，一页页跟 demo 并排比，用到剩下的 5 个接口（4.3、4.6、9.2、9.4、9.5）。写完、自测过，**等用户验收**
 
-- [ ] 图四：传头像、照片，违规换成提示图。后端 4.1、5.1、5.3 存图时登记检测也在这一步
+- [x] 图四：传头像、照片，违规换成提示图。后端 4.1、5.1、5.3 存图时登记检测也在这一步
 - [x] 吊线图、显示设置、全屏、横屏、第一次进族谱的引导；切换族谱；动态里的生日、忌日、节日卡片；「我的」四块；推荐给朋友、隐私；大单页存高清图（先只用黑体）
-- [ ] 三个标签的切换动效、堂号右边的灯笼
-- [ ] 建爱人家的那本、字辈和记录、设管理员、墓地
-- [ ] 发给家人的图和话（动态里「发祝福」「发送家人」），拜年称呼表
-- [ ] 意见反馈、关于我们、退出登录、启动页的家庭数
-- [ ] 大单页换字体。动手前先定：一期写了能选宋体、楷体，用哪套字没定，建议一期只用黑体
+- [x] 三个标签的切换动效、堂号右边的灯笼
+- [x] 建爱人家的那本、字辈和记录、设管理员、墓地
+- [x] 发给家人的图和话（动态里「发祝福」「发送家人」），拜年称呼表
+- [x] 意见反馈、关于我们、退出登录、启动页的家庭数
+- [x] 大单页换字体：一期只用黑体，不做
+- [ ] **全功能验证**（27.1.2 用户定：平时只验改到的那块，整套的攒到一起跑）。**什么时候提醒他：第二块验收通过、开始写后台之前；正式上线之前再提醒一次**，他点头了再跑。要跑的：
+  - `all.html` 全部场景 × 三种屏幕，`all.html?rest` 接口先后、填错改回来、随便点，`all.html?shut` 关弹框，`app` 和 `cb-server` 的 `npm test`
+  - 手机上：手势、切换动效、横屏、选照片、存相册、发图、选位置（这一块改过 `app/adapters/` 和 `gesture.cjs`）
+  - 上次跑到哪：全部场景和 `app` 的规则检查，到 27.1.2「点开卡片那页跟启动页对齐」为止都过了；`?rest`、`?shut`、`cb-server` 是在那之前跑的，手机上还没验过。之后改了什么没整套验过，接着往这里记
 
 **第三块：后台** `cb-admin`：先设计它的接口，给用户看过再写
 
@@ -97,10 +101,11 @@
 - 本机 MySQL 8.0.46 装在 `~/.local/mysql`（27.1.2 装的，官网独立安装包，没用 Homebrew，它会连带升级别的软件）：只听 `127.0.0.1:3306`，`root` 没有密码，只放测试数据；不开机自启，平时用验收页的按钮开、关。手动的命令：
   - 开：`~/.local/mysql/8.0.46/bin/mysqld --defaults-file=$HOME/.local/mysql/my.cnf --daemonize`
   - 停：`~/.local/mysql/8.0.46/bin/mysqladmin --defaults-file=$HOME/.local/mysql/my.cnf shutdown`
-- 验收页：[app/review/index.html](app/review/index.html)，每条场景写在 [app/review/scenes.js](app/review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/app/review/`。页面上的检查在 [app/review/check.js](app/review/check.js)，在控制台里调：`CHECK.every()` 全部场景过一遍（三种屏幕，约 5 分钟）、`CHECK.order()` 接口先后对序列图、`CHECK.undo()` 填错了能改回来、`CHECK.random(秒, 种子, 谁)` 随便点，结果都在 `window.RESULT`
+- 验收页：[app/review/index.html](app/review/index.html)，每条场景写在 [app/review/scenes.js](app/review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/app/review/`。页面上的检查在 [app/review/check.js](app/review/check.js)。**平时改完，只在验收页里验改到的那几条和跟它相关的，用长屏一种就够**（一条：`play(组, 第几条)`；几条连着：`CHECK.scenes(从, 到)`）。整套的攒到「全功能验证」那一项再跑，用 [app/review/all.html](app/review/all.html) 六格同时跑：先在 `cb-server/` 里后台开 `CB_ENV=local node db/farm.ts 6`（六份后端，各用各的库，用完停掉，库自己删），打开 `/app/review/all.html` 是全部场景、三种屏幕（约 100 秒），`/app/review/all.html?rest` 是其余几项（约 1 分钟），`/app/review/all.html?shut` 开着动画把每条场景里的弹框真关一遍（约 2 分半；别的检查都关着动画，动画上的毛病只有它查得出来），结果在 `window.DONE`；跑的时候别切走标签页，切走了浏览器不给画面，会误报。单独跑哪一项，在验收页的控制台里调：`CHECK.every()` 全部场景（一种种屏幕轮着来，慢）、`CHECK.order()` 接口先后对序列图、`CHECK.undo()` 填错了能改回来、`CHECK.random(秒, 种子, 谁, 'mine' 或 'feed')` 随便点（最后一项是多去哪个标签里点）、`CHECK.tabs(秒, 种子, 谁)` 三个标签来回乱切，结果都在 `window.RESULT`
 - 手机预览：AppID 放在 `app/wechat.local.json`（不进仓库），打包后工程在 `app/dist/wechat`，用 `wechatide` 出预览码，一次约 3 分钟，放后台等
 - 模拟器里画布永远盖在弹框上面，所以微信适配在模拟器里改用图片显示（`page.ts` 的 `flat`），手机上走的是画布，两条路不一样：**模拟器正常不等于手机正常**
-- 图片由 [app/tools/bake.mjs](app/tools/bake.mjs) 从 demo 备好放进 `app/assets/`：头像 96 种拼成一张图集，一张图给树上所有人用
+- 图片由 [app/tools/bake.mjs](app/tools/bake.mjs) 从 demo 备好放进 `app/assets/`：头像 96 种拼成一张图集，一张图给树上所有人用；灯笼、白菊、小程序码的占位图由 [app/tools/bake-card.mjs](app/tools/bake-card.mjs) 画。重新备过图，再跑一次 `node tools/slim.mjs 文件…` 压到 256 色（包有 2 MB 上限）
+- 样式撞名，打包会停：同一个类名隔开两处各写一遍，或者 `.a.b` 里的 `b` 别处单独用过，都会互相影响，改个名字。测试数据自带的照片在 `cb-server/db/sample/`，是程序画的，不放真人照片
 
 ## 先读这些
 
@@ -139,11 +144,11 @@ app/         用户端：小程序，以后的 App 也在这里
   adapters/  browser 浏览器、wechat 微信
   assets/    备好的图片
   tools/     打包、备图
-  review/    正式代码的验收页，和在页面上跑的检查
+  review/    正式代码的验收页，和在页面上跑的检查（all.html 六格同时跑）
   test/      规则的自动检查
 cb-server/   API 服务
   src/       routes、services、repositories 三层
-  db/        建表脚本，本机测试数据 seed.ts
+  db/        建表脚本，本机测试数据 seed.ts，检查时开几份后端 farm.ts
   test/      接口、权限、同时改的自动检查
 demo/        需求阶段的可点 demo，只拿来对照，不参与正式代码
 docs/        需求文档、技术文档两份 md

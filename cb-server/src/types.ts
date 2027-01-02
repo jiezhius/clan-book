@@ -4,6 +4,7 @@ export const BookStatus = { ok: 1, off: 2 } as const;
 export const ApplyStatus = { waiting: 1, agreed: 2, refused: 3 } as const;
 export const Kind = { man: 1, mate: 2, woman: 3, womanMate: 4, womanKids: 5 } as const;
 export const AddType = { parent: 1, mate: 2, sibling: 3, child: 4 } as const;
+export const CheckStatus = { waiting: 1, pass: 2, risky: 3, unsure: 4 } as const;
 export const Action = { createBook: 1, addPerson: 2, updatePerson: 3, deletePerson: 4, claim: 5, unclaim: 6, admin: 7, updateBook: 8 } as const;
 
 export interface Place {

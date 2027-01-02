@@ -4,10 +4,9 @@ import { Kid0, N, v } from '../platform';
 import { clanOf, worldNo } from '../rules/book';
 import { dateText } from '../rules/lunar';
 import { rankOf } from '../rules/order';
+import { ROOTS } from '../rules/roots';
 import { btn, link, mask, note } from '../ui';
 import { face } from './face';
-
-const ROOTS = '张许王李刘'; // 姓的来历，备好了哪几个姓
 
 export function minePage(H: Host) {
   H.acts({ privacy() { H.open({ key: 'privacy', draw: () => { const p = H.book.self, day = dateText(p.birth_cal, p.birth_date); return { title: '隐私', body: [
@@ -19,9 +18,9 @@ export function minePage(H: Host) {
     const where = p.kind === 5 ? '女儿这边的，不算世代' : b.isMate(p) && sp ? `第${worldNo(b.world(p.gen))}世 · ${sp.name}的${p.gender === 1 ? '丈夫' : '妻子'}` : [`第${worldNo(b.world(p.gen))}世`, b.zi(p.gen) && b.zi(p.gen) + '字辈', rank].filter(Boolean).join(' · ');
     return [
       v('card prof', [face(b, p, 64, { a: 'who:' + p.person_id }), v('fl', [v('wn', [v('pn', p.name), { k: 'i', c: 'wmark', src: 'mark-yes.png' }]), v('ps', where), v('ps', p.phone || '')]), v('mini', '编辑', { a: `edit:${p.person_id}:mine` })], { y: 'me' }),
-      v('card', [row('acct', '私密账本', 'soon:acct'), row('box', '我的订单', 'never:order'), row('nian', '拜年称呼表', 'soon:nian', '见面该怎么叫'), row('gift', '推荐给朋友', 'recom')], { y: 'own' }),
-      v('card', [v('chd', [v('chb'), v('', clanOf(b.info)), v('ic i-chev')], { a: 'books', y: 'clan' }), row('invite', '邀请家人', 'inviteAll', n ? `${n} 人未认领` : ''), b.people.some(q => q.is_dead) && row('hall', '祠堂', 'soon:hall'), ROOTS.includes(sur) && row('root', `${sur}姓的来历`, 'soon:root', '从哪来，怎么搬的'), row('hist', '字辈和记录', 'soon:hist')], { y: 'book' }),
-      v('card', [v('chd', [v('chb'), v('', '其他')]), row('cake', '生日提醒', 'soon:birth'), row('candle', '忌日提醒', 'soon:death'), row('fest', '节日提醒', 'soon:fest'), row('lock', '隐私', 'privacy'), row('say', '意见反馈', 'soon:say'), row('tip', '支持我们', 'soon:tip'), row('co', '关于我们', 'soon:co'), row('out', '退出登录', 'soon:out')], { y: 'rest' }),
+      v('card', [row('acct', '私密账本', 'soon:acct'), row('box', '我的订单', 'never:order'), row('nian', '拜年称呼表', 'calls', '见面该怎么叫'), row('gift', '推荐给朋友', 'recom')], { y: 'own' }),
+      v('card', [v('chd', [v('chb'), v('', clanOf(b.info)), v('ic i-chev')], { a: 'books', y: 'clan' }), row('invite', '邀请家人', 'inviteAll', n ? `${n} 人未认领` : ''), b.people.some(q => q.is_dead) && row('hall', '祠堂', 'soon:hall'), !!ROOTS[sur] && row('root', `${sur}姓的来历`, 'root', '从哪来，怎么搬的'), row('hist', '字辈和记录', 'hist')], { y: 'book' }),
+      v('card', [v('chd', [v('chb'), v('', '其他')]), row('cake', '生日提醒', 'soon:birth'), row('candle', '忌日提醒', 'soon:death'), row('fest', '节日提醒', 'soon:fest'), row('lock', '隐私', 'privacy'), row('say', '意见反馈', 'say'), row('tip', '支持我们', 'soon:tip'), row('co', '关于我们', 'about'), row('out', '退出登录', 'out')], { y: 'rest' }),
     ];
   };
 }

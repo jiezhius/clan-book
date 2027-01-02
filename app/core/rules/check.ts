@@ -7,9 +7,10 @@ export function nameBad(n: string, pre = ''): string {
   if (!/^[\u3400-\u9fff\ud840-\udfff·a-zA-Z ]+$/.test(n)) return '姓名里有不认识的符号，改一下'; return '';
 }
 export const cleanPhone = (t: string) => t.replace(/[\s-]/g, '');
+export const phoneForm = (t: string) => !t || /^1[3-9]\d{9}$/.test(t) ? '' : '手机号没填对，应该是 11 位';
 export function phoneBad(b: Book, tel: string, self?: Person): string {
   const t = cleanPhone(tel), who = t && b.people.find(p => p !== self && p.phone === t);
-  return !t ? '' : !/^1[3-9]\d{9}$/.test(t) ? '手机号没填对，应该是 11 位' : who ? `这个号码已经是${nm(b, who)}的了` : '';
+  return phoneForm(t) || (who ? `这个号码已经是${nm(b, who)}的了` : '');
 }
 /** 选的老几，跟每一位兄弟姐妹的年份都比一遍。没填年份的不查 */
 export function orderBad(b: Book, sibs: Person[], rank: number, y: number): string {

@@ -1,10 +1,10 @@
 // 浏览器适配：把核心说的「放一行字、一个按钮」摆成网页。App 里用的也是这一份
-import { App, Card, Env, N, Part, Platform, Special, tidy } from '../../core/platform';
+import { App, Card, Env, N, Part, Photo, Platform, Special, tidy } from '../../core/platform';
 import { start } from '../../core/app';
 import gesture from '../../core/tree/gesture.cjs';
 
-/** who：现在是谁的手机（请求头里带着，正式环境由微信带）；phone：他微信绑的手机号；q：点的哪张卡片；fakeKeyboard：在电脑上假装弹出手机键盘，看表单会不会被挡住 */
-export interface Opts { env?: Partial<Env>; dir?: string; api?: string; who?: string; phone?: string; q?: Record<string, string>; fakeKeyboard?: number; offline?(): boolean; slow?: number; sent?(c: Card): void; turned?(land: boolean): void }
+/** pics：要选照片时直接给这几张，不弹窗（检查用的）。who：现在是谁的手机（请求头里带着，正式环境由微信带）；phone：他微信绑的手机号；q：点的哪张卡片；fakeKeyboard：在电脑上假装弹出手机键盘，看表单会不会被挡住 */
+export interface Opts { env?: Partial<Env>; dir?: string; api?: string; who?: string; phone?: string; q?: Record<string, string>; fakeKeyboard?: number; offline?(): boolean; slow?: number; sent?(c: Card): void; pics?(n: number): Promise<Blob[]>; turned?(land: boolean): void }
 export type Mounted = App & { stop(): void };
 const el = (c: string, id = '') => { const e = document.createElement('div'); e.className = c; if (id) e.id = id; return e; };
 
@@ -17,20 +17,21 @@ export function mount(host: HTMLElement, o: Opts = {}): Mounted {
   let app: App, dead = false;
 
   // ---------- 摆页面：没变的不动，名字（y）和种类一样的接着用 ----------
-  const old = new Map<Element, N>(), wheels = new WeakMap<Element, { t?: any }>(), WH = 42;
+  const old = new Map<Element, N>(), wheels = new WeakMap<Element, { t?: any }>(), spots = new Map<string, number>(), WH = 42;
   const place = (n: N, was?: Element): Element => {
     const p = was && old.get(was); let e = was as any;
     if (!p || p.k !== n.k || p.y !== n.y) e = document.createElement(n.k === 'i' ? 'img' : n.k === 'n' ? 'input' : n.k === 'm' ? 'textarea' : 'div');
     const q: Partial<N> = p && e === was ? p : {}; old.set(e, n);
     if (q.c !== n.c) e.className = n.c || ''; if (q.s !== n.s) e.style.cssText = n.s || ''; if (q.id !== n.id) e.id = n.id || ''; if (n.k === 'v') { if (q.a !== n.a) { if (n.a) e.dataset.a = n.a; else delete e.dataset.a; } if (q.b !== n.b) { if (n.b) e.dataset.b = n.b; else delete e.dataset.b; } }
-    if (n.k === 'i') { if (q.src !== n.src) e.src = url(n.src!); e.style.objectFit = 'cover'; }
+    if (n.k === 'i') { if (q.src !== n.src) e.src = url(n.src!); e.style.objectFit = n.fit ? 'contain' : 'cover'; }
     else if (n.k === 'n' || n.k === 'm') { if (e !== was) { e.autocomplete = 'off'; e.oninput = () => { old.get(e)!.v = e.value; app.input(old.get(e)!.a!, e.value); }; e.onfocus = () => { app.focus(old.get(e)!.a!); kb(true); }; e.onblur = () => { app.blur(); kb(false); }; } if (n.tel) e.inputMode = 'tel'; e.placeholder = n.p || ''; if (e.value !== (n.v || '')) e.value = n.v || ''; }
     else if (n.k === 'w') wheel(e, n, q);
-    else { if (q.t !== n.t || q.x && !n.x) e.textContent = n.t ?? ''; if (n.x) kids(e, n.x); if (n.k === 's' && n.to && q.to !== n.to) queueMicrotask(() => { const t = e.querySelector('#' + n.to); if (t) e.scrollTop += (t.getBoundingClientRect().top - e.getBoundingClientRect().top) / (root.getBoundingClientRect().width / env.w); }); }
+    else { if (q.t !== n.t || q.x && !n.x) e.textContent = n.t ?? ''; if (n.x) kids(e, n.x); if (n.keep && e !== was) { const y = spots.get(n.keep); if (y) queueMicrotask(() => { e.scrollTop = y; }); e.onscroll = () => { spots.set(old.get(e)!.keep!, e.scrollTop); }; } if (n.k === 's' && n.to && q.to !== n.to) queueMicrotask(() => { const t = e.querySelector('#' + n.to); if (t) e.scrollTop += (t.getBoundingClientRect().top - e.getBoundingClientRect().top) / (root.getBoundingClientRect().width / env.w); }); }
     return e;
   };
   const kids = (e: Element, x: N[]) => {
-    const has = new Map([...e.children].map(c => { const n = old.get(c); return [n ? n.k + n.y : '', c] as const; })); x.forEach((n, i) => { const w = has.get(n.k + n.y), c = place(n, w); if (e.children[i] !== c) e.insertBefore(c, e.children[i] || null); }); while (e.children.length > x.length) e.lastChild!.remove();
+    const has = new Map([...e.children].map(c => { const n = old.get(c); return [n ? n.k + n.y : '', c] as const; })), stay = new Set(x.map(n => n.k + n.y)); for (const [k, c] of has) if (!stay.has(k)) c.remove(); // 先去掉不要的，留下的就不用挪：挪一下，它的动画会从头再放一遍
+    x.forEach((n, i) => { const w = has.get(n.k + n.y), c = place(n, w); if (e.children[i] !== c) e.insertBefore(c, e.children[i] || null); }); while (e.children.length > x.length) e.lastChild!.remove();
   };
   const wheel = (e: HTMLElement, n: N, q: Partial<N>) => { // 仿微信的滚轮
     const st = wheels.get(e) || {}; wheels.set(e, st);
@@ -52,7 +53,18 @@ export function mount(host: HTMLElement, o: Opts = {}): Mounted {
   const special = (b: Special, a: string) => { const tel = o.phone ?? '13800000000';
     if (b === 'phone') ask('大家族谱 申请获取并验证你的手机号', [tel.replace(/^(\d{3})\d{4}/, '$1****'), '微信绑定号码'], [['不允许', null], ['允许', () => app.got(a, 'fake:' + tel)]]);
     else if (b === 'avatar') ask('获取你的头像', [pic('wx-face.png', 'wxf')], [['取消', null], ['用微信头像', () => app.got(a, new URL(url('wx-face.png'), location.href).href)]]);
+    else if (b === 'service') ask('这里会打开微信客服', ['在微信里，点了直接进客服聊天'], [['知道了', null]]);
     else { const c = app.card(); ask('发送给', [pic(c.image, 'wxc'), c.title], [['取消', null], ['发送', () => { app.got(a, ''); o.sent?.(c); }]]); } };
+
+  // ---------- 选照片、缩小、裁头像 ----------
+  const scene = (i: number): Promise<Blob> => new Promise(ok => { const c = document.createElement('canvas'), x = c.getContext('2d')!, h = [28, 205, 95, 340, 160][i % 5]; c.width = 1200; c.height = 900; // 示例照片：一张简单的风景
+    const g = x.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, `hsl(${h} 45% 80%)`); g.addColorStop(1, `hsl(${h} 40% 92%)`); x.fillStyle = g; x.fillRect(0, 0, 1200, 900); x.fillStyle = '#fff6dc'; x.beginPath(); x.arc(880, 240, 70, 0, 7); x.fill();
+    [[520, .48], [640, .38], [740, .28]].forEach(([y, l], k) => { x.fillStyle = `hsl(${h + 20 * k} 28% ${l * 100}%)`; x.beginPath(); x.moveTo(0, 900); x.lineTo(0, y + 60); x.bezierCurveTo(300, y - 180 + k * 90, 620, y + 170, 1200, y - 40 * k); x.lineTo(1200, 900); x.fill(); }); c.toBlob(b => ok(b!), 'image/jpeg', .9); });
+  const person = (): Promise<Blob> => new Promise(ok => { const c = document.createElement('canvas'), x = c.getContext('2d')!; c.width = 900; c.height = 1200; x.fillStyle = '#bcd3d6'; x.fillRect(0, 0, 900, 1200); x.fillStyle = '#3f6f8f'; x.beginPath(); x.ellipse(450, 1130, 360, 420, 0, 0, 7); x.fill(); x.fillStyle = '#f0cfae'; x.fillRect(385, 640, 130, 130); x.beginPath(); x.ellipse(450, 480, 190, 230, 0, 0, 7); x.fill();
+    x.fillStyle = '#3a2f28'; x.beginPath(); x.ellipse(450, 350, 205, 140, 0, Math.PI, 7.2); x.fill(); for (const e of [375, 525]) { x.beginPath(); x.arc(e, 490, 14, 0, 7); x.fill(); } x.strokeStyle = '#a3543c'; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.arc(450, 550, 60, .4, 2.74); x.stroke(); c.toBlob(b => ok(b!), 'image/jpeg', .9); });
+  const shrink = async (f: Blob, face: boolean): Promise<Photo> => { const im = await createImageBitmap(f), one = (w: number, h: number, sx: number, sy: number, sw: number, sh: number) => new Promise<string>(ok => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); c.toBlob(b => ok(URL.createObjectURL(b!)), 'image/jpeg', .85); });
+    if (face) { const k = Math.min(im.width, im.height), x = (im.width - k) / 2, y = (im.height - k) * .3; return { big: await one(720, 720, x, y, k, k), small: await one(216, 216, x, y, k, k) }; } const z = Math.min(1, 1600 / Math.max(im.width, im.height)); return { big: await one(Math.round(im.width * z), Math.round(im.height * z), 0, 0, im.width, im.height), small: '' }; };
+  const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; let shot = 0;
 
   // ---------- 键盘 ----------
   let kt: any; const kbd = el('fakekb');
@@ -68,15 +80,24 @@ export function mount(host: HTMLElement, o: Opts = {}): Mounted {
   for (const k of ['pointerup', 'pointercancel'] as const) touch.addEventListener(k, e => { if (pts.delete(e.pointerId)) gesture.end(ev(), own); });
   touch.addEventListener('wheel', e => { e.preventDefault(); const p = local(e as any); gesture.wheel(p.clientX, p.clientY, e.deltaY, own); }, { passive: false });
 
+  let eye: IntersectionObserver | null = null; const box = (id: string) => id ? root.querySelector('#' + id) : null;
   const P: Platform = {
+    below(id, f) { if (eye) eye.disconnect(); eye = null; const b = box(id), e = box(id && id + 'e'); if (!b || !e) return; eye = new IntersectionObserver(l => { if (!dead) f(!l[l.length - 1].isIntersecting); }, { root: b }); eye.observe(e); },
+    down(id) { const b = box(id); if (b) b.scrollBy({ top: b.clientHeight * .8, behavior: 'smooth' }); },
     env, t0: performance.timeOrigin + performance.now(),
     show: (part, n) => { if (!dead) kids(parts[part], [tidy(n)]); },
     send: l => gesture.msg({ l }, null, own),
     surface(i, w, h, ok) { const { c } = wraps[i], z = Math.min(3, env.dpr), x = c.getContext('2d')!; const W = Math.round(w * z), H = Math.round(h * z); c.style.cssText = `display:block;width:${w}px;height:${h}px`; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, w, h); ok(x as any); },
-    shown: (_, ok) => ok(),
-    image(src, ok) { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url(src); },
-    sketch(w, h, draw, ok) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d') as any); ok(c.toDataURL('image/png')); },
-    upload(file, ok) { P.later(() => ok(file), 200); },
+    shown: (_, ok) => ok(), tick(f) { let on = true; const go = () => { if (on) { on = false; f(); } }; requestAnimationFrame(go); setTimeout(go, 60); }, // 面板在后台时不给帧，到点也接着走
+    image(src, ok) { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); if (/^http/.test(src)) i.crossOrigin = 'anonymous'; i.src = url(src); },
+    sketch(w, h, draw, ok, pics = []) { Promise.all(pics.map(f => new Promise<any>(z => P.image(f, z)))).then(im => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d') as any, im); ok(c.toDataURL('image/png')); }); },
+    choose(n, face, ok, no) { const go = (l: Blob[]) => Promise.all(l.slice(0, n).map(f => shrink(f, face))).then(ok, () => no('这张打不开，换一张试试')), demo = () => Promise.all(face ? [person()] : Array.from({ length: Math.min(n, 2) }, () => scene(shot++))).then(go);
+      if (o.pics) return void o.pics(n).then(go); file.multiple = n > 1; file.value = ''; file.onchange = () => { const l = [...file.files!].filter(f => f.type.startsWith('image/')); if (l.length) go(l); }; ask(face ? '选一张照片当头像' : n > 1 ? `选照片，最多 ${n} 张` : '选一张照片', ['手机上会打开相册和相机'], [['从电脑选', () => file.click()], ['用示例照片', demo]]); },
+    upload(src, ok, no) { if (o.offline?.()) return void setTimeout(() => no('网络不好，照片没传上去，请再试一次'), 200); fetch(src).then(r => r.blob()).then(b => fetch((o.api ?? 'http://127.0.0.1:8787') + '/dev/upload', { method: 'POST', headers: { 'content-type': b.type }, body: b })).then(r => r.json()).then(r => { if (!dead) ok(r.data.url); }, () => { if (!dead) no('照片没传上去，请再试一次'); }); },
+    copy(t, ok) { const old = () => { const a = document.createElement('textarea'); a.value = t; root.append(a); a.select(); document.execCommand('copy'); a.remove(); ok(); }; if (navigator.clipboard && document.hasFocus()) navigator.clipboard.writeText(t).then(ok, old); else old(); },
+    post(src, ok) { ask('发送给', [pic(src, 'wxp')], [['取消', null], ['发送', ok]]); },
+    where: ok => ask('在地图上选位置', ['手机上会打开微信的地图'], [['取消', null], ['选张家庄村北', () => ok({ lat: 36.7052, lng: 119.1228, name: '张家庄村北' })]]),
+    guide: s => ask('打开地图，导航到', [s.name, `北纬 ${s.lat}，东经 ${s.lng}`], [['知道了', null]]),
     request(method, path, data, ok, no) { if (o.offline?.()) return void setTimeout(no, 200); const get = method === 'GET', qs = get && Object.keys(data).length ? '?' + new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])) : '';
       setTimeout(() => fetch((o.api ?? 'http://localhost:8787') + path + qs, { method, headers: { 'x-wx-openid': who, 'x-client': 'browser', ...(get ? {} : { 'content-type': 'application/json' }) }, body: get ? undefined : JSON.stringify(data) }).then(r => r.json()).then(r => { if (!dead) ok(r); }, () => { if (!dead) no(); }), o.slow ?? 0); },
     load: k => localStorage.getItem(`clan-book.${who}.${k}`) ?? '', save: (k, s) => localStorage.setItem(`clan-book.${who}.${k}`, s),

@@ -1,10 +1,12 @@
 // 像人一样用手机：只点页面上真有的键。验收页的场景、自动检查都用它
-const API = 'http://localhost:8787', wait = ms => new Promise(r => setTimeout(r, ms));
+const PORT = new URLSearchParams(location.search).get('api'), API = 'http://localhost:' + (PORT || 8787), wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, say, ms = 6000) => { for (const end = Date.now() + ms; ;) { const r = f(); if (r) return r; if (Date.now() > end) throw Error(typeof say === 'function' ? say() : say); await wait(30); } };
 const dev = (p, m = 'GET') => fetch(API + p, { method: m }).then(r => r.json()).then(r => r.data);
+if (PORT) { const m = {}, f = { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; for (const k in f) Object.defineProperty(m, k, { value: f[k] }); Object.defineProperty(window, 'localStorage', { value: m }); } // 几格同时跑的时候，各存各的
 let size = [390, 844, 47, 34], offline = false, lastCard = null;
 const hooks = { sent() {}, open() {} };
 const LOGS = [], snap = (a, t, n = 260) => LOGS.push(t + ' ▸ ' + a.text.slice(0, n) + (a.toast ? ' ｜toast:' + a.toast : '')); // 自己测用：go(async a => …)，把每一步看到的字记下来
+const fresh = async () => { for (const k of Object.keys(localStorage)) if (k.startsWith('clan-book.')) localStorage.removeItem(k); await dev('/dev/reset', 'POST'); }; // 数据库和手机里存的，一起恢复成一开始的样子
 const go = async f => { LOGS.length = 0; try { await f(ONE, TWO); } catch (e) { LOGS.push('停：' + e.message); } return LOGS; };
 addEventListener('error', e => LOGS.push('报错：' + e.message)); addEventListener('unhandledrejection', e => LOGS.push('报错：' + (e.reason && e.reason.message || e.reason)));
 class Phone {

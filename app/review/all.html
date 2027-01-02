@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>三种屏幕一起跑</title>
+<style>body{margin:0;background:#888;font:13px -apple-system,sans-serif}#g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.b{position:relative;height:48vh;overflow:hidden;background:#ded9cf}iframe{position:absolute;left:0;top:0;width:1000px;height:1000px;border:0;transform-origin:0 0}</style>
+<div id="g"></div>
+<script>
+// 全部场景，三种屏幕，每种分两半，六格同时跑。网址后面加 ?rest：接口先后、填错能不能改回来、随便点、标签乱切，也是六格同时跑。加 ?shut：开着动画，把每条场景里的弹框真关一遍。先开后端：cb-server 里 CB_ENV=local node db/farm.ts 6。结果在 window.DONE
+const SIZES = { 长屏: [390, 844, 47, 34], 短屏: [375, 667, 20, 0], 最小: [320, 568, 20, 0] }, T0 = Date.now(), PART = window.PART = {}; window.DONE = null;
+const REST = ['order()', 'undo()', "random(50, 11, 'o-zhiyuan')", "random(50, 12, 'o-xujing', 'mine')", "random(50, 13, 'o-jianjun', 'feed')", "tabs(50, 14, 'o-chen')"], rest = location.search === '?rest', shut = location.search === '?shut';
+const cells = rest ? REST.map(n => ({ n, s: SIZES.长屏, f: `CHECK.${n}` })) : Object.entries(SIZES).flatMap(([n, s]) => [0, 1].map(h => ({ n: n + (h ? '后半' : '前半'), s, f: `CHECK.${shut ? 'shut' : 'scenes'}(${h ? 'm' : 0}, ${h ? 'n' : 'm'})` })));
+Promise.all(cells.map((c, i) => new Promise(ok => {
+  const b = document.createElement('div'), f = document.createElement('iframe'); b.className = 'b'; f.src = `index.html?api=${8791 + i}`; b.append(f); document.getElementById('g').append(b); f.style.transform = `scale(${Math.min(b.clientWidth, b.clientHeight) / 1000})`;
+  f.onload = async () => { const w = f.contentWindow, run = w.eval('async s => { await until(() => ONE && ONE.A, "手机没摆好", 20000); await wait(300); size = s; const n = LIST.reduce((t, g) => t + g[1].length, 0), m = Math.ceil(n / 2); return ' + c.f + '; }'); PART[c.n] = await run(c.s).catch(e => ({ bad: ['停：' + e.message] })); ok(); };
+}))).then(() => { window.DONE = rest ? { 秒: Math.round((Date.now() - T0) / 1000), ...PART } : { 秒: Math.round((Date.now() - T0) / 1000), 条: Object.values(PART).reduce((t, r) => t + (r.ran || 0), 0), 问题: Object.entries(PART).flatMap(([n, r]) => r.bad.map(x => n + ' ' + x)) }; });
+</script></html>

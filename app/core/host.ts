@@ -1,6 +1,7 @@
 // 各页能用的东西：现在看的哪本、开关弹框、存了以后取最新的。页面之间不直接互相引用，都经过它
 import type { Api, Me } from './api';
-import type { Card, N, Platform } from './platform';
+import type { Card, Kid0, N, Platform } from './platform';
+import type { Calls } from './rules/meet';
 import type { Book, Person } from './rules/book';
 import type { TreeView } from './tree/view';
 import type { Day } from './rules/lunar';
@@ -12,6 +13,9 @@ export type Acts = Record<string, (a: string) => void>;
 export interface PickDay { title: string; day: Day; year: number; bad(d: Day): string; ok(d: Day): void } // year：没填过的，从哪年开始滚
 export interface PickRank { now: number; ks: Person[]; nm(p: Person): string; ok(n: number): void } // ks：已经占了位置的兄弟姐妹
 export interface PickPlace { title: string; place: Place | null; near: Place[]; must?: boolean; ok(p: Place | null): void } // must：至少到县
+export interface PickOne { title: string; sub?: string; opts: [string, string][]; now: string; two?: boolean; ok(k: string): void } // two：排成两列
+/** 从别的页点进去的整页，左上角返回。top：不跟着滚的那一段，topH 是它多高；foot：最底下的键 */
+export interface Sub { key: string; title: string; draw(): Kid0[]; top?(): Kid0[]; topH?: number; foot?(): Kid0[] }
 export type Tab = 'tree' | 'feed' | 'mine';
 export interface Host {
   P: Platform; api: Api; T: TreeView;
@@ -42,9 +46,17 @@ export interface Host {
   card: Record<string, string> | null; // 点的是哪张邀请卡片
   agreed: boolean; // 两份协议打上勾了没有。只问没注册过的人
   // 下面几样由各页自己放进来，给别的页用
-  pickDay(q: PickDay): void; pickRank(q: PickRank): void; pickPlace(q: PickPlace): void;
+  pickDay(q: PickDay): void; pickRank(q: PickRank): void; pickPlace(q: PickPlace): void; pickOne(q: PickOne): void;
   show(id: number): void; // 打开详情卡
+  sub(s: Sub): void; // 打开一个整页
+  calls(): Calls; nian(): void; // 拜年称呼表，和打开那一页
+  setFace(id: number, big: string, small: string): Promise<void>; // 换一个人的头像，当场存
+  news(p: Person): N | false; // 详情卡第一行：报喜、讣告
   refeed(): void; // 动态重新取
   share(): Card; // 点弹框里的键转发，给出卡片
+  /** 选照片、传上去，给回网址；传的时候键是灰的 */
+  pickPhotos(n: number, ok: (urls: string[]) => void | Promise<void>): void; pickFace(ok: (big: string, small: string) => void | Promise<void>): void;
+  viewPhoto(src: string, title: string, o: { swap(): void; drop(): void }): void; // 看大图，能换、能去掉
+  kinLine(p: Person): N | false; // 详情卡里他家的族谱那一行
   famLine(p: Person): N; // 详情卡里「＋ 添加家人」那一行
 }

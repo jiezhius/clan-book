@@ -1,5 +1,5 @@
 // 叠在表单上面选的三样：日期（公历、农历）、长幼顺序、地址（省市县乡镇 + 村）
-import type { Host, PickDay, PickPlace, PickRank } from '../host';
+import type { Host, PickDay, PickOne, PickPlace, PickRank } from '../host';
 import { v } from '../platform';
 import type { Place } from '../rules/book';
 import { Day, dayFix, dayHint, dayOpts, noDay } from '../rules/lunar';
@@ -32,7 +32,12 @@ export function pickPage(H: Host) {
     ], btns: [btn('取消', 'close2'), btn('确定', 'placeOk', true)] }; };
   H.pickPlace = q => { pq = q; vill = {}; from(q.place); H.open2({ key: 'place', draw: place }); };
 
+  // ---------- 几样里选一个，代替下拉框 ----------
+  let oq: PickOne; const one = (): Box => ({ title: oq.title, sub: oq.sub, body: [v('opts', oq.opts.map(([k, t]) => v('opt' + (oq.two ? ' two' : '') + (k === oq.now ? ' on' : ''), t, { a: 'oneOk:' + k, y: 'o' + k })))], btns: [btn('取消', 'close2')] });
+  H.pickOne = q => { oq = q; H.open2({ key: 'one', draw: one }); };
+
   H.acts({
+    oneOk(a) { oq.ok(a); H.close2(); },
     cal(a) { D.l = a === '1'; Object.assign(D, dayFix(D)); H.over(); }, // 换历法不换算，数字留着：多半是选完才发现该用农历
     dayOk() { const t = dq.bad(D); if (t) return H.toast(t); dq.ok({ ...D }); H.close2(); },
     rankMore() { more = !more; H.over(); }, rankOk(a) { rq.ok(+a); H.close2(); }, rankNo(a) { H.toast(`${rankName(+a)}是${rq.nm(taken(rq.ks)[+a])}`); },

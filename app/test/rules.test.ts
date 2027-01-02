@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Book, Gender, Person, Place, Tree } from '../core/rules/book';
-import { nameBad, namesake, orderBad, phoneBad, yearBad } from '../core/rules/check';
-import { deathText, nearDays, nearFests } from '../core/rules/days';
+import { nameBad, namesake, orderBad, phoneBad, phoneForm, yearBad } from '../core/rules/check';
+import { deathText, nearDays, nearFests, newYear } from '../core/rules/days';
 import { callOf } from '../core/rules/kin';
 import { sayLog } from '../core/rules/log';
+import { callTable, nextYear } from '../core/rules/meet';
+import { fitWords, putMove, wordsOf } from '../core/pages/hist';
 import { dateText, Day, dayFix, dayFrom, dayHint, daySave, lunOf, noDay, solOf } from '../core/rules/lunar';
 import { besideSay, rankOf } from '../core/rules/order';
 import { cities, counties, homeText, placesNear, placeText, provinces, towns } from '../core/area';
@@ -64,3 +66,17 @@ test('快到的生日、忌日、节日', () => {
   set('张宏博', { birth_cal: 3, birth_date: '2012-04-10' }); assert.ok(names('birth', new Date(2027, 4, 15, 12)).includes('张宏博0'), '没有这个闰月，按平常那个月');
   const fest = (m: number, d: number) => nearFests(new Date(2027, m - 1, d, 12)).map(r => r.t + r.left).join(); assert.equal(fest(1, 2), ''); assert.equal(fest(1, 20), '春节17'); assert.equal(fest(2, 6), '春节0,元宵节14'); assert.equal(fest(3, 20), '清明节16');
 });
+
+/** 拜年表里某个人：我怎么叫｜孩子怎么叫 */
+const meet = (bs: Book[], n: string) => { const r = callTable(bs).parts.flatMap(p => p.rows).find(r => r.name === n); return r && r.me + '｜' + r.kids.map(k => (k.who ? k.who + ':' : '') + k.say).join(' '); };
+test('拜年表：见了面怎么叫，孩子怎么叫', () => {
+  const b = make('张志远'), all = callTable([b]), names = all.parts.flatMap(p => p.rows.map(r => r.name)); assert.equal(all.who, '我和妻子'); assert.ok(all.kids); assert.equal(all.parts[0].name, '张家');
+  for (const n of ['张志远', '许静', '张宏博', '张永福', '陈桂芳', '张秀英']) assert.ok(!names.includes(n), n + '：自己一家、过世的人不列'); assert.equal(new Set(names).size, names.length, '一个人只列一次');
+  for (const [n, want] of Object.entries({ 张建军: '爸爸｜爷爷', 王秀兰: '妈妈｜奶奶', 张建国: '伯伯｜伯爷爷', 孙美华: '伯母｜伯奶奶', 张建芳: '姑姑｜姑奶奶', 周文涛: '姑父｜姑爷爷', 张志强: '哥哥｜伯伯', 林娜: '嫂子｜伯母', 张志红: '妹妹｜姑姑' })) assert.equal(meet([b], n), want, n);
+  assert.equal(meet([b], '张宏宇'), '叫名字｜哥哥', '跟孩子同辈，看谁大'); const c = make('许静'); assert.equal(meet([c], '张建军'), '爸爸｜爷爷', '嫁进来的跟着爱人叫'); assert.equal(callTable([c]).who, '我和丈夫');
+  const d = make('周晓东'); assert.equal(meet([d], '张建国'), '大舅｜大舅爷爷', '好几个舅舅，孩子也分大小叫'); });
+test('拜年表：什么时候出来、是什么年', () => { const at = (y: number, m: number, d: number) => newYear(new Date(y, m - 1, d, 12)); assert.ok(!at(2027, 1, 7)); assert.ok(at(2027, 1, 8), '腊月初一'); assert.ok(at(2027, 2, 6)); assert.ok(at(2027, 2, 20), '正月十五'); assert.ok(!at(2027, 2, 21));
+  assert.equal(nextYear(new Date(2027, 0, 20)), '丁未羊年'); assert.equal(nextYear(new Date(2027, 11, 20)), '戊申猴年'); });
+test('字辈：认字，对上是哪一代', () => { const b = make('张志远'); assert.deepEqual(wordsOf('德 永、建？宏'), ['德', '永', '建', '□', '宏']); assert.equal(fitWords(b, wordsOf('德永建志宏'), 9), -3); assert.equal(fitWords(b, wordsOf('建志宏'), 9), -1); assert.equal(fitWords(b, wordsOf('甲乙丙'), 9), 9, '一个都对不上，就不动'); });
+test('迁徙记录：按年份排', () => { const m = (when: string, route = when) => ({ when, route, branch: null }), a = [m('1902 年'), m('1956 年')], order = (l: { route: string }[]) => l.map(x => x.route).join(); assert.equal(order(putMove(a, -1, m('1931 年'))), '1902 年,1931 年,1956 年'); assert.equal(order(putMove(a, -1, m('清朝末年'))), '1902 年,1956 年,清朝末年'); assert.equal(order(putMove(a, 0, m('1988 年'))), '1956 年,1988 年'); assert.equal(order(putMove(a, 0, m('', '改了'))), '改了,1956 年', '没写年份的留在原地'); });
+test('联系方式像不像手机号', () => { assert.equal(phoneForm('13800000001'), ''); assert.notEqual(phoneForm('1380000'), ''); });

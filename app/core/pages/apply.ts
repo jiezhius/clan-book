@@ -17,7 +17,7 @@ export function applyPage(H: Host) {
     ], btns: [btn('不清楚', 'apSkip'), btn('不是', 'apNo'), btn(`是${ta(p)}`, 'apYes', true)] };
   }
   const end = (yes: boolean) => { const q = one; if (!q) return; const p = H.book.byId[q.person_id];
-    H.run(async () => { await H.api.handle(q.apply_id, yes); skip.add(q.apply_id); H.close(); if (yes) { H.saved(); await H.pull(); } H.toast(yes ? `好，${p.name}能进来了` : '好，这次申请没通过', true); H.P.later(next, 600); },
+    H.run(async () => { await H.api.handle(q.apply_id, yes); skip.add(q.apply_id); H.close(); if (yes) { H.saved(); await H.pull(); } H.toast(yes ? `好，${p.name}加入族谱了` : '好，这次申请没通过', true); H.P.later(next, 600); },
       e => { if (e.code !== Code.gone && e.code !== Code.full) return; skip.add(q.apply_id); H.close(); H.toast(e.code === Code.gone ? '别的家人已经处理过了' : e.message); H.pull().catch(() => {}); return true; }); };
   H.acts({ apYes: () => end(true), apNo: () => end(false), apSkip() { if (one) skip.add(one.apply_id); H.close(); H.P.later(next, 300); } });
   /** 看到族谱树以后取一次；没有申请的，什么都不弹 */

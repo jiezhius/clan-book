@@ -10,10 +10,10 @@ export interface Ctx {
   fillStyle: any; strokeStyle: any; lineWidth: number; font: string; textAlign: any; globalAlpha: number; lineCap: any;
   save(): void; restore(): void; scale(x: number, y: number): void; translate(x: number, y: number): void; beginPath(): void; closePath(): void; moveTo(x: number, y: number): void; lineTo(x: number, y: number): void;
   quadraticCurveTo(a: number, b: number, c: number, d: number): void; arc(x: number, y: number, r: number, a: number, b: number): void; fill(): void; stroke(): void; fillRect(x: number, y: number, w: number, h: number): void; clearRect(x: number, y: number, w: number, h: number): void;
-  fillText(t: string, x: number, y: number): void; drawImage(i: any, a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number): void; setLineDash(a: number[]): void; clip(): void;
+  fillText(t: string, x: number, y: number): void; drawImage(i: any, a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number): void; setLineDash(a: number[]): void; clip(): void; rotate(a: number): void; createLinearGradient(a: number, b: number, c: number, d: number): any;
 }
 const BASE = { card: 'rgba(255,251,242,.94)', name: '#2b2520', nameDead: '#5f564b', sub: '#74685a', accent: '#a33a2c' }; // 线、衬边、卡片边的颜色跟着背景换，在 theme.ts
-const HEI = '"Microsoft YaHei",-apple-system,"PingFang SC",sans-serif';
+export const HEI = '"Microsoft YaHei",-apple-system,"PingFang SC",sans-serif';
 export interface Region { x: number; y: number; w: number; h: number; s: number } // 从树上的 (x, y) 开始，按 s 倍画，画布 w × h
 export interface Pics { av: any; dot: any; yes: any; no: any; face: Record<string, any> }
 export const FAR = .7; // 比这还小，年份和称呼就看不清了：只留头像和大名字
@@ -24,13 +24,13 @@ function box(c: Ctx, x: number, y: number, w: number, h: number, r: number) {
 }
 const life = (b: Book, p: Person) => { const y = b.born(p), d = b.died(p); return p.is_dead ? d ? `${y || ''}–${d}` : y ? `${y} 年生` : '已故' : y ? `${y} 年生` : ''; };
 
-export function paint(c: Ctx, b: Book, L: Layout, r: Region, o: { years: boolean; fresh?: number; V: ViewSet }, im: Pics) {
+export function paint(c: Ctx, b: Book, L: Layout, r: Region, o: { years: boolean; fresh?: number; V: ViewSet; bare?: boolean }, im: Pics) {
   const C = { ...BASE, ...THEMES[o.V.bg] }, { cw: CW, ch: CH, ph: PH, rh: RH } = L, SG = PH ? 16 : 18;
   const s = r.s, far = s < FAR, x0 = r.x, y0 = r.y, x1 = r.x + r.w / s, y1 = r.y + r.h / s;
   c.save(); c.scale(s, s); c.translate(-r.x, -r.y); c.lineCap = 'round';
-  // 每一代之间的虚线
+  // 每一代之间的虚线。bare：分几层画的时候，只有第一层画
   c.strokeStyle = C.rule; c.lineWidth = 1; c.setLineDash([2, 5]); c.beginPath();
-  for (let i = 1; i < b.maxGen; i++) { const y = TOP + i * RH - 13; if (y > y0 && y < y1) { c.moveTo(x0, y); c.lineTo(x1, y); } }
+  if (!o.bare) for (let i = 1; i < b.maxGen; i++) { const y = TOP + i * RH - 13; if (y > y0 && y < y1) { c.moveTo(x0, y); c.lineTo(x1, y); } }
   c.stroke(); c.setLineDash([]);
   // 连线：先描一道浅色衬边，压在深色的山上也看得清
   c.beginPath();

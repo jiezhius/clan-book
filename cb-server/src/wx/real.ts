@@ -9,4 +9,5 @@ async function call(path: string, body: object) {
 export const realWx: Wx = {
   async phone(code) { return (await call('/wxa/business/getuserphonenumber', { code })).phone_info.purePhoneNumber; },
   async risky(openid, content) { return (await call('/wxa/msg_sec_check', { version: 2, scene: 1, openid, content })).result.suggest === 'risky'; },
+  async image(openid, media_url) { return (await call('/wxa/media_check_async', { version: 2, scene: 1, media_type: 2, openid, media_url })).trace_id; },
 };

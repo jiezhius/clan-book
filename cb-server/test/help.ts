@@ -13,8 +13,8 @@ export const as = (openid: string) => {
 };
 export const PLACE = { province_code: '370000', province_name: '山东省', city_code: '370700', city_name: '潍坊市', county_code: '370724', county_name: '临朐县' };
 let n = 0;
-/** 造一个注册好的人 */
-export async function newUser(phone = `139${String(Date.now() % 1e5).padStart(5, '0')}${String(++n).padStart(3, '0')}`) { const openid = `t-${Date.now()}-${++n}`, me = as(openid), r = await me.post('user/register', { code: `fake:${phone}` }); if (r.code) throw new Error(r.msg); return { ...me, openid, phone }; }
+/** 造一个注册好的人。几个检查文件同时跑，号码里带上进程号，才不会撞 */
+export async function newUser(phone = `139${String(process.pid % 1000).padStart(3, '0')}${String(++n).padStart(5, '0')}`) { const openid = `t-${process.pid}-${Date.now()}-${++n}`, me = as(openid), r = await me.post('user/register', { code: `fake:${phone}` }); if (r.code) throw new Error(r.msg); return { ...me, openid, phone }; }
 /** 造一个人，再让他建一本：他是第一个人 */
 export async function newBook(name = '张志远', gender = 1) {
   const u = await newUser(), r = await u.post('book/create', { surname: name[0], native_place: PLACE, persons: [{ is_me: 1, name, gender, kind: gender === 1 ? 1 : 3, birth_rank: 1 }] });

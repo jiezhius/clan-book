@@ -10,4 +10,5 @@ export const config = {
     host: need('DB_HOST', '127.0.0.1'), port: Number(env.DB_PORT ?? 3306),
     user: need('DB_USER', 'root'), password: need('DB_PASSWORD', ''), database: need('DB_NAME', 'clan_book'),
   },
+  notice: need('IMAGE_NOTICE_URL', 'http://127.0.0.1:8787/dev/files/notice.png'), // 违规提示图，上线前传到对象存储，把网址填进来
 };
