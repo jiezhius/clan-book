@@ -5,15 +5,15 @@ declare const wx: any, Page: any, getApp: any, CLOUD: string; // CLOUD：云环�
 
 function env(): Env {
   const w = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync(), m = wx.getMenuButtonBoundingClientRect(), d = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync(), a = wx.getAppBaseInfo ? wx.getAppBaseInfo() : d, top = w.statusBarHeight || 20;
-  return { w: w.windowWidth, h: w.windowHeight, top, nav: (m && m.height ? (m.top - top) * 2 + m.height : 44), bottom: w.safeArea ? Math.max(0, w.screenHeight - w.safeArea.bottom) : 0, dpr: w.pixelRatio, name: `${d.platform === 'devtools' ? '模拟器 devtools ' : ''}${d.model}，${d.system}，微信 ${a.version}，基础库 ${a.SDKVersion}` };
+  return { w: w.windowWidth, h: w.windowHeight, top, nav: (m && m.height ? (m.top - top) * 2 + m.height : 44), bottom: w.safeArea ? Math.max(0, w.screenHeight - w.safeArea.bottom) : 0, dpr: w.pixelRatio, side: w.safeArea ? Math.max(0, w.safeArea.left) : 0, name: `${d.platform === 'devtools' ? '模拟器 devtools ' : ''}${d.model}，${d.system}，微信 ${a.version}，基础库 ${a.SDKVersion}` };
 }
 // 核心只写文件名，微信里图片要写全路径；用户选的照片本来就是全的
 const full = (n: N): N => { if (n.k === 'i' && n.src && !/^(\/|\w+:)/.test(n.src)) n.src = '/assets/' + n.src; (n.x || []).forEach(full); return n; };
 Page({
-  data: { msg: { l: [] }, cv: [{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }], flat: false, pic: ['', '', ''], page: null, over: null, band: null, w: 0, h: 0 },
+  data: { msg: { l: [] }, cv: [{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }], flat: false, pic: ['', '', ''], back: null, edge: null, page: null, over: null, band: null, turn: 'portrait' },
   onLoad(this: any, q: Record<string, string>) { // 点卡片进来的，网址上带着哪本、谁发的
     for (const k in q) try { q[k] = decodeURIComponent(q[k]); } catch { /* 本来就没转过 */ }
-    const self = this, E = env(), last: Record<string, N | null> = { page: null, over: null, band: null }; let pend: Record<string, any> | null = null, after: (() => void)[] = [], app: App;
+    const self = this, E = env(), last: Record<string, N | null> = { back: null, edge: null, page: null, over: null, band: null }; let pend: Record<string, any> | null = null, after: (() => void)[] = [], app: App;
     // 同一时刻的几处改动合成一次传：传得太勤会卡
     const put = (o: Record<string, any>, ok?: () => void) => { if (ok) after.push(ok); if (pend) { Object.assign(pend, o); return; } pend = o; Promise.resolve().then(() => { const d = pend!, f = after; pend = null; after = []; self.setData(d, () => f.forEach(g => g())); }); };
     const cv: { c: any; x: any; w: number; h: number }[] = [], pics: Record<string, any> = {}; this.last = last; this.wait = []; const old: string[] = [];
@@ -35,20 +35,22 @@ Page({
       upload(_, __, no) { no('头像要等云环境开好才能传'); }, // 第二块「图四」再做
       request(method, path, data, ok, no) { if (!CLOUD) return no(); const get = method === 'GET', qs = get ? Object.entries(data).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : '';
         wx.cloud.callContainer({ config: { env: CLOUD }, path: path + (qs && '?' + qs), method, header: { 'X-WX-SERVICE': 'cb-server', 'x-client': 'wechat' }, data: get ? undefined : data, success: (r: any) => ok(r.data), fail: no }); },
-      load: k => String(wx.getStorageSync(k) || ''), save: (k, t) => wx.setStorage({ key: k, data: t }), call: t => wx.makePhoneCall({ phoneNumber: t, fail() {} }),
+      load: k => String(wx.getStorageSync(k) || ''), save: (k, t) => wx.setStorage({ key: k, data: t }), keep(src, _, ok, no) { wx.saveImageToPhotosAlbum({ filePath: src, success: ok, fail: (e: any) => { if (/cancel/.test(e.errMsg)) return no(''); if (!/auth|deny/.test(e.errMsg)) return no('没存上，请再试一次'); wx.showModal({ title: '需要存到相册的权限', content: '点「去打开」，把「添加到相册」打开，再回来存一次', confirmText: '去打开', success: (r: any) => { if (r.confirm) wx.openSetting(); } }); no(''); } }); },
+      turn: land => self.setData({ turn: land ? 'landscape' : 'portrait' }), // 转好了微信会叫 onResize
+      call: t => wx.makePhoneCall({ phoneNumber: t, fail() {} }),
       later: (f, ms) => setTimeout(f, ms), cancel: id => clearTimeout(id),
     };
-    this.setData({ w: E.w, h: E.h, flat: /devtools/.test(E.name) }); this.go = () => { app = this.app = start(P, q); };
+    this.E = E; this.setData({ flat: /devtools/.test(E.name) }); this.go = () => { app = this.app = start(P, q); };
   },
   onReady(this: any) { this.go(); },
   onShow(this: any) { if (this.app) this.app.wake(); }, // 从别处切回来；点卡片进来的，微信会重新开这一页，走 onLoad
-  onShareAppMessage(this: any, e: any) { const c = this.app.card(); if (e.from === 'button') this.app.got(e.target.dataset.a, ''); return { title: c.title, imageUrl: /^(\/|\w+:)/.test(c.image) ? c.image : '/assets/' + c.image, path: '/pages/index/index?' + Object.keys(c.query).map(k => `${k}=${encodeURIComponent(c.query[k])}`).join('&') }; },
+  onShareAppMessage(this: any, e: any) { const c = this.app.card(e.from !== 'button'); if (e.from === 'button') this.app.got(e.target.dataset.a, ''); return { title: c.title, imageUrl: /^(\/|\w+:)/.test(c.image) ? c.image : '/assets/' + c.image, path: '/pages/index/index?' + Object.keys(c.query).map(k => `${k}=${encodeURIComponent(c.query[k])}`).join('&') }; },
   phone(this: any, e: any) { if (e.detail.code) this.app.got(e.currentTarget.dataset.a, e.detail.code); }, // 没点允许的，没有凭证，什么都不做
   avatar(this: any, e: any) { if (e.detail.avatarUrl) this.app.got(e.currentTarget.dataset.a, e.detail.avatarUrl); },
   // 这台手机的画布盖不住：换成图片，重画一遍
   over(this: any) { if (this.data.flat) return; this.setData({ flat: true }); if (this.app) this.app.resize(); },
   loaded(this: any, e: any) { const f = this.wait[e.currentTarget.dataset.i]; if (f) f(); },
-  onResize(this: any) { /* 横屏还没做 */ },
+  onResize(this: any) { if (!this.app) return; const e = env(); if (e.w === this.E.w && e.h === this.E.h) return; Object.assign(this.E, e); this.app.resize(); }, // 横过来、竖回来
   tree(this: any, m: any) { this.app && this.app.tree(m); },
   tap(this: any, e: any) { this.app.tap(e.currentTarget.dataset.a); },
   // 用户打的字，微信那边自己留着；这里只记一份，免得下次比对时又传回去

@@ -28,7 +28,7 @@
 
 做完一步，把前面的框打上勾。
 
-**第一块：核心流程**，全部串通了再交给用户验收，给一个验收页。用到 17 个接口。27.1.2 写完、自测过，**等用户验收**
+**第一块：核心流程**，全部串通了再交给用户验收，给一个验收页。用到 17 个接口。27.1.2 写完、自测过；用户验收第一轮提了 17 条，已改完，**等他再看**
 
 - [x] ① 地基：`cb-server` 三层骨架、7 张表的建表脚本、测试数据、本机的假接口（换人、授权手机号、选头像、违规检测）；前端的接口层；省市县乡镇名单
 - [x] ② 图一，没人录过他的：启动页 → 新建页 → 注册 → 查不到 → 填自己 → 建谱 → 看到树（3.1、3.2、4.1、4.2）
@@ -41,11 +41,12 @@
 **第二块：补齐页面**，一页页跟 demo 并排比，用到剩下的 5 个接口（4.3、4.6、9.2、9.4、9.5）
 
 - [ ] 图四：传头像、照片，违规换成提示图。后端 4.1、5.1、5.3 存图时登记检测也在这一步
-- [ ] 吊线图、显示设置、全屏、横屏、缩放引导、切换动效
-- [ ] 切换族谱、建爱人家的那本、字辈和记录、设管理员、墓地
-- [ ] 动态里的生日、忌日、节日卡片，发给家人的图和话，拜年称呼表
-- [ ] 「我的」、意见反馈、关于我们、推荐给朋友、退出登录、启动页的家庭数
-- [ ] 大单页存高清图。动手前先定：一期写了能选宋体、楷体，用哪套字没定，建议一期只用黑体
+- [x] 吊线图、显示设置、全屏、横屏、第一次进族谱的引导；切换族谱；动态里的生日、忌日、节日卡片；「我的」四块；推荐给朋友、隐私；大单页存高清图（先只用黑体）
+- [ ] 三个标签的切换动效、堂号右边的灯笼
+- [ ] 建爱人家的那本、字辈和记录、设管理员、墓地
+- [ ] 发给家人的图和话（动态里「发祝福」「发送家人」），拜年称呼表
+- [ ] 意见反馈、关于我们、退出登录、启动页的家庭数
+- [ ] 大单页换字体。动手前先定：一期写了能选宋体、楷体，用哪套字没定，建议一期只用黑体
 
 **第三块：后台** `cb-admin`：先设计它的接口，给用户看过再写
 
@@ -91,11 +92,12 @@
 5. 输入框里正在打的字，页面不去改它；核心真的改了值才写回去
 
 - 打包（都在 `app/` 里跑）：`npm run build`（`node tools/build.mjs web` 或 `wechat` 只打一边），产物在 `app/dist/`，不进仓库；查类型加打包：`npm run check`；规则的检查：`npm test`
-- 后端（都在 `cb-server/` 里跑，先开 MySQL）：`npm run dev` 开在 `127.0.0.1:8787`，也可以用 `.claude/launch.json` 里的 `cb-server`；`npm test` 用单独的库 `clan_book_test`，不动 `clan_book`；`npm run db:reset` 恢复测试数据。`/dev/` 开头的两个接口只有本机才有：取能换的人、恢复测试数据
-- 本机 MySQL 8.0.46 装在 `~/.local/mysql`（27.1.2 装的，官网独立安装包，没用 Homebrew，它会连带升级别的软件）：只听 `127.0.0.1:3306`，`root` 没有密码，只放测试数据；不开机自启，用的时候开，用完停
+- **开 MySQL 和 `cb-server`，只用验收页左上角的按钮**（27.1.2 用户要的）：8766 的网页服务是 [app/tools/serve.mjs](app/tools/serve.mjs)，由它去开、去关。开起来的是独立运行的，Claude 重启也不会带走；没有页面的时候，用 `curl -X POST -H 'Origin: http://localhost:8766' http://localhost:8766/dev/services/start`
+- 后端（都在 `cb-server/` 里跑）：开在 `127.0.0.1:8787`，改了代码自己会重新加载；`npm test` 用单独的库 `clan_book_test`，不动 `clan_book`；`npm run db:reset` 恢复测试数据。`/dev/` 开头的两个接口只有本机才有：取能换的人、恢复测试数据
+- 本机 MySQL 8.0.46 装在 `~/.local/mysql`（27.1.2 装的，官网独立安装包，没用 Homebrew，它会连带升级别的软件）：只听 `127.0.0.1:3306`，`root` 没有密码，只放测试数据；不开机自启，平时用验收页的按钮开、关。手动的命令：
   - 开：`~/.local/mysql/8.0.46/bin/mysqld --defaults-file=$HOME/.local/mysql/my.cnf --daemonize`
   - 停：`~/.local/mysql/8.0.46/bin/mysqladmin --defaults-file=$HOME/.local/mysql/my.cnf shutdown`
-- 验收页：[app/review/index.html](app/review/index.html)，每条场景写在 [app/review/scenes.js](app/review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/app/review/`，要先开 MySQL 和 `cb-server`。页面上的检查在 [app/review/check.js](app/review/check.js)，在控制台里调：`CHECK.every()` 全部场景过一遍（三种屏幕，约 5 分钟）、`CHECK.order()` 接口先后对序列图、`CHECK.undo()` 填错了能改回来、`CHECK.random(秒, 种子, 谁)` 随便点，结果都在 `window.RESULT`
+- 验收页：[app/review/index.html](app/review/index.html)，每条场景写在 [app/review/scenes.js](app/review/scenes.js)；本地服务用 `.claude/launch.json` 里的 `clan-book`，打开 `http://localhost:8766/app/review/`。页面上的检查在 [app/review/check.js](app/review/check.js)，在控制台里调：`CHECK.every()` 全部场景过一遍（三种屏幕，约 5 分钟）、`CHECK.order()` 接口先后对序列图、`CHECK.undo()` 填错了能改回来、`CHECK.random(秒, 种子, 谁)` 随便点，结果都在 `window.RESULT`
 - 手机预览：AppID 放在 `app/wechat.local.json`（不进仓库），打包后工程在 `app/dist/wechat`，用 `wechatide` 出预览码，一次约 3 分钟，放后台等
 - 模拟器里画布永远盖在弹框上面，所以微信适配在模拟器里改用图片显示（`page.ts` 的 `flat`），手机上走的是画布，两条路不一样：**模拟器正常不等于手机正常**
 - 图片由 [app/tools/bake.mjs](app/tools/bake.mjs) 从 demo 备好放进 `app/assets/`：头像 96 种拼成一张图集，一张图给树上所有人用

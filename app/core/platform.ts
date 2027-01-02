@@ -10,8 +10,8 @@ export interface N {
 export type Special = 'phone' | 'avatar' | 'share';
 /** 转发出去的卡片：标题、图、点开时带着什么 */
 export interface Card { title: string; image: string; query: Record<string, string> }
-export interface Env { w: number; h: number; top: number; nav: number; bottom: number; dpr: number; name: string } // 屏幕宽高、状态栏高、标题栏高、底下要让多少、清晰度、机型
-export type Part = 'page' | 'over' | 'band';
+export interface Env { w: number; h: number; top: number; nav: number; bottom: number; side: number; dpr: number; name: string } // 屏幕宽高、状态栏高、标题栏高、底下要让多少、横过来时两边要让多少、清晰度、机型
+export type Part = 'back' | 'edge' | 'page' | 'over' | 'band'; // back：最底下的背景；edge：树滑到「几世」那一栏底下时，在这里淡出
 export interface Platform {
   env: Env; t0: number; // t0：什么时候开始打开的
   show(part: Part, n: N): void;
@@ -24,12 +24,14 @@ export interface Platform {
   request(method: 'GET' | 'POST', path: string, data: object, ok: (r: unknown) => void, no: () => void): void; // no：没连上
   load(k: string): string; save(k: string, v: string): void; // 存在手机上的，没有是空的
   call(phone: string): void; // 打电话
+  keep(src: string, name: string, ok: () => void, no: (say: string) => void): void; // 图片存到手机相册
+  turn(land: boolean): void; // 屏幕横过来、竖回来。转好了改 env，再告诉 App.resize
   later(f: () => void, ms: number): any; cancel(id: any): void;
 }
 /** 各平台把用户做了什么告诉核心 */
 export interface App {
   tap(a: string): void; got(a: string, v: string): void; input(a: string, v: string): void; wheel(a: string, at: number[]): void; focus(id: string): void; blur(): void; keyboard(h: number): void; tree(m: any): void; resize(): void;
-  card(): Card; // 正要转发，给出卡片
+  card(menu?: boolean): Card; // 正要转发，给出卡片。menu：点右上角「···」的，只发固定的介绍
   wake(): void; // 从别处切回来
 }
 

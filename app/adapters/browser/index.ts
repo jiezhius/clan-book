@@ -4,16 +4,16 @@ import { start } from '../../core/app';
 import gesture from '../../core/tree/gesture.cjs';
 
 /** who：现在是谁的手机（请求头里带着，正式环境由微信带）；phone：他微信绑的手机号；q：点的哪张卡片；fakeKeyboard：在电脑上假装弹出手机键盘，看表单会不会被挡住 */
-export interface Opts { env?: Partial<Env>; dir?: string; api?: string; who?: string; phone?: string; q?: Record<string, string>; fakeKeyboard?: number; offline?(): boolean; slow?: number; sent?(c: Card): void }
+export interface Opts { env?: Partial<Env>; dir?: string; api?: string; who?: string; phone?: string; q?: Record<string, string>; fakeKeyboard?: number; offline?(): boolean; slow?: number; sent?(c: Card): void; turned?(land: boolean): void }
 export type Mounted = App & { stop(): void };
 const el = (c: string, id = '') => { const e = document.createElement('div'); e.className = c; if (id) e.id = id; return e; };
 
 export function mount(host: HTMLElement, o: Opts = {}): Mounted {
   const dir = o.dir ?? 'assets/', who = o.who ?? 'o-browser', url = (s: string) => /^(blob:|data:|https?:)/.test(s) ? s : dir + s;
-  const env: Env = { w: host.clientWidth, h: host.clientHeight, top: 0, nav: 44, bottom: 0, dpr: window.devicePixelRatio || 1, name: '浏览器', ...o.env };
-  const root = el('app'), bg = document.createElement('img'), stage = el('stage'), touch = el('touch'), band = el('bandw', 'band'), parts: Record<Part, HTMLElement> = { page: el(''), over: el(''), band };
-  bg.className = 'bgi'; bg.src = url('bg-dawn.jpg'); bg.style.cssText = `width:${env.w}px;height:${env.h}px;object-fit:cover`; root.append(bg, stage, parts.page, parts.over); host.replaceChildren(root);
-  const wraps = [0, 1, 2].map(i => { const w = el('bf', 'b' + i), c = document.createElement('canvas'); w.append(c); stage.append(w); return { w, c }; }); stage.append(band, touch);
+  const env: Env = { w: host.clientWidth, h: host.clientHeight, top: 0, nav: 44, bottom: 0, side: 0, dpr: window.devicePixelRatio || 1, name: '浏览器', ...o.env };
+  const root = el('app'), stage = el('stage'), touch = el('touch'), band = el('bandw', 'band'), parts: Record<Part, HTMLElement> = { back: el(''), edge: el(''), page: el(''), over: el(''), band };
+  root.append(parts.back, stage, parts.page, parts.over); host.replaceChildren(root);
+  const wraps = [0, 1, 2].map(i => { const w = el('bf', 'b' + i), c = document.createElement('canvas'); w.append(c); stage.append(w); return { w, c }; }); stage.append(parts.edge, band, touch);
   let app: App, dead = false;
 
   // ---------- 摆页面：没变的不动，名字（y）和种类一样的接着用 ----------
@@ -26,7 +26,7 @@ export function mount(host: HTMLElement, o: Opts = {}): Mounted {
     if (n.k === 'i') { if (q.src !== n.src) e.src = url(n.src!); e.style.objectFit = 'cover'; }
     else if (n.k === 'n' || n.k === 'm') { if (e !== was) { e.autocomplete = 'off'; e.oninput = () => { old.get(e)!.v = e.value; app.input(old.get(e)!.a!, e.value); }; e.onfocus = () => { app.focus(old.get(e)!.a!); kb(true); }; e.onblur = () => { app.blur(); kb(false); }; } if (n.tel) e.inputMode = 'tel'; e.placeholder = n.p || ''; if (e.value !== (n.v || '')) e.value = n.v || ''; }
     else if (n.k === 'w') wheel(e, n, q);
-    else { if (n.t !== undefined && q.t !== n.t) e.textContent = n.t; if (n.x) kids(e, n.x); if (n.k === 's' && n.to && q.to !== n.to) queueMicrotask(() => { const t = e.querySelector('#' + n.to); if (t) e.scrollTop += (t.getBoundingClientRect().top - e.getBoundingClientRect().top) / (root.getBoundingClientRect().width / env.w); }); }
+    else { if (q.t !== n.t || q.x && !n.x) e.textContent = n.t ?? ''; if (n.x) kids(e, n.x); if (n.k === 's' && n.to && q.to !== n.to) queueMicrotask(() => { const t = e.querySelector('#' + n.to); if (t) e.scrollTop += (t.getBoundingClientRect().top - e.getBoundingClientRect().top) / (root.getBoundingClientRect().width / env.w); }); }
     return e;
   };
   const kids = (e: Element, x: N[]) => {
@@ -80,6 +80,8 @@ export function mount(host: HTMLElement, o: Opts = {}): Mounted {
     request(method, path, data, ok, no) { if (o.offline?.()) return void setTimeout(no, 200); const get = method === 'GET', qs = get && Object.keys(data).length ? '?' + new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)])) : '';
       setTimeout(() => fetch((o.api ?? 'http://localhost:8787') + path + qs, { method, headers: { 'x-wx-openid': who, 'x-client': 'browser', ...(get ? {} : { 'content-type': 'application/json' }) }, body: get ? undefined : JSON.stringify(data) }).then(r => r.json()).then(r => { if (!dead) ok(r); }, () => { if (!dead) no(); }), o.slow ?? 0); },
     load: k => localStorage.getItem(`clan-book.${who}.${k}`) ?? '', save: (k, s) => localStorage.setItem(`clan-book.${who}.${k}`, s),
+    keep(src, name, ok) { const a = document.createElement('a'); a.href = src; a.download = name + '.png'; a.click(); ok(); }, // 浏览器里就是下载
+    turn(land) { const up = { ...env }; Object.assign(env, { w: up.h, h: up.w, nav: 44, ...(land ? { top: 0, bottom: 0, side: o.env?.top ? 44 : 0 } : { top: o.env?.top ?? 0, bottom: o.env?.bottom ?? 0, side: 0 }) }); o.turned?.(land); app.resize(); }, // 浏览器里没有真的屏幕可转，宽高对调，外面那层框由验收页来转
     call: t => ask(`呼叫 ${t}`, [], [['取消', null], ['呼叫', () => {}]]),
     later: (f, ms) => setTimeout(() => { if (!dead) f(); }, ms), cancel: id => clearTimeout(id),
   };

@@ -3,15 +3,9 @@
   "configurations": [
     {
       "name": "clan-book",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["app/tools/serve.mjs"],
       "port": 8766
-    },
-    {
-      "name": "cb-server",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "cb-server", "run", "dev"],
-      "port": 8787
     }
   ]
 }

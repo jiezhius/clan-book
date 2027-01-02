@@ -12,10 +12,10 @@ class Phone {
   /** 换成某个人的手机，从头打开。q：点的是哪张卡片；splash：留着启动页不跳过 */
   async open(who, q, o = {}) {
     if (this.A) this.A.stop(); this.who = who; const [w, h, top, bottom] = size, p = PEOPLE.find(p => p.openid === who), ph = this.el; this.slot.style.display = '';
-    ph.style.cssText = `width:${w}px;height:${h}px;zoom:${Math.min(1, (innerHeight - 92) / h, (innerWidth - 400 - (TWO && this === TWO || TWO && TWO.A ? 24 : 0)) / (TWO && (this === TWO || TWO.A) ? 2 : 1) / (w + 18))}`;
-    this.A = ClanBook.mount(ph, { env: { w, h, top, nav: 44, bottom }, dir: '../dist/web/assets/', api: API, who, phone: p.phone, q, fakeKeyboard: Math.round(h * .38), offline: () => offline, slow: o.slow, sent: c => { lastCard = c; hooks.sent(c); } });
+    const c = document.createElement('div'), fit = (w, h, t) => { c.style.top = t + 'px'; ph.style.cssText = `width:${w}px;height:${h}px;zoom:${Math.min(1, (innerHeight - 92) / h, (innerWidth - 400 - (TWO && this === TWO || TWO && TWO.A ? 24 : 0)) / (TWO && (this === TWO || TWO.A) ? 2 : 1) / (w + 18))}`; }; fit(w, h, top + 6);
+    this.A = ClanBook.mount(ph, { env: { w, h, top, nav: 44, bottom }, dir: '../dist/web/assets/', api: API, who, phone: p.phone, q, fakeKeyboard: Math.round(h * .38), offline: () => offline, slow: o.slow, turned: on => on ? fit(h, w, 6) : fit(w, h, top + 6), sent: c => { lastCard = c; hooks.sent(c); } });
     if (this === TWO) ONE.el.style.zoom = ph.style.zoom; // 两台手机一样大
-    const c = document.createElement('div'); c.className = 'cap'; c.style.top = top + 6 + 'px'; c.innerHTML = '<span>···</span><span>◎</span>'; ph.append(c); hooks.open(this);
+    c.className = 'cap'; c.innerHTML = '<span>···</span><span>◎</span>'; ph.append(c); hooks.open(this);
     if (o.splash) return; this.A.tap('splash'); await until(() => !this.A.at.splash, `${p.name}打开后，一直停在启动页`, 9000); await wait(60);
   }
   $(s) { return this.el.querySelector(s); } all(s) { return [...this.el.querySelectorAll(s)]; }
@@ -23,7 +23,7 @@ class Phone {
   get layer() { return this.$('.wxm') || this.$('.sheet.two:not(.off)') || this.$('.sheet:not(.off):not(.two)') || this.$('.app'); }
   get text() { return this.layer.textContent; } get toast() { return (this.$('.toast') || {}).textContent || ''; } get title() { return (this.layer.querySelector('.big,.wname') || {}).textContent || ''; }
   key(s) { const l = [...this.layer.querySelectorAll('[data-a],.wxb')]; return l.find(e => e.dataset.a === s) || l.find(e => (e.dataset.a || '').startsWith(s + ':')) || l.find(e => e.textContent === s) || l.find(e => e.textContent.startsWith(s)) || l.find(e => e.textContent.includes(s) && e.dataset.a !== 'no'); }
-  async tap(s) { const e = await until(() => !this.A.at.busy && this.key(s), () => `页面上没有「${s}」这个键，现在是：${this.text.slice(0, 80)}`); e.click(); await wait(40); }
+  async tap(s) { if (this.A.at.guide && !s.startsWith('guide')) { this.A.tap('guide:skip'); await wait(40); } const e = await until(() => !this.A.at.busy && this.key(s), () => `页面上没有「${s}」这个键，现在是：${this.text.slice(0, 80)}`); e.click(); await wait(40); }
   async shut() { this.A.tap('close'); await wait(260); } // 点弹框外面
   async see(s, ms) { await until(() => this.text.includes(s) || this.toast.includes(s), () => `没看到「${s}」，现在是：${this.text.slice(0, 120)}｜${this.toast}`, ms); }
   async type(id, s) { const e = await until(() => this.layer.querySelector(`#f-${id} input,#f-${id} textarea`), () => `没有「${id}」这个输入框，现在是：${this.text.slice(0, 80)}`); e.focus(); e.value = s; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); await wait(90); }

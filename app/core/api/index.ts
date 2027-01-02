@@ -1,12 +1,13 @@
 // 调后端接口。编号是技术文档「接口设计」里的。出错统一成 ApiError，msg 能直接给用户看
 import type { Platform } from '../platform';
+import type { ViewSet } from '../rules/view';
 import type { Gender, Person, Place, Tree } from '../rules/book';
 
 export const Code = { offline: -1, noUser: 1001, denied: 1002, gone: 1003, badField: 1004, risky: 1006, full: 1007, taken: 1009, phoneUsed: 1010, noName: 1011, refused: 1012 } as const;
 export class ApiError extends Error { constructor(public code: number, msg: string, public field = '') { super(msg); } }
 
-export interface MyBook { book_id: number; name: string | null; surname: string; hall_name: string | null; person_count: number; person_kind: number; person_status: number }
-export interface Me { user: { phone: string; settings: { seen?: string[] }; apply_status: number | null; book_id_last: number | null } | null; books: MyBook[] }
+export interface MyBook { book_id: number; name: string | null; surname: string; hall_name: string | null; person_count: number; person_kind: number; person_status: number; native_place: Partial<Place> }
+export interface Me { user: { phone: string; settings: { seen?: string[]; view?: Partial<ViewSet> }; apply_status: number | null; book_id_last: number | null } | null; books: MyBook[] }
 export interface Same { person_id: number; gender: Gender; person_name_parent: string | null; person_name_spouse: string | null }
 export interface Found { book_id: number; name: string | null; surname: string; native_place: Partial<Place>; persons: Same[] }
 export interface Apply { apply_id: number; person_id: number; avatar: string | null; phone: string }
@@ -29,7 +30,7 @@ export class Api {
 
   me() { return this.get<Me>('/user/me'); } // 3.1
   register(code: string) { return this.post('/user/register', { code }); } // 3.2
-  saveMe(d: { avatar?: string; book_id_last?: number }) { return this.post('/user/update', d); } // 3.3
+  saveMe(d: { avatar?: string; book_id_last?: number; settings?: { seen?: string[]; view?: Record<string, unknown> } }) { return this.post('/user/update', d); } // 3.3
   createBook(d: { surname: string; native_place: Place; persons: (NewPerson & { is_me: number })[] }) { return this.post<{ book_id: number }>('/book/create', d); } // 4.1
   tree(book_id: number) { return this.get<Tree>('/book/tree', { book_id }); } // 4.2
   logs(book_id: number, before_log_id?: number) { return this.get<{ logs: Log[]; has_more: boolean }>('/book/logs', { book_id, ...(before_log_id ? { before_log_id } : {}) }); } // 4.4

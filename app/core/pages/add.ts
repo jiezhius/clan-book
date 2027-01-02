@@ -48,7 +48,7 @@ export function addPage(H: Host) {
     const day = (k: 'b' | 'e', label: string) => field(k, label, [pick(dayText(F[k]), '点这里选，公历农历都行', 'addDay:' + k, 'i-cal')]), name = field('name', '姓名', [input('add.name', F.name, '请输入姓名')], F.pre ? `已带出${F.pre.length > surOf(F.pre).length ? '姓和字辈，补上后面的字' : '姓，补上名字'}就行` : '');
     if (F.me) return { title: '先填你自己', sub: '建好以后，再把家里人一个个加上', body: [
       name, field('sex', '性别', [chips('addSex', [['1', '男'], ['2', '女']], String(F.gender))]), field('rank', '长幼顺序', [pick(F.rank ? rankName(F.rank) : '', '你在兄弟姐妹里排老几', 'addRank', 'i-dn')], '男女一起排，没有兄弟姐妹的选老大'),
-      field('place', '籍贯', [pick(placeText(F.place), '至少选到县', 'addPlace', 'i-dn')]), day('b', '出生日期（可以不填）'),
+      field('place', '族谱籍贯', [pick(placeText(F.place), '至少选到县', 'addPlace', 'i-dn')], '祖上的老家，全家都用这一个'), day('b', '出生日期（可以不填）'),
     ], btns: [btn('取消', 'close'), btn('添加', 'addSave', true)] };
     const B = b(), t = H.who(F.target, F.was!), q = nextMate(), o = opts(), ks = row(), [g, rel] = goal(), one = o.length === 1 && !q, can = (d: Dir) => B.canAdd(t, d === 'left' || d === 'right' ? 'side' : d), sides = [can('up') && '上面父母', can('down') && '下面子女', can('left') && '左右' + addWhat(B, t, 'left').replace('或', '、')].filter(Boolean);
     const lone = SIBS.includes(rel) && !B.ups(g).length;
@@ -67,7 +67,7 @@ export function addPage(H: Host) {
   const begin = (id: number, dir: typeof F.dir, next = 0, from = 0) => { const t = b().byId[id]; if (!t) return; start({ target: id, was: t, dir, next, from }); const o = opts(); if (o.length === 1 && !nextMate()) F.rel = o[0][0]; F.name = F.pre = prefix(); show(); };
 
   function bad(): string {
-    const n = F.name.trim(); F.name = n; if (F.me) return nameBad(n) || (!F.gender ? '请选一下性别' : !F.rank ? '请选一下你排老几' : !F.place || !F.place.county_code ? '籍贯请至少选到县' : dateBad(F.b, noDay(), 'b'));
+    const n = F.name.trim(); F.name = n; if (F.me) return nameBad(n) || (!F.gender ? '请选一下性别' : !F.rank ? '请选一下你排老几' : !F.place || !F.place.county_code ? '族谱籍贯请至少选到县' : dateBad(F.b, noDay(), 'b'));
     const [t, rel] = goal(), B = b(); if (!rel) return '请先选是谁'; if (asks() && !F.rank) return '请选一下长幼顺序';
     return nameBad(n, F.pre) || (asks() && row().some(k => k.birth_rank === F.rank) ? `${rankName(F.rank)}已经有人了，请重选` : '') || (F.dead ? '' : phoneBad(B, F.tel)) || dateBad(F.b, F.b, 'b') || (F.dead ? dateBad(F.e, F.b, 'e') : '')
       || orderBad(B, row().filter(k => k !== t || SIBS.includes(rel)), asks() ? F.rank : 0, +F.b.y) || yearBad(B, around(), +F.b.y, F.dead, F.dead ? +F.e.y : 0);
@@ -107,7 +107,7 @@ export function addPage(H: Host) {
   }
   const famLine = (p: Person) => { const can = rows(p).filter(x => x.add).map(x => x.t); return link(can.length ? '＋ 添加家人' : '家人', can.join('、'), 'fam:' + p.person_id, !!can.length); };
   const fam = (id: number) => H.open({ key: 'fam', draw: () => { const p = b().byId[id]; if (!p) return null; const r = rows(p);
-    return { title: `${nm(p)}的家人`, sub: r.some(x => x.add) ? `要给${p === b().self ? '自己' : ta(p)}加哪一类？` : '', body: r.map(x => v('kr' + (x.add ? '' : ' full'), [v('kt', x.t), v('ks', x.ps.map(q => v('kn' + (q.person_id === F.fresh ? ' on' : ''), q.name, { a: 'who:' + q.person_id, y: 'k' + q.person_id }))), !!x.add && v('ka', '＋ 添加', { a: x.add })], { y: x.t })), btns: [btn('返回', 'who:' + id), btn('完成', 'close', true)] }; } });
+    return { title: `${nm(p)}的家人`, sub: r.some(x => x.add) ? `要给${p === b().self ? '自己' : ta(p)}加哪一类？` : '', body: r.map(x => v('kr' + (x.add ? '' : ' done'), [v('kt', x.t), v('ks', x.ps.map(q => v('kn' + (q.person_id === F.fresh ? ' on' : ''), q.name, { a: 'who:' + q.person_id, y: 'k' + q.person_id }))), !!x.add && v('ka', '＋ 添加', { a: x.add })], { y: x.t })), btns: [btn('返回', 'who:' + id), btn('完成', 'close', true)] }; } });
 
   H.acts({
     addSave: save, fam: a => { if (F.from !== +a) F.fresh = 0; fam(+a); }, addTo(a) { const [id, d, from] = a.split(':'), f = F.fresh; begin(+id, d as typeof F.dir, 0, +from); F.fresh = f; },
@@ -115,7 +115,7 @@ export function addPage(H: Host) {
     addSex(a) { F.gender = +a; H.over(); }, addDead(a) { F.dead = a === '1'; H.over(); }, twinNo() { F.same = F.name; show(); save(); },
     addRank() { H.pickRank({ now: F.rank, ks: F.me ? [] : row(), nm: short, ok: n => { F.rank = n; } }); },
     addDay(a) { const k = a as 'b' | 'e'; H.pickDay({ title: k === 'b' ? '出生日期' : '去世日期', day: F[k], year: guess(k), bad: d => dateBad(d, F.b, k), ok: d => { F[k] = d; } }); },
-    addPlace() { H.pickPlace({ title: '籍贯', place: F.place, near: [], must: true, ok: p => { F.place = p; } }); },
+    addPlace() { H.pickPlace({ title: '族谱籍贯', place: F.place, near: [], must: true, ok: p => { F.place = p; } }); },
     newMe() { start({ me: true }); show(); },
   });
   H.takes({ 'add.name': s => { F.name = s; }, 'add.tel': s => { F.tel = s; } });

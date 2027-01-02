@@ -8,8 +8,8 @@ export const bookById = (q: Conn, book_id: number) => one<BookRow>(q, `SELECT bo
 export const addBook = (q: Conn, row: Record<string, unknown>) => insertWithNo(q, 'cb_book', 'book_id', 'uk_book', row);
 export const lockBook = (q: Conn, book_id: number) => run(q, 'SELECT id FROM cb_book WHERE book_id = ? FOR UPDATE', [book_id]);
 
-export interface MyBook { book_id: number; name: string | null; surname: string; hall_name: string | null; person_count: number; person_kind: number; person_status: number }
-const MINE = `SELECT b.book_id, b.name, b.surname, b.hall_name, p.kind AS person_kind, p.status AS person_status,
+export interface MyBook { book_id: number; name: string | null; surname: string; hall_name: string | null; person_count: number; person_kind: number; person_status: number; province_name: string; city_name: string; county_name: string }
+const MINE = `SELECT b.book_id, b.name, b.surname, b.hall_name, b.native_province_name AS province_name, b.native_city_name AS city_name, b.native_county_name AS county_name, p.kind AS person_kind, p.status AS person_status,
     (SELECT COUNT(*) FROM cb_book_person c WHERE c.book_id = b.book_id AND c.status <> ${PersonStatus.deleted}) AS person_count
   FROM cb_book_person p JOIN cb_book b ON b.book_id = p.book_id AND b.status = ${BookStatus.ok}`;
 /** 他认领了的族谱，先认领的在前 */

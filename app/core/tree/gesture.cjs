@@ -1,14 +1,14 @@
 // 手势：拖动、双指缩放、松手滑一段、镜头动画。跑在显示那一侧，手指一动图就跟着动，不用等计算那边。
 // 浏览器和微信共用这一份：微信里它就是 .wxs 文件，所以只能用很老的写法（var、function，没有箭头函数、没有 new），改的时候别用新语法。
 // 图是提前画好的几张画布，这里只管挪和拉大拉小；快拖到没画的地方、或者停手以后，告诉核心补画（need）
-function get(own) { var S = own.getState(); if (!S.b) { S.b = [null, null, null]; S.s = 1; S.tx = 0; S.ty = 0; S.on = 0; S.n = 0; S.pts = []; S.trail = []; S.run = false } return S; }
+function get(own) { var S = own.getState(); if (!S.b) { S.b = [null, null, null]; S.s = 1; S.tx = 0; S.ty = 0; S.on = 0; S.n = 0; S.pts = []; S.trail = []; S.run = false; S.rolled = 0; S.key = '' } return S; }
 function now() { return Date.now() }
 function px(S, v) { return Math.round(v * S.dpr) / S.dpr }
 // 藏一张画布，要连着挪到屏幕外面：光设成透明，有的环境里照样看得见
 // 眼前这张盖住了整个屏幕（树外面的空白不算），垫底的小样就藏起来，免得透出重影
 function covers(S) {
-  var b = S.on ? S.b[S.on] : null, k = S.box; if (!b || !k) return false
-  return Math.max(k.x0, -S.tx / S.s) >= b.x - 1 && Math.max(k.y0, -S.ty / S.s) >= b.y - 1 && Math.min(k.x1, (S.vw - S.tx) / S.s) <= b.x + b.w / b.s + 1 && Math.min(k.y1, (S.vh - S.ty) / S.s) <= b.y + b.h / b.s + 1
+  var b = S.on ? S.b[S.on] : null, k = S.box, d = 1 / S.s; if (!b || !k) return false
+  return Math.max(k.x0, -S.tx / S.s) >= b.x - d && Math.max(k.y0, -S.ty / S.s) >= b.y - d && Math.min(k.x1, (S.vw - S.tx) / S.s) <= b.x + b.w / b.s + d && Math.min(k.y1, (S.vh - S.ty) / S.s) <= b.y + b.h / b.s + d
 }
 function put(S, own) {
   for (var i = 0; i < 3; i++) { var b = S.b[i], el = own.selectComponent('#b' + i); if (!el) continue
@@ -16,15 +16,19 @@ function put(S, own) {
     if (!S.vis) S.vis = [0, 0, 0]
     S.vis[i] = 1
     el.setStyle({ opacity: 1, transform: 'translate3d(' + px(S, S.tx + b.x * S.s) + 'px,' + px(S, S.ty + b.y * S.s) + 'px,0) scale(' + S.s / b.s + ')' }) }
-  var g = own.selectComponent('#band'); if (g) g.setStyle({ transform: 'translate3d(0,' + px(S, S.ty) + 'px,0) scale(' + S.s + ')' })
+  // 左边那一栏一直贴在屏幕左侧。吊线图的那栏本来在版框里面，往右看的时候才贴过来，这时候垫一层底色
+  var off = S.stick ? Math.min(Math.max(0, -S.tx / S.s - 17), S.stick) : 0, k = S.stick ? own.selectComponent('#stick') : null; if (k) k.setStyle({ opacity: off ? 1 : 0 })
+  var g = own.selectComponent('#band'); if (g) g.setStyle({ transform: 'translate3d(' + (S.stick ? px(S, S.tx + off * S.s) : 0) + 'px,' + px(S, S.ty) + 'px,0) scale(' + S.s + ')' })
 }
 function clampS(S, s) { return Math.min(S.most, Math.max(S.least, s)) }
-// 现在看得见的这一块，画好的那张够不够、清不清楚
+// 现在看得见的这一块，画好的那张够不够、清不清楚。差一个像素以内都算够：画的时候要对齐像素，缩得越小，取整差得越多
+// 停手以后，同一个位置只要一次：画出来还是不够，再画也一样，不能没完没了地要
 function need(S, own, rest) {
   if (S.busy || !S.box) return;
-  var b = S.on ? S.b[S.on] : null, k = S.box, m = rest ? 0 : 24, x0 = Math.max(k.x0, -S.tx / S.s), y0 = Math.max(k.y0, -S.ty / S.s), x1 = Math.min(k.x1, (S.vw - S.tx) / S.s), y1 = Math.min(k.y1, (S.vh - S.ty) / S.s)
+  var b = S.on ? S.b[S.on] : null, k = S.box, m = rest ? 0 : 24, d = 1 / S.s, x0 = Math.max(k.x0, -S.tx / S.s), y0 = Math.max(k.y0, -S.ty / S.s), x1 = Math.min(k.x1, (S.vw - S.tx) / S.s), y1 = Math.min(k.y1, (S.vh - S.ty) / S.s)
   var r = b ? S.s / b.s : 0, blur = rest ? Math.abs(r - 1) > 0.002 : r > 1.7 || r < 0.5
-  if (x1 <= x0 || y1 <= y0) { if (!blur || !rest) return; } else if (b && !blur && x0 >= b.x + (b.x > k.x0 ? m / S.s : 0) - 0.5 && y0 >= b.y + (b.y > k.y0 ? m / S.s : 0) - 0.5 && x1 <= b.x + b.w / b.s - (b.x + b.w / b.s < k.x1 ? m / S.s : 0) + 0.5 && y1 <= b.y + b.h / b.s - (b.y + b.h / b.s < k.y1 ? m / S.s : 0) + 0.5) return;
+  if (x1 <= x0 || y1 <= y0) { if (!blur || !rest) return; } else if (b && !blur && x0 >= b.x + (b.x > k.x0 ? m / S.s : 0) - d && y0 >= b.y + (b.y > k.y0 ? m / S.s : 0) - d && x1 <= b.x + b.w / b.s - (b.x + b.w / b.s < k.x1 ? m / S.s : 0) + d && y1 <= b.y + b.h / b.s - (b.y + b.h / b.s < k.y1 ? m / S.s : 0) + d) return;
+  var key = S.s + '|' + S.tx + '|' + S.ty; if (rest && b && S.key === key) return; S.key = rest ? key : ''
   S.busy = true; S.ask = now()
   own.callMethod('tree', { t: 'need', s: S.goal ? S.goal.s : S.s, tx: S.goal ? S.goal.tx : S.tx, ty: S.goal ? S.goal.ty : S.ty, vx: S.vx || 0, vy: S.vy || 0, rest: !!rest })
 }
@@ -33,10 +37,10 @@ function loop(S, own) {
   if (S.run) return;
   S.run = true; S.last = 0; S.fn = 0; S.fms = 0; S.fmax = 0; S.slow = 0
   var step = function () {
-    var t = now(), live = S.pts.length > 0
+    var t = now(), live = S.pts.length > 0 || t - S.rolled < 160 // 滚轮是一格一格来的，停下来才算停手，不然每一格都重画一遍
     if (S.last) { var d = t - S.last; S.fn++; S.fms += d; if (d > S.fmax) S.fmax = d; if (d > 34) S.slow++ }
     S.last = t
-    if (S.goal) { var g = S.goal, k = Math.min(1, (t - g.t0) / 450), e = 1 - Math.pow(1 - k, 3); S.s = g.a.s + (g.s - g.a.s) * e; S.tx = g.a.tx + (g.tx - g.a.tx) * e; S.ty = g.a.ty + (g.ty - g.a.ty) * e; S.dirty = true; if (k >= 1) S.goal = null }
+    if (S.goal) { var g = S.goal, k = Math.min(1, (t - g.t0) / (g.ms || 450)), e = g.ms ? (1 - Math.cos(k * Math.PI)) / 2 : 1 - Math.pow(1 - k, 3); S.s = g.a.s + (g.s - g.a.s) * e; S.tx = g.a.tx + (g.tx - g.a.tx) * e; S.ty = g.a.ty + (g.ty - g.a.ty) * e; S.dirty = true; if (k >= 1) S.goal = null }
     else if (S.slide) { var q = S.slide, z = Math.exp(-(t - q.t0) / 325), far = Math.sqrt((q.gx - q.x0) * (q.gx - q.x0) + (q.gy - q.y0) * (q.gy - q.y0)) * z; S.tx = q.gx - (q.gx - q.x0) * z; S.ty = q.gy - (q.gy - q.y0) * z; S.dirty = true; if (far < 0.4) { S.tx = q.gx; S.ty = q.gy; S.slide = null } }
     if (S.dirty) { S.dirty = false; put(S, own); if (!S.goal) need(S, own, false) }
     if (live || S.goal || S.slide) { own.requestAnimationFrame(step); return; }
@@ -78,7 +82,7 @@ function end(e, own) {
   S.trail = []; S.dirty = true; loop(S, own); return false
 }
 // 电脑上用滚轮缩放
-function wheel(x, y, d, own) { var S = get(own); if (!S.box) return; S.slide = null; S.goal = null; var n = clampS(S, S.s * Math.exp(-d * 0.0015)); S.tx = x - (x - S.tx) / S.s * n; S.ty = y - (y - S.ty) / S.s * n; S.s = n; S.dirty = true; loop(S, own) }
+function wheel(x, y, d, own) { var S = get(own); if (!S.box) return; S.slide = null; S.goal = null; var n = clampS(S, S.s * Math.exp(-d * 0.0015)); S.tx = x - (x - S.tx) / S.s * n; S.ty = y - (y - S.ty) / S.s * n; S.s = n; S.dirty = true; S.rolled = now(); loop(S, own) }
 // 核心发来的：box 图多大、屏幕多大；cam 镜头去哪；buf 哪张画布画好了
 function msg(v, old, own) {
   if (!v || !v.l) return;
@@ -86,8 +90,8 @@ function msg(v, old, own) {
   for (var i = 0; i < v.l.length; i++) { var m = v.l[i]
     if (m.n <= S.n) continue
     S.n = m.n
-    if (m.t === 'box') { S.box = m.box; S.vw = m.vw; S.vh = m.vh; S.top = m.top; S.dpr = m.dpr; S.least = m.least; S.most = 2; if (m.fresh) { S.b = [null, null, null]; S.on = 0 } }
-    else if (m.t === 'cam') { S.slide = null; S.pts = []; if (m.anim) { S.goal = { s: m.s, tx: m.tx, ty: m.ty, t0: now(), a: { s: S.s, tx: S.tx, ty: S.ty } }; S.busy = false; need(S, own, false); loop(S, own) } else { S.goal = null; S.s = m.s; S.tx = m.tx; S.ty = m.ty } }
+    if (m.t === 'box') { S.box = m.box; S.vw = m.vw; S.vh = m.vh; S.top = m.top; S.dpr = m.dpr; S.least = m.least; S.stick = m.stick; S.most = 2; S.key = ''; if (m.fresh) { S.b = [null, null, null]; S.on = 0 } }
+    else if (m.t === 'cam') { S.slide = null; S.pts = []; if (m.anim) { S.goal = { s: m.s, tx: m.tx, ty: m.ty, ms: m.ms || 0, t0: now(), a: { s: S.s, tx: S.tx, ty: S.ty } }; S.busy = false; need(S, own, false); loop(S, own) } else { S.goal = null; S.s = m.s; S.tx = m.tx; S.ty = m.ty } }
     else if (m.t === 'buf') { S.b[m.i] = m.b; if (m.i > 0) { S.on = m.i; S.busy = false; if (S.rest && !S.run && Math.abs(S.s - m.b.s) < 0.002) { own.callMethod('tree', { t: 'sharp', ms: now() - S.rest, ask: now() - S.ask }); S.rest = 0 } if (!S.run) need(S, own, true) } }
   }
   put(S, own)

@@ -1,16 +1,17 @@
 // 新建页：还没有族谱的人看到的。查查家里有没有 → 注册 → 查到了填名字认领；没查到，问家里有没有人建过
 import { ApiError, Code, Found, Same } from '../api';
-import { homeText } from '../area';
+import { homeText, placeText } from '../area';
 import type { Host } from '../host';
 import { Kid0, N, v } from '../platform';
-import { clanOf } from '../rules/book';
+import { clanOf, Place } from '../rules/book';
 import { nameBad } from '../rules/check';
 import { Box, btn, dots, field, input, note } from '../ui';
 
 /** 同名的怎么区分：「张建国的儿子」「张建国的妻子」 */
 export const sameSay = (p: Same) => p.person_name_parent ? `${p.person_name_parent}的${p.gender === 1 ? '儿子' : '女儿'}` : p.person_name_spouse ? `${p.person_name_spouse}的${p.gender === 1 ? '丈夫' : '妻子'}` : '家里最早的那位';
-/** 没注册过的人，按钮下面这行小字 */
-export const terms = (): N => v('terms', [v('', '点了就是同意'), v('red', '《用户协议》', { a: 'terms:用户协议' }), v('', '和'), v('red', '《隐私政策》', { a: 'terms:隐私政策' })], { y: 'terms' });
+/** 没注册过的人，按钮下面这一行：打上勾才能往下走 */
+export const terms = (H: Host): N => v('terms', [v('agree', [v('tickb' + (H.agreed ? ' on' : '')), v('', '我同意')], { a: 'agree' }), v('red', '《用户协议》', { a: 'terms:用户协议' }), v('', '和'), v('red', '《隐私政策》', { a: 'terms:隐私政策' })], { y: 'terms' });
+export const NOT_YET = '请先打勾，同意下面两份协议';
 /** 一列同名的人，让他点自己 */
 export const sameRows = (ps: Same[], name: string, act: string) => ps.map(p => v('bigrow', [v('bw', name), v('bs', sameSay(p))], { a: `${act}:${p.person_id}`, y: 'p' + p.person_id }));
 
@@ -24,8 +25,11 @@ export function newPage(H: Host) {
     H.me = await H.api.me(); const has = H.me.books.filter(q => q.person_status === 2); if (has.length) return H.boot();
     if (maybe().length) { name = ''; H.open({ key: 'maybe', draw: fill }); } else H.open({ key: 'ask', draw: ask });
   }
-  const clans = () => maybe().map(clanOf).join('、');
-  const fill = (): Box => ({ title: `${clans()}里可能有你`, sub: '填一下你的名字，对上了就进去', body: [field('name', '你的名字', [input('new.name', name, '请输入姓名')])], btns: [btn('不是我家', 'newAsk'), btn('确定', 'newFill', true)] });
+  /** 同姓的多，谱名后面写上是哪个省、市、县的，好认 */
+  const fill = (): Box => { const l = maybe(); return { title: l.length > 1 ? `这 ${l.length} 本族谱里可能有你` : '这本族谱里可能有你', body: [
+    ...l.map(q => v('bigrow mb', [v('bw', clanOf(q)), v('bs', placeText(q.native_place as Place))], { y: 'b' + q.book_id })),
+    field('name', '填一下你的名字，对上了就进去', [input('new.name', name, '请输入姓名')]), v('alt', '都不是我家的 ›', { a: 'newAsk', y: 'alt' }),
+  ], btns: [btn('取消', 'close'), btn('确定', 'newFill', true)] }; };
   async function match() { // 不止一本录了他的：名字只填一次，每本各核对、认领一次，对上几本进几本
     hits = []; got = 0; full = false; let used = false;
     for (const q of maybe()) { try { hits.push({ book_id: q.book_id, clan: clanOf(q), ps: (await H.api.checkName(q.book_id, name)).persons }); } catch (e) { if (!(e instanceof ApiError) || e.code !== Code.noName && e.code !== Code.taken) throw e; if (e.code === Code.taken) used = true; } }
@@ -40,7 +44,7 @@ export function newPage(H: Host) {
 
   // ---------- 没查到 ----------
   const big = (t: string, s: string, a: string) => v('bigrow', [v('bw', t), v('bs', s)], { a, y: a });
-  const ask = (): Box => ({ title: '家里有人建过族谱吗？', body: [big('没有', '从你开始，建一本', 'newMe'), big('有人建了', '让他发张邀请卡片给你', 'newCard'), big('不清楚，帮我找找', '填两个名字，看看家里有没有', 'newFind')], btns: [btn('取消', 'close')] });
+  const ask = (): Box => ({ title: '家里有人建过族谱吗？', body: [big('不清楚，帮我找找', '填两个名字，看看家里有没有', 'newFind'), big('有人建了', '让他发张邀请卡片给你', 'newCard'), big('没有', '从你开始，建一本', 'newMe')], btns: [btn('取消', 'close')] });
   const card = (): Box => ({ title: '让家里人发张邀请卡片给你', body: [dots('请他打开「大家族谱」，点「我的」，再点「邀请家人」', '卡片会发到微信里，你点开，填上名字就进来了')], btns: [btn('返回', 'newAsk'), btn('知道了', 'close', true)] });
   const find = (): Box => ({ title: '找找家里的族谱', sub: '两个名字都在同一本里，才算找到', body: [
     field('name', '你的名字', [input('new.name', name, '例如 张建军')]), field('kin', '一位家人的名字', [input('new.kin', kin, '爸爸、爷爷、兄弟姐妹都行')], '写家里人最可能录过的那位，过世的也行'),
@@ -48,9 +52,10 @@ export function newPage(H: Host) {
     ...(found || []).map(q => v('bigrow fnd', [v('fl', [v('bw', `${clanOf(q)}`), v('bs', homeText(q.native_place))]), v('mini', '申请认领', { a: 'findPick:' + q.book_id })], { y: 'b' + q.book_id })),
   ], btns: [found && !found.length ? btn('自己建', 'newMe') : btn('返回', 'newAsk'), btn(found ? '再找一次' : '找一找', 'findGo', true)] });
   const pickMe = (): Box | null => want && ({ title: `${clanOf(want)}里有 ${want.persons.length} 位${name}`, sub: '点一下，哪一位是你', body: sameRows(want.persons, name, 'findWho'), btns: [btn('返回', 'findBack')] });
-  const avatar = (): Box | null => want && ({ title: `申请认领「${name}」`, sub: `${clanOf(want)}，${homeText(want.native_place)}`, body: [dots('家里人会看到你的头像和手机号，好确认是你', '家里任何一位点了「是他」，你就能进来')], btns: [btn('返回', 'findBack'), btn('选微信头像', 'new.avatar', true, { b: 'avatar' })] });
+  const avatar = (): Box | null => want && ({ title: `申请认领「${name}」`, sub: `${clanOf(want)}，${homeText(want.native_place)}`, body: [dots('家里人会看到你的头像和手机号，好认出是你', '只要有一位家人认出你，你就能进来了')], btns: [btn('返回', 'findBack'), btn('选微信头像', 'new.avatar', true, { b: 'avatar' })] });
 
   H.acts({
+    agree() { H.agreed = !H.agreed; H.draw(); }, notYet() { H.toast(NOT_YET); },
     newLook() { if (user()) H.run(look); }, newAsk() { H.open({ key: 'ask', draw: ask }); }, newCard() { H.open({ key: 'card', draw: card }); },
     newFill() { name = name.trim(); const t = nameBad(name); if (t) return H.toast(t); H.run(match); }, newWho(a) { H.run(async () => { await take(+a); await next(); }); },
     newFind() { found = null; H.open({ key: 'find', draw: find }); }, findBack() { H.open({ key: 'find', draw: find }); },
@@ -69,8 +74,8 @@ export function newPage(H: Host) {
     const u = user(), st = u && u.apply_status, h = H.P.env.h;
     return [v('newp', [
       st === 1 && v('state', [v('stt', '已申请，等家里人同意'), v('sts', '跟家里人说一声，让他们打开看看')]), st === 3 && v('state', [v('stt', '上次的申请没通过'), v('sts', '可以再找一次，或者让家里人发张邀请卡片')]),
-      v('first', [v('ffi', [v('ic i-find')]), v('fft', '查查家里有没有族谱')], u ? { a: 'newLook', y: 'first' } : { a: 'new.phone', b: 'phone', y: 'first' }),
-      v('under', '没有的话，从你开始建'), !u && terms(),
+      v('first' + (u || H.agreed ? '' : ' dim'), [v('ffi', [v('ic i-find')]), v('fft', '查查家里有没有族谱')], u ? { a: 'newLook', y: 'first' } : H.agreed ? { a: 'new.phone', b: 'phone', y: 'first' } : { a: 'notYet', y: 'first0' }),
+      v('under', '没有的话，从你开始建'), !u && terms(H),
     ], { s: `min-height:${Math.round(h * .62)}px` })];
   };
 }

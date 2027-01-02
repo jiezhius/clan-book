@@ -16,7 +16,8 @@ export async function me(c: Caller) {
     apply_status = a && a.status !== ApplyStatus.agreed ? a.status : null;
     books = await booksByPhone(pool, u.phone);
   }
-  return { user: { phone: u.phone, settings: u.settings ?? {}, apply_status, book_id_last: u.book_id_last }, books };
+  return { user: { phone: u.phone, settings: u.settings ?? {}, apply_status, book_id_last: u.book_id_last },
+    books: books.map(({ province_name, city_name, county_name, ...b }) => ({ ...b, native_place: { province_name, city_name, county_name } })) };
 }
 
 /** 3.2 注册 */

@@ -19,18 +19,23 @@ const QINGDAO = { province_code: '370000', province_name: '山东省', city_code
 const PUTIAN = { province_code: '350000', province_name: '福建省', city_code: '350300', city_name: '莆田市', county_code: '350304', county_name: '荔城区', town_code: null, town_name: null, village: null };
 const native = (p: object | null, pre = 'native') => p ? Object.fromEntries(Object.entries(p).map(([k, v]) => [`${pre}_${k}`, v])) : {};
 
-interface P { n: string; g: 1 | 2; b?: number; d?: number | true; f?: string; m?: string; of?: string; kind: number; gen: number; rank?: number; who?: string; admin?: 1; tel?: string; bio?: string; native?: object; live?: object }
+interface P { n: string; g: 1 | 2; b?: number; d?: number | true; f?: string; m?: string; of?: string; kind: number; gen: number; rank?: number; who?: string; admin?: 1; tel?: string; bio?: string; native?: object; live?: object; near?: number } // near：几天以后过生日，过世的是忌日
 const two = (n: number) => String(n).padStart(2, '0');
+/** 几天以后是几月几日，按农历或者公历：让动态里的生日、忌日卡片，哪天打开都有 */
+function soon(days: number, moon: boolean): { cal: number; md: string } {
+  const t = new Date(Date.now() + 288e5 + days * 864e5); if (!moon) return { cal: 1, md: `${two(t.getUTCMonth() + 1)}-${two(t.getUTCDate())}` };
+  const [m, d] = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }).format(t).split('/'); return { cal: /bis/.test(m) ? 3 : 2, md: `${two(parseInt(m))}-${two(+d)}` };
+}
 
 async function book(q: Pool, o: { surname: string; hall: string; words: string; start: number; place: object; by: string }, ps: P[], users: Record<string, number>) {
   const by = { created_by: users[o.by], updated_by: users[o.by] };
   const book_id = await insertWithNo(q, 'cb_book', 'book_id', 'uk_book', { surname: o.surname, hall_name: o.hall, gen_words: o.words, gen_words_start: o.start, ...native(o.place), ...by }), at: Record<string, number> = {};
   for (const [i, p] of ps.entries()) {
-    const old = !!p.b && p.b < 1965, u = p.who ? users[p.who] : null; // 老一辈都按农历记
+    const old = !!p.b && p.b < 1965, u = p.who ? users[p.who] : null, at1 = p.near === undefined ? null : soon(p.near, old); // 老一辈都按农历记
     at[p.n] = await insertWithNo(q, 'cb_book_person', 'person_id', 'uk_person', {
       book_id, name: p.n, gender: p.g, kind: p.kind, gen: p.gen, birth_rank: p.rank ?? 1, father_id: p.f ? at[p.f] : null, mother_id: p.m ? at[p.m] : null, spouse_id: p.of ? at[p.of] : null,
-      birth_cal: p.b ? old ? 2 : 1 : null, birth_date: p.b ? `${p.b}-${two(1 + i * 5 % 12)}-${two(1 + i * 11 % 28)}` : null, is_dead: p.d ? 1 : 0,
-      death_cal: p.d && p.d !== true ? 2 : null, death_date: p.d && p.d !== true ? `${p.d}-${two(1 + i * 7 % 12)}-${two(1 + i * 17 % 28)}` : null,
+      birth_cal: p.b ? at1 && !p.d ? at1.cal : old ? 2 : 1 : null, birth_date: p.b ? `${p.b}-${at1 && !p.d ? at1.md : `${two(1 + i * 5 % 12)}-${two(1 + i * 11 % 28)}`}` : null, is_dead: p.d ? 1 : 0,
+      death_cal: p.d && p.d !== true ? at1 ? at1.cal : 2 : null, death_date: p.d && p.d !== true ? `${p.d}-${at1 ? at1.md : `${two(1 + i * 7 % 12)}-${two(1 + i * 17 % 28)}`}` : null,
       phone: p.tel ?? null, bio: p.bio ?? null, user_id: u, status: u ? 2 : 1, is_admin: p.admin ?? 0, ...native(p.native ?? null), ...native(p.live ?? null, 'live'), ...by });
   }
   return { book_id, at };
@@ -40,7 +45,7 @@ const ZHANG: P[] = [
   { n: '张德厚', g: 1, b: 1902, d: 1971, kind: 1, gen: -3, bio: '1902 年生，世居张家庄，种地为生，农闲时推车贩布。识字不多，却坚持让三个孩子都进学堂。' },
   { n: '李淑贞', g: 2, b: 1905, d: 1980, kind: 2, gen: -3, of: '张德厚' },
   { n: '张永福', g: 1, b: 1928, d: 1999, kind: 1, gen: -2, f: '张德厚', m: '李淑贞', rank: 1, bio: '1928 年生，年轻时在青岛码头做工，1956 年回乡务农，带大了三个孩子。' },
-  { n: '陈桂芳', g: 2, b: 1930, d: 2008, kind: 2, gen: -2, of: '张永福' },
+  { n: '陈桂芳', g: 2, b: 1930, d: 2008, kind: 2, gen: -2, of: '张永福', near: 3 },
   { n: '张永禄', g: 1, b: 1932, d: 2010, kind: 1, gen: -2, f: '张德厚', m: '李淑贞', rank: 2 },
   { n: '刘玉兰', g: 2, b: 1935, kind: 2, gen: -2, of: '张永禄' },
   { n: '张秀英', g: 2, b: 1936, d: 2019, kind: 3, gen: -2, f: '张德厚', m: '李淑贞', rank: 3 },
@@ -48,7 +53,7 @@ const ZHANG: P[] = [
   { n: '张建国', g: 1, b: 1953, kind: 1, gen: -1, f: '张永福', m: '陈桂芳', rank: 1, tel: '13562871034' },
   { n: '孙美华', g: 2, b: 1955, kind: 2, gen: -1, of: '张建国' },
   { n: '张建军', g: 1, b: 1957, kind: 1, gen: -1, f: '张永福', m: '陈桂芳', rank: 2, who: 'o-jianjun', tel: '13905364471' },
-  { n: '王秀兰', g: 2, b: 1959, kind: 2, gen: -1, of: '张建军', tel: '13905368820' },
+  { n: '王秀兰', g: 2, b: 1959, kind: 2, gen: -1, of: '张建军', tel: '13905368820', near: 2 },
   { n: '张建芳', g: 2, b: 1961, kind: 3, gen: -1, f: '张永福', m: '陈桂芳', rank: 3 },
   { n: '周文涛', g: 1, b: 1960, kind: 4, gen: -1, of: '张建芳' },
   { n: '张建华', g: 1, b: 1958, kind: 1, gen: -1, f: '张永禄', m: '刘玉兰', rank: 1 },
@@ -63,7 +68,7 @@ const ZHANG: P[] = [
   { n: '韩梅', g: 2, b: 1989, kind: 5, gen: 0, of: '周晓东' },
   { n: '周晓雯', g: 2, b: 1992, kind: 5, gen: 0, f: '周文涛', m: '张建芳', rank: 2 },
   { n: '张宏宇', g: 1, b: 2005, kind: 1, gen: 1, f: '张志强', m: '林娜', rank: 1 },
-  { n: '张宏博', g: 1, b: 2013, kind: 1, gen: 1, f: '张志远', m: '许静', rank: 1 },
+  { n: '张宏博', g: 1, b: 2013, kind: 1, gen: 1, f: '张志远', m: '许静', rank: 1, near: 3 },
   { n: '张宏欣', g: 2, b: 2016, kind: 3, gen: 1, f: '张志远', m: '许静', rank: 2 },
   { n: '周子涵', g: 2, b: 2015, kind: 5, gen: 1, f: '周晓东', m: '韩梅', rank: 1 },
 ];
@@ -100,7 +105,7 @@ const TABLES = ['cb_user', 'cb_book', 'cb_book_person', 'cb_book_apply', 'cb_boo
 export const wipe = async (q: Pool) => { for (const t of TABLES) await run(q, `DELETE FROM ${t}`); };
 export async function seed(q: Pool) {
   await wipe(q); const users: Record<string, number> = {};
-  for (const [openid, place] of [['o-zhiyuan', LINQU], ['o-jianjun', LINQU], ['o-xujing', QINGDAO], ['o-xiaodong', null], ['o-chen', PUTIAN]] as const) users[openid] = await insertWithNo(q, 'cb_user', 'user_id', 'uk_user', { openid, phone: PEOPLE.find(p => p.openid === openid)!.phone, ...native(place) });
+  for (const [openid, place] of [['o-zhiyuan', LINQU], ['o-jianjun', LINQU], ['o-xujing', QINGDAO], ['o-xiaodong', null], ['o-chen', PUTIAN]] as const) users[openid] = await insertWithNo(q, 'cb_user', 'user_id', 'uk_user', { openid, phone: PEOPLE.find(p => p.openid === openid)!.phone, settings: { seen: ['guide', 'zoom'] }, ...native(place) }); // 引导都看过了，看引导的场景自己清掉
   const z = await book(q, { surname: '张', hall: '清河堂', words: '德永建志宏家传忠孝远', start: -3, place: LINQU, by: 'o-zhiyuan' }, ZHANG, users);
   const x = await book(q, { surname: '许', hall: '高阳堂', words: '文世国泰民安', start: -3, place: QINGDAO, by: 'o-xujing' }, XU, users);
   const c = await book(q, { surname: '陈', hall: '颍川堂', words: '启文守业承家德望远', start: 0, place: PUTIAN, by: 'o-chen' }, chen(), users);

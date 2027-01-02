@@ -15,9 +15,9 @@ export function pickPage(H: Host) {
   H.pickDay = q => { dq = q; D = { ...q.day }; if (!D.y && !D.m) D.y = String(q.year); H.open2({ key: 'day', draw: day }); };
 
   // ---------- 老几：兄弟姐妹占了的，灰的，不能选 ----------
-  let rq: PickRank;
-  const rank = (): Box => { const has = taken(rq.ks); return { title: '长幼顺序', sub: rq.ks.length ? '灰的已经有人了。中间可以空着，以后再补' : '男女一起排。前面的还没录，也直接选他真的老几', body: [v('ranks', Array.from({ length: TOP_RANK }, (_, i) => { const n = i + 1, q = has[n]; return v('rk' + (n === rq.now ? ' on' : q ? ' no' : ''), [v('rkn', rankName(n)), !!q && v('rkw', rq.nm(q))], { a: q ? 'rankNo:' + n : 'rankOk:' + n, y: 'r' + n }); }))], btns: [btn('取消', 'close2')] }; };
-  H.pickRank = q => { rq = q; H.open2({ key: 'rank', draw: rank }); };
+  let rq: PickRank, more = false; const SHOW = 10; // 先露两行；选过的、占了的在后面，就直接都露出来
+  const rank = (): Box => { const has = taken(rq.ks); return { title: '长幼顺序', sub: rq.ks.length ? '灰的已经有人了。中间可以空着，以后再补' : '男女一起排。前面的还没录，也直接选他真的老几', body: [v('ranks', Array.from({ length: more ? TOP_RANK : SHOW }, (_, i) => { const n = i + 1, q = has[n]; return v('rk' + (n === rq.now ? ' on' : q ? ' no' : ''), [v('rkn', rankName(n)), !!q && v('rkw', rq.nm(q))], { a: q ? 'rankNo:' + n : 'rankOk:' + n, y: 'r' + n }); })), v('rkmore', [v('', more ? '收起' : `老十一到${rankName(TOP_RANK)}`), v('ic ' + (more ? 'i-up' : 'i-dn'))], { a: 'rankMore', y: 'more' })], btns: [btn('取消', 'close2')] }; };
+  H.pickRank = q => { rq = q; more = q.now > SHOW || Object.keys(taken(q.ks)).some(n => +n > SHOW); H.open2({ key: 'rank', draw: rank }); };
 
   // ---------- 地址：四级滚着选，每一级都能停；村自己写 ----------
   let pq: PickPlace, A = ['', '', '', ''], vill: Record<string, string> = {};
@@ -35,7 +35,7 @@ export function pickPage(H: Host) {
   H.acts({
     cal(a) { D.l = a === '1'; Object.assign(D, dayFix(D)); H.over(); }, // 换历法不换算，数字留着：多半是选完才发现该用农历
     dayOk() { const t = dq.bad(D); if (t) return H.toast(t); dq.ok({ ...D }); H.close2(); },
-    rankOk(a) { rq.ok(+a); H.close2(); }, rankNo(a) { H.toast(`${rankName(+a)}是${rq.nm(taken(rq.ks)[+a])}`); },
+    rankMore() { more = !more; H.over(); }, rankOk(a) { rq.ok(+a); H.close2(); }, rankNo(a) { H.toast(`${rankName(+a)}是${rq.nm(taken(rq.ks)[+a])}`); },
     near(a) { from(pq.near[+a]); H.over(); }, noTown() { H.toast('先选好乡镇，再填村'); },
     placeOk() { const p = now(); if (pq.must && !(p && p.county_code)) return H.toast(p && p.city_code ? '再往右选到县' : '请至少选到县'); if (p && p.village && p.village.length > 512) return H.toast('村名太长了，最多 512 个字'); pq.ok(p); H.close2(); },
   });

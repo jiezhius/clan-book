@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 const want = process.argv[2], css = readFileSync('core/style.css', 'utf8'), ges = readFileSync('core/tree/gesture.cjs', 'utf8'), stop = t => { console.error('打包停下：' + t); process.exit(1); };
 
 // ---------- 查有没有超出清单 ----------
-const bare = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("[^"]*"\)/g, 'url()'), OK = new Set('position z-index left top right bottom width height min-height max-height margin margin-top margin-bottom margin-left margin-right padding padding-top padding-left padding-right padding-bottom display flex flex-direction flex-wrap align-items justify-content box-sizing overflow overflow-y background background-color background-image background-repeat background-position background-size border border-color border-bottom border-radius color opacity font-family font-size font-weight line-height letter-spacing text-align text-shadow white-space box-shadow transform transform-origin transition animation will-change outline user-select -webkit-user-select -webkit-mask-image mask-image'.split(' '));
+const bare = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("[^"]*"\)/g, 'url()'), OK = new Set('position z-index left top right bottom width height min-height max-height margin margin-top margin-bottom margin-left margin-right padding padding-top padding-left padding-right padding-bottom display flex flex-direction flex-wrap align-items justify-content box-sizing overflow overflow-y background background-color background-image background-repeat background-position background-size border border-color border-top border-left border-bottom border-radius color opacity font-family font-size font-weight line-height letter-spacing text-align text-shadow white-space box-shadow transform transform-origin transition animation will-change outline user-select -webkit-user-select -webkit-mask-image mask-image'.split(' '));
 for (const m of bare.replace(/@keyframes [^{]+\{(?:[^{}]+\{[^{}]*\})+\}/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   for (const s of m[1].split(',')) if (!/^\s*(\.[a-zA-Z][\w-]*)+(:first-child|:last-child)?(\s+(\.[a-zA-Z][\w-]*)+(:first-child|:last-child)?)*\s*$/.test(s)) stop(`样式里的「${s.trim()}」微信可能不认，只能用类名`);
   for (const d of m[2].split(';')) { const k = d.split(':')[0].trim(); if (k && !OK.has(k)) stop(`样式「${k}」没在手机上验过，验过再加进清单`); }
@@ -28,7 +28,7 @@ if (want !== 'web') {
   await build({ ...shared, entryPoints: ['adapters/wechat/page.ts'], outfile: `${D}/pages/index/index.js`, format: 'iife', define: { CLOUD: JSON.stringify(cloud) } });
   w('app.js', `App({ t0: Date.now(), onLaunch() { ${cloud ? `wx.cloud.init({ env: ${JSON.stringify(cloud)} });` : ''} } });\n`);
   w('app.json', { pages: ['pages/index/index'], window: { navigationStyle: 'custom', backgroundColor: '#ebe7dc', backgroundTextStyle: 'light' }, style: 'v2', lazyCodeLoading: 'requiredComponents' });
-  w('pages/index/index.json', { disableScroll: true, usingComponents: {} });
+  w('pages/index/index.json', { disableScroll: true, pageOrientation: 'portrait', usingComponents: {} });
   w('sitemap.json', { rules: [{ action: 'disallow', page: '*' }] });
   w('project.config.json', { appid: id, projectname: '大家族谱', compileType: 'miniprogram', libVersion: 'latest', setting: { es6: false, enhance: false, minified: false, postcss: true, urlCheck: true, ignoreUploadUnusedFiles: true }, packOptions: { ignore: [], include: [] } });
   w('pages/index/index.wxss', 'page{height:100%;background:#ebe7dc}\n' + css + '\n' + readFileSync('adapters/wechat/extra.css', 'utf8'));
@@ -41,10 +41,10 @@ if (want !== 'web') {
       + `<textarea wx:elif="{{n.k=='m'}}" ${at} value="{{n.v}}" placeholder="{{n.p}}" placeholder-style="color:#8b7f70" maxlength="-1" adjust-position="{{false}}" show-confirm-bar="{{false}}" disable-default-padding data-a="{{n.a}}" bindinput="input" bindfocus="focus" bindblur="blur" bindkeyboardheightchange="kb"/>`
       + `<scroll-view wx:elif="{{n.k=='s'}}" ${at} scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{n.to}}">${kids}</scroll-view>`
       + `<picker-view wx:elif="{{n.k=='w'}}" ${at} value="{{n.at}}" indicator-class="wsel" mask-class="wmask" immediate-change data-a="{{n.a}}" bindchange="wheel"><picker-view-column wx:for="{{n.cols}}" wx:for-item="col" wx:key="index"><view class="wi {{n.cols.length>3&&item.length>5?'long':''}}" wx:for="{{col}}" wx:key="index">{{item}}</view></picker-view-column></picker-view></template>`; };
-  w('pages/index/index.wxml', `<wxs module="g" src="./gesture.wxs"></wxs>\n${Array.from({ length: DEEP }, (_, i) => tpl(i)).join('\n')}
-<view class="app"><image class="bgi" src="/assets/bg-dawn.jpg" mode="aspectFill" style="width:{{w}}px;height:{{h}}px"/>
+  w('pages/index/index.wxml', `<page-meta page-orientation="{{turn}}"/><wxs module="g" src="./gesture.wxs"></wxs>\n${Array.from({ length: DEEP }, (_, i) => tpl(i)).join('\n')}
+<view class="app"><template wx:if="{{back}}" is="n0" data="{{n:back}}"/>
 <view class="stage">${[0, 1, 2].map(i => `<view class="bf" id="b${i}"><canvas type="2d" id="c${i}" style="display:block;width:{{cv[${i}].w}}px;height:{{cv[${i}].h}}px{{flat?';position:absolute;left:-9999px;top:0':''}}" bindrendererror="over"/><image wx:if="{{flat&&pic[${i}]}}" src="{{pic[${i}]}}" style="display:block;width:{{cv[${i}].w}}px;height:{{cv[${i}].h}}px" data-i="${i}" bindload="loaded" binderror="loaded"/></view>`).join('')}
-<view class="bandw" id="band"><template wx:if="{{band}}" is="n0" data="{{n:band}}"/></view>
+<template wx:if="{{edge}}" is="n0" data="{{n:edge}}"/><view class="bandw" id="band"><template wx:if="{{band}}" is="n0" data="{{n:band}}"/></view>
 <view class="touch" msg="{{msg}}" change:msg="{{g.msg}}" catchtouchstart="{{g.start}}" catchtouchmove="{{g.move}}" catchtouchend="{{g.end}}" catchtouchcancel="{{g.end}}"></view></view>
 <template wx:if="{{page}}" is="n0" data="{{n:page}}"/><template wx:if="{{over}}" is="n0" data="{{n:over}}"/><canvas type="2d" id="c3" style="position:absolute;left:-9999px;top:0;width:500px;height:400px"/></view>\n`);
   const wcc = '/Applications/wechatwebdevtools.app/Contents/Resources/app.asar.unpacked/node_modules/wcc-exec/wcc'; // 本机装了开发者工具，就用它的编译器查一遍，不用等模拟器报错

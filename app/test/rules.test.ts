@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Book, Gender, Person, Place, Tree } from '../core/rules/book';
 import { nameBad, namesake, orderBad, phoneBad, yearBad } from '../core/rules/check';
+import { deathText, nearDays, nearFests } from '../core/rules/days';
 import { callOf } from '../core/rules/kin';
 import { sayLog } from '../core/rules/log';
 import { dateText, Day, dayFix, dayFrom, dayHint, daySave, lunOf, noDay, solOf } from '../core/rules/lunar';
@@ -53,3 +54,13 @@ test('动态怎么写', () => { const say = (action: number, items: object[] = [
 test('地址', () => { assert.equal(provinces().length, 34); const c = cities('370000').find(x => x[1] === '潍坊市')!, x = counties(c[0]).find(x => x[1] === '临朐县')!; assert.ok(towns(c[0], x[0]).some(t => t[1] === '五井镇')); assert.equal(placeText(LINQU), '山东潍坊临朐县五井镇张家庄'); assert.equal(homeText(LINQU), '临朐县五井镇');
   for (const p of provinces()) for (const q of cities(p[0])) assert.match(q[0], /^\d{6}$/, p[1] + q[1]); const b = make('张志远'); assert.equal(placesNear(b, b.self, null).length, 1, '没人填过，就给族谱的籍贯'); });
 test('页面只传变了的那几处', () => { const a = tidy(v('p', [v('x', '一', { y: 'a' }), v('x', '二', { y: 'b' })])), c = tidy(v('p', [v('x', '一', { y: 'a' }), v('x', '三', { y: 'b' })])); assert.deepEqual(diff(a, c, 'page', {}), { 'page.x[1].t': '三' }); assert.deepEqual(diff(a, a, 'page', {}), {}); });
+test('快到的生日、忌日、节日', () => {
+  const b = make('张志远'), now = new Date(2027, 0, 2, 12), set = (n: string, o: Partial<Person>) => Object.assign(P(b, n), o), names = (k: 'birth' | 'death', t = now) => nearDays(b, k, t).map(r => `${r.p.name}${r.left}`).join();
+  set('王秀兰', { birth_cal: 2, birth_date: '1959-11-27' }); set('张宏博', { birth_date: '2013-01-05' }); set('张宏欣', { birth_date: '2016-01-06' }); set('张志远', { birth_date: '1985-01-03' }); set('张建国', { birth_date: '1953-01-03' });
+  assert.equal(names('birth'), '王秀兰2,张宏博3', '提前 3 天；自己的、不在「我家」的不列'); set('陈桂芳', { death_cal: 2, death_date: '2008-11-26', birth_date: '1930-01-03' });
+  assert.equal(names('death'), '陈桂芳1'); assert.equal(deathText(nearDays(b, 'death', now)[0]), '农历冬月廿六（1 月 3 日）'); assert.ok(!names('birth').includes('陈桂芳'), '过世的不提醒生日');
+  set('张德厚', { death_cal: 1, death_date: '2027-01-02' }); assert.ok(!names('death').includes('张德厚'), '刚过世的那天不算忌日');
+  set('张宏博', { birth_cal: 2, birth_date: '2013-12-30' }); assert.ok(names('birth', new Date(2027, 1, 4, 12)).includes('张宏博1'), '腊月三十，那年只有廿九，按最后一天');
+  set('张宏博', { birth_cal: 3, birth_date: '2012-04-10' }); assert.ok(names('birth', new Date(2027, 4, 15, 12)).includes('张宏博0'), '没有这个闰月，按平常那个月');
+  const fest = (m: number, d: number) => nearFests(new Date(2027, m - 1, d, 12)).map(r => r.t + r.left).join(); assert.equal(fest(1, 2), ''); assert.equal(fest(1, 20), '春节17'); assert.equal(fest(2, 6), '春节0,元宵节14'); assert.equal(fest(3, 20), '清明节16');
+});

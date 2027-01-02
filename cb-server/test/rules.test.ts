@@ -11,7 +11,7 @@ test('3.1、3.2：没注册、注册、手机号注册过、家里录过手机�
   const u = await newUser('13700000001'); assert.deepEqual((await u.get('user/me')).data, { user: { phone: '13700000001', settings: {}, apply_status: null, book_id_last: null }, books: [] });
   assert.equal((await as('x2').post('user/register', { code: 'fake:13700000001' })).code, 1010); assert.equal((await as('x2').post('user/register', { code: '乱写的' })).code, 5000); ok(await u.post('user/register', { code: 'fake:13700000001' }));
   const b = await newBook(), x = await b.must(1, b.me, '张建军', { gen: -1, phone: '13700000002' }); await b.must(2, x, '王秀兰', { gender: 2, kind: 2, gen: -1, spouse_id: x, phone: '13700000002' }); await b.must(4, b.me, '张宏博', { gen: 1, father_id: b.me, phone: '13700000003', is_dead: 1 });
-  const dad = await newUser('13700000002'), r = (await dad.get('user/me')).data; assert.equal(r.books.length, 1); assert.deepEqual([r.books[0].person_status, r.books[0].person_count, r.books[0].surname], [1, 4, '张']);
+  const dad = await newUser('13700000002'), r = (await dad.get('user/me')).data; assert.equal(r.books.length, 1); assert.deepEqual([r.books[0].person_status, r.books[0].person_count, r.books[0].surname], [1, 4, '张']); assert.deepEqual(Object.keys(r.books[0].native_place), ['province_name', 'city_name', 'county_name'], '还没认领的人，籍贯只给到县');
   assert.equal((await (await newUser('13700000003')).get('user/me')).data.books.length, 0, '过世的不算');
 });
 test('3.3：只改传了的，传 null 恢复默认', async () => {
