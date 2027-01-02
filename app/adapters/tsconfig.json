@@ -1,1 +1,1 @@
-{ "extends": "../tsconfig.json", "compilerOptions": { "lib": ["ES2020", "DOM", "DOM.Iterable"] }, "include": ["."] }
+{ "extends": "../tsconfig.json", "compilerOptions": { "lib": ["ES2020", "DOM", "DOM.Iterable"] }, "include": [".", "../core/types.d.ts"] }

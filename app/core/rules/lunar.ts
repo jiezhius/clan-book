@@ -44,6 +44,10 @@ export function dayFix(o: Day): Day {
   const r = { ...o }; if (!dayOpts.m(r).some(x => x[0] === r.m)) r.m = String(mOf(r) || '');
   r.d = r.m ? String(Math.min(+r.d || 1, dayOpts.d(r).length)) : ''; return r;
 }
+/** 存的写法：历法 1 公历、2 农历、3 农历闰月；日期不知道的部分写 0。什么都没填是空 */
+export const daySave = (o: Day): { cal: number; date: string } | null => { const z = (v: number, n: number) => String(v).padStart(n, '0'); return o.y || o.m ? { cal: o.l ? leapOf(o) ? 3 : 2 : 1, date: `${z(+o.y, 4)}-${z(mOf(o), 2)}-${z(o.m ? +o.d : 0, 2)}` } : null; };
+export const dayFrom = (cal: number | null, date: string | null): Day => { if (!date) return noDay(); const [y, m, d] = date.split('-').map(Number); return { y: y ? String(y) : '', m: m ? m + (cal === 3 ? 'r' : '') : '', d: d ? String(d) : '', l: cal !== 1 }; };
+export const dateText = (cal: number | null, date: string | null) => dayText(dayFrom(cal, date));
 /** 控件最下面那行字 */
 export function dayHint(o: Day): string {
   const t = dateOf(o); if (t && o.l) return `就是公历 ${t.getFullYear()} 年 ${t.getMonth() + 1} 月 ${t.getDate()} 日`;

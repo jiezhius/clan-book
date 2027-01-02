@@ -1,0 +1,24 @@
+{
+  "name": "cb-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "CB_ENV=local node db/dev.ts && CB_ENV=local node --watch src/main.ts",
+    "start": "node src/main.ts",
+    "check": "tsc --noEmit",
+    "test": "CB_ENV=local DB_NAME=clan_book_test node db/dev.ts --reset --no-seed && CB_ENV=local DB_NAME=clan_book_test node --test 'test/*.test.ts'",
+    "db:reset": "CB_ENV=local node db/dev.ts --reset"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "fastify": "^5.12.10",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

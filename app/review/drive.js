@@ -1,10 +1,37 @@
-// 自己测用：假装手指拖、双指缩放。window.D
-window.D = (() => {
-  const wait = ms => new Promise(r => setTimeout(r, ms)), raf = () => new Promise(r => requestAnimationFrame(r)), T = () => document.querySelector('#ph .touch');
-  const ev = (k, id, x, y) => { const e = T(), r = document.querySelector('#ph .app').getBoundingClientRect(), z = r.width / A.T.P.env.w; e.dispatchEvent(new PointerEvent(k, { pointerId: id, clientX: r.left + x * z, clientY: r.top + y * z, bubbles: true, pointerType: 'touch' })); };
-  const blank = () => { const S = [...document.querySelectorAll('#ph .bf')].map(e => +getComputedStyle(e).opacity); return S; };
-  return { wait, raf, ev, blank,
-    async drag(x0, y0, x1, y1, n = 20) { ev('pointerdown', 1, x0, y0); for (let i = 1; i <= n; i++) { await raf(); ev('pointermove', 1, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); } ev('pointerup', 1, x1, y1); },
-    async pinch(cx, cy, a, b, n = 24) { ev('pointerdown', 1, cx - a, cy); ev('pointerdown', 2, cx + a, cy); for (let i = 1; i <= n; i++) { await raf(); const d = a + (b - a) * i / n; ev('pointermove', 1, cx - d, cy); ev('pointermove', 2, cx + d, cy); } ev('pointerup', 2, cx + b, cy); ev('pointerup', 1, cx - b, cy); },
-    tap(x, y) { ev('pointerdown', 1, x, y); ev('pointerup', 1, x, y); } };
-})();
+// 像人一样用手机：只点页面上真有的键。验收页的场景、自动检查都用它
+const API = 'http://localhost:8787', wait = ms => new Promise(r => setTimeout(r, ms));
+const until = async (f, say, ms = 6000) => { for (const end = Date.now() + ms; ;) { const r = f(); if (r) return r; if (Date.now() > end) throw Error(typeof say === 'function' ? say() : say); await wait(30); } };
+const dev = (p, m = 'GET') => fetch(API + p, { method: m }).then(r => r.json()).then(r => r.data);
+let size = [390, 844, 47, 34], offline = false, lastCard = null;
+const hooks = { sent() {}, open() {} };
+const LOGS = [], snap = (a, t, n = 260) => LOGS.push(t + ' ▸ ' + a.text.slice(0, n) + (a.toast ? ' ｜toast:' + a.toast : '')); // 自己测用：go(async a => …)，把每一步看到的字记下来
+const go = async f => { LOGS.length = 0; try { await f(ONE, TWO); } catch (e) { LOGS.push('停：' + e.message); } return LOGS; };
+addEventListener('error', e => LOGS.push('报错：' + e.message)); addEventListener('unhandledrejection', e => LOGS.push('报错：' + (e.reason && e.reason.message || e.reason)));
+class Phone {
+  constructor(slot) { this.slot = slot; slot.innerHTML = '<div class="cap0"><select></select><span class="say"></span></div><div class="ph"></div>'; this.el = slot.querySelector('.ph'); }
+  /** 换成某个人的手机，从头打开。q：点的是哪张卡片；splash：留着启动页不跳过 */
+  async open(who, q, o = {}) {
+    if (this.A) this.A.stop(); this.who = who; const [w, h, top, bottom] = size, p = PEOPLE.find(p => p.openid === who), ph = this.el; this.slot.style.display = '';
+    ph.style.cssText = `width:${w}px;height:${h}px;zoom:${Math.min(1, (innerHeight - 92) / h, (innerWidth - 400 - (TWO && this === TWO || TWO && TWO.A ? 24 : 0)) / (TWO && (this === TWO || TWO.A) ? 2 : 1) / (w + 18))}`;
+    this.A = ClanBook.mount(ph, { env: { w, h, top, nav: 44, bottom }, dir: '../dist/web/assets/', api: API, who, phone: p.phone, q, fakeKeyboard: Math.round(h * .38), offline: () => offline, slow: o.slow, sent: c => { lastCard = c; hooks.sent(c); } });
+    if (this === TWO) ONE.el.style.zoom = ph.style.zoom; // 两台手机一样大
+    const c = document.createElement('div'); c.className = 'cap'; c.style.top = top + 6 + 'px'; c.innerHTML = '<span>···</span><span>◎</span>'; ph.append(c); hooks.open(this);
+    if (o.splash) return; this.A.tap('splash'); await until(() => !this.A.at.splash, `${p.name}打开后，一直停在启动页`, 9000); await wait(60);
+  }
+  $(s) { return this.el.querySelector(s); } all(s) { return [...this.el.querySelectorAll(s)]; }
+  /** 现在最上面那一层：微信的弹窗、叠着的滚轮、弹框、页面 */
+  get layer() { return this.$('.wxm') || this.$('.sheet.two:not(.off)') || this.$('.sheet:not(.off):not(.two)') || this.$('.app'); }
+  get text() { return this.layer.textContent; } get toast() { return (this.$('.toast') || {}).textContent || ''; } get title() { return (this.layer.querySelector('.big,.wname') || {}).textContent || ''; }
+  key(s) { const l = [...this.layer.querySelectorAll('[data-a],.wxb')]; return l.find(e => e.dataset.a === s) || l.find(e => (e.dataset.a || '').startsWith(s + ':')) || l.find(e => e.textContent === s) || l.find(e => e.textContent.startsWith(s)) || l.find(e => e.textContent.includes(s) && e.dataset.a !== 'no'); }
+  async tap(s) { const e = await until(() => !this.A.at.busy && this.key(s), () => `页面上没有「${s}」这个键，现在是：${this.text.slice(0, 80)}`); e.click(); await wait(40); }
+  async shut() { this.A.tap('close'); await wait(260); } // 点弹框外面
+  async see(s, ms) { await until(() => this.text.includes(s) || this.toast.includes(s), () => `没看到「${s}」，现在是：${this.text.slice(0, 120)}｜${this.toast}`, ms); }
+  async type(id, s) { const e = await until(() => this.layer.querySelector(`#f-${id} input,#f-${id} textarea`), () => `没有「${id}」这个输入框，现在是：${this.text.slice(0, 80)}`); e.focus(); e.value = s; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); await wait(90); }
+  /** 点树上的 ＋：dir 是上下左右，next 是往哪两个人中间加 */
+  async plus(dir, name) { const T = this.A.T, p = this.A.b.people.find(p => p.name === name), q = T.L.plus.find(q => q.dir === dir && q.id === (p || {}).person_id); if (!q) throw Error(`${name}的${dir}边没有 ＋`); T.on1({ t: 'tap', x: q.x * T.cam.s + T.cam.tx, y: q.y * T.cam.s + T.cam.ty, ...T.cam }); await until(() => this.$('.sheet:not(.off)'), '点了 ＋ 没出表单'); await wait(60); }
+  async card(name) { const p = this.A.b.people.find(p => p.name === name); if (!p) throw Error('树上没有' + name); this.A.H.show(p.person_id); await this.see(name); await wait(250); }
+  /** 滚轮转到某一项，从左往右一列列转 */
+  async roll(...ts) { for (let i = 0; i < ts.length; i++) { const cs = [...this.layer.querySelectorAll('.wcol')], at = cs.map(c => Math.round(c.scrollTop / 42)), k = [...cs[i].children].findIndex(e => e.textContent === ts[i] || e.textContent.startsWith(ts[i])); if (k < 0) throw Error(`滚轮上没有「${ts[i]}」`); at[i] = k; this.A.wheel(this.A.at.two || 'day', at); await wait(40); } }
+  get kb() { return this.$('.fakekb'); } focus(id) { const e = this.layer.querySelector(`#f-${id} input,#f-${id} textarea`); e.focus(); if (!document.hasFocus()) e.dispatchEvent(new Event('focus')); } // 窗口不在最前面时，浏览器不发这个事件
+  person(name) { return this.A.b.people.find(p => p.name === name); }
+}

@@ -12,15 +12,15 @@ const save = (name, svg, z) => { const f = `${OUT}/${name}`; writeFileSync(f, ne
 mkdirSync(OUT, { recursive: true });
 save('avatars.png', body(W, H, (p, a, i) => `<clipPath id="c${i}"><path d="M1,${H}V9a8,8 0 0,1 8,-8H${W - 9}a8,8 0 0,1 8,8V${H}Z"/></clipPath><g clip-path="url(#c${i})"><g${old(p)}><rect width="${W}" height="${H}" fill="${bg(a)}"/><g transform="translate(5 -1) scale(1.55)">${bare(a)}</g></g></g>`), Z);
 save('avatars-dot.png', body(D, D, (p, a, i) => `<clipPath id="d${i}"><circle cx="22" cy="22" r="22"/></clipPath><g clip-path="url(#d${i})"><g transform="scale(1.1)"${old(p)}>${a}</g></g><circle cx="22" cy="22" r="21.6" fill="none" stroke="rgb(70,50,30)" stroke-opacity=".18"/>`), DZ);
-for (const f of ['mark-yes.png', 'mark-no.png', 'mark-hall0.png', 'bg-dawn.jpg']) copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
+for (const f of ['mark-yes.png', 'mark-no.png', 'mark-hall0.png', 'bg-dawn.jpg', 'splash.jpg']) copyFileSync(`${SRC}/${f}`, `${OUT}/${f}`);
 writeFileSync('core/tree/atlas.ts', `// tools/bake.mjs 生成，别手改。默认头像在大图里的第几格
-import type { Person } from '../rules/book';
-export const ATLAS = { w: ${W * Z}, h: ${H * Z}, dot: ${D * DZ} };
+import { Book, Person, thisYear } from '../rules/book';
+export const ATLAS = { w: ${W * Z}, h: ${H * Z}, dot: ${D * DZ}, cols: ${COL}, rows: ${rows} };
 const N = ${N}, COL = ${COL}, KIND: Record<string, number> = ${JSON.stringify(Object.fromEntries(['m', 'f'].flatMap(g => KINDS.map(([k], i) => [k, i]).filter(x => x[0] === g).map(([, i], j) => [g + j, i]))))}, DEAD: Record<string, number> = ${JSON.stringify(Object.fromEntries(KINDS.map(([g, age], i) => [i, age]).filter(x => x[1] >= 18).map(([i], j) => [i, KINDS.length + j])))};
-export function picOf(p: Person): [number, number] {
-  const born = p.b || 1970, age = (typeof p.d === 'number' ? p.d : ${NOW}) - born, f = p.g === 'f', past = born < 1935;
-  const c = age < 15 && !past ? 0 : past ? (f ? 4 : 3) : age >= 60 ? (f ? 3 : 2) : f && age >= 38 ? 2 : 1, k = KIND[(f ? 'f' : 'm') + (f || c < 2 ? c : c === 2 ? 2 : 3)];
-  let h = 7; for (let i = 0; i < p.id.length; i++) h = (h * 31 + p.id.charCodeAt(i)) >>> 0;
-  const n = (p.d ? DEAD[k] ?? k : k) * N + (h >>> 2) % N; return [n % COL, Math.floor(n / COL)];
+export function picOf(b: Book, p: Person): [number, number] {
+  const born = b.about(p), age = (b.died(p) || thisYear()) - born, f = p.gender === 2, past = born < 1935;
+  const c = age < 15 && !past ? 0 : past ? (f ? 4 : 3) : age >= 60 ? (f ? 3 : 2) : f && age >= 38 ? 2 : 1, k = KIND[(f ? 'f' : 'm') + (f || c < 2 ? c : c === 2 ? 2 : 3)], id = String(p.person_id);
+  let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  const n = (p.is_dead ? DEAD[k] ?? k : k) * N + (h >>> 2) % N; return [n % COL, Math.floor(n / COL)];
 }
 `);

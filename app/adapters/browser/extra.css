@@ -2,5 +2,12 @@
 .wh{position:relative;display:flex}.wbar{position:absolute;left:18px;right:18px;top:84px;height:42px;border-radius:10px;background:rgba(163,58,44,.09)}
 .wcol{position:relative;flex:1;height:210px;box-sizing:border-box;padding:84px 0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
 .wcol::-webkit-scrollbar{display:none}.wcol .wi{scroll-snap-align:center}
-.fakekb{position:fixed;left:0;right:0;bottom:0;background:#cfd2d8 repeating-linear-gradient(#cfd2d8 0 8px,#fff 8px 46px,#cfd2d8 46px 54px)}
+.fakekb{position:fixed;z-index:8;left:0;right:0;bottom:0;background:#cfd2d8 repeating-linear-gradient(#cfd2d8 0 8px,#fff 8px 46px,#cfd2d8 46px 54px)}
 .inp:focus{border-color:#a33a2c}.inp::placeholder{color:#8b7f70}[data-a]{cursor:pointer}.sheet,.toast{cursor:default}
+.wh4 .wbar{top:42px;left:0;right:0}.wh4 .wcol{height:126px;padding:42px 0}
+textarea{resize:none}.area:focus{border-color:#a33a2c}.area::placeholder{color:#8b7f70}.scroll,.body{scrollbar-width:none}.scroll::-webkit-scrollbar,.body::-webkit-scrollbar{display:none}
+/* 仿微信自己的弹窗 */
+.wxm{position:absolute;z-index:9;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:flex;align-items:flex-end}
+.wxd{width:100%;box-sizing:border-box;padding:24px 24px 30px;border-radius:14px 14px 0 0;background:#fff;color:#111;text-align:center}.wxt{margin-bottom:14px;font-size:17px;font-weight:600}.wxs{font-size:15px;line-height:24px;color:#555}
+.wxk{display:flex;justify-content:center;margin-top:22px}.wxb{width:120px;height:42px;line-height:42px;margin:0 8px;border-radius:8px;background:#f2f2f2;font-size:16px;font-weight:600;cursor:pointer}.wxb.ok{background:#07c160;color:#fff}
+.wxf{width:72px;height:72px;border-radius:8px}.wxc{width:200px;height:160px;border-radius:6px;object-fit:cover}

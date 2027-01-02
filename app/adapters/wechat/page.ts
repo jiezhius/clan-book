@@ -1,8 +1,7 @@
 // 微信适配：核心说的「放一行字、一个按钮」交给 index.wxml 里的模板摆；手势在 gesture.wxs 里跑
 import { App, diff, Env, N, Part, Platform, tidy } from '../../core/platform';
 import { start } from '../../core/app';
-import { sample } from '../../core/sample';
-declare const wx: any, Page: any, getApp: any;
+declare const wx: any, Page: any, getApp: any, CLOUD: string; // CLOUD：云环境编号，打包时放进来
 
 function env(): Env {
   const w = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync(), m = wx.getMenuButtonBoundingClientRect(), d = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync(), a = wx.getAppBaseInfo ? wx.getAppBaseInfo() : d, top = w.statusBarHeight || 20;
@@ -12,7 +11,8 @@ function env(): Env {
 const full = (n: N): N => { if (n.k === 'i' && n.src && !/^(\/|\w+:)/.test(n.src)) n.src = '/assets/' + n.src; (n.x || []).forEach(full); return n; };
 Page({
   data: { msg: { l: [] }, cv: [{ w: 1, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 1 }], flat: false, pic: ['', '', ''], page: null, over: null, band: null, w: 0, h: 0 },
-  onLoad(this: any) {
+  onLoad(this: any, q: Record<string, string>) { // 点卡片进来的，网址上带着哪本、谁发的
+    for (const k in q) try { q[k] = decodeURIComponent(q[k]); } catch { /* 本来就没转过 */ }
     const self = this, E = env(), last: Record<string, N | null> = { page: null, over: null, band: null }; let pend: Record<string, any> | null = null, after: (() => void)[] = [], app: App;
     // 同一时刻的几处改动合成一次传：传得太勤会卡
     const put = (o: Record<string, any>, ok?: () => void) => { if (ok) after.push(ok); if (pend) { Object.assign(pend, o); return; } pend = o; Promise.resolve().then(() => { const d = pend!, f = after; pend = null; after = []; self.setData(d, () => f.forEach(g => g())); }); };
@@ -31,13 +31,20 @@ Page({
         if (self.data.flat) return wx.canvasToTempFilePath({ canvas: c, x: 0, y: 0, width: c.width, height: c.height, destWidth: c.width, destHeight: c.height, fileType: 'png', success: (r: any) => { const was = old[i]; old[i] = r.tempFilePath; self.wait[i] = () => { self.wait[i] = null; ok(); if (was) wx.getFileSystemManager().unlink({ filePath: was, fail() {} }); }; put({ [`pic[${i}]`]: r.tempFilePath }); }, fail: ok });
         if (c.requestAnimationFrame) c.requestAnimationFrame(() => c.requestAnimationFrame(ok)); else setTimeout(ok, 34); },
       image(src, ok) { if (pics[src]) return ok(pics[src]); node(1, q => { const m = q.c.createImage(); m.onload = () => { pics[src] = m; ok(m); }; m.onerror = () => ok(null); m.src = /^\w+:/.test(src) ? src : '/assets/' + src; }); },
-      photo(ok, no) { wx.chooseMedia({ count: 1, mediaType: ['image'], sizeType: ['compressed'], success: (r: any) => ok(r.tempFiles[0].tempFilePath), fail: (e: any) => { if (!/cancel/.test(e.errMsg)) no('这个试验号还选不了照片，先不管它'); } }); },
-      copy(t, ok) { wx.setClipboardData({ data: t, success: ok }); },
+      sketch(w, h, draw, ok) { wx.createSelectorQuery().select('#c3').fields({ node: true }).exec((r: any) => { const c = r[0].node; c.width = w; c.height = h; draw(c.getContext('2d')); wx.canvasToTempFilePath({ canvas: c, x: 0, y: 0, width: w, height: h, destWidth: w, destHeight: h, fileType: 'png', success: (z: any) => ok(z.tempFilePath) }); }); },
+      upload(_, __, no) { no('头像要等云环境开好才能传'); }, // 第二块「图四」再做
+      request(method, path, data, ok, no) { if (!CLOUD) return no(); const get = method === 'GET', qs = get ? Object.entries(data).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : '';
+        wx.cloud.callContainer({ config: { env: CLOUD }, path: path + (qs && '?' + qs), method, header: { 'X-WX-SERVICE': 'cb-server', 'x-client': 'wechat' }, data: get ? undefined : data, success: (r: any) => ok(r.data), fail: no }); },
+      load: k => String(wx.getStorageSync(k) || ''), save: (k, t) => wx.setStorage({ key: k, data: t }), call: t => wx.makePhoneCall({ phoneNumber: t, fail() {} }),
       later: (f, ms) => setTimeout(f, ms), cancel: id => clearTimeout(id),
     };
-    this.setData({ w: E.w, h: E.h, flat: /devtools/.test(E.name) }); this.go = () => { app = this.app = start(P, sample(), { trial: true }); };
+    this.setData({ w: E.w, h: E.h, flat: /devtools/.test(E.name) }); this.go = () => { app = this.app = start(P, q); };
   },
   onReady(this: any) { this.go(); },
+  onShow(this: any) { if (this.app) this.app.wake(); }, // 从别处切回来；点卡片进来的，微信会重新开这一页，走 onLoad
+  onShareAppMessage(this: any, e: any) { const c = this.app.card(); if (e.from === 'button') this.app.got(e.target.dataset.a, ''); return { title: c.title, imageUrl: /^(\/|\w+:)/.test(c.image) ? c.image : '/assets/' + c.image, path: '/pages/index/index?' + Object.keys(c.query).map(k => `${k}=${encodeURIComponent(c.query[k])}`).join('&') }; },
+  phone(this: any, e: any) { if (e.detail.code) this.app.got(e.currentTarget.dataset.a, e.detail.code); }, // 没点允许的，没有凭证，什么都不做
+  avatar(this: any, e: any) { if (e.detail.avatarUrl) this.app.got(e.currentTarget.dataset.a, e.detail.avatarUrl); },
   // 这台手机的画布盖不住：换成图片，重画一遍
   over(this: any) { if (this.data.flat) return; this.setData({ flat: true }); if (this.app) this.app.resize(); },
   loaded(this: any, e: any) { const f = this.wait[e.currentTarget.dataset.i]; if (f) f(); },
@@ -45,8 +52,8 @@ Page({
   tree(this: any, m: any) { this.app && this.app.tree(m); },
   tap(this: any, e: any) { this.app.tap(e.currentTarget.dataset.a); },
   // 用户打的字，微信那边自己留着；这里只记一份，免得下次比对时又传回去
-  input(this: any, e: any) { const a = e.currentTarget.dataset.a, find = (n: N | null | undefined): N | undefined => { if (!n) return; if (n.k === 'n' && n.a === a) return n; for (const q of n.x || []) { const r = find(q); if (r) return r; } }; const n = find(this.last.over); if (n) n.v = e.detail.value; this.app.input(a, e.detail.value); },
-  focus(this: any, e: any) { this.app.focus(e.currentTarget.dataset.a); }, blur(this: any, e: any) { this.app.blur(e.currentTarget.dataset.a); },
+  input(this: any, e: any) { const a = e.currentTarget.dataset.a, find = (n: N | null | undefined): N | undefined => { if (!n) return; if ((n.k === 'n' || n.k === 'm') && n.a === a) return n; for (const q of n.x || []) { const r = find(q); if (r) return r; } }; const n = find(this.last.over) || find(this.last.page); if (n) n.v = e.detail.value; this.app.input(a, e.detail.value); },
+  focus(this: any, e: any) { this.app.focus(e.currentTarget.dataset.a); }, blur(this: any) { this.app.blur(); },
   kb(this: any, e: any) { this.app.keyboard(e.detail.height || 0); },
   wheel(this: any, e: any) { const find = (n: N | null | undefined): N | undefined => { if (!n) return; if (n.k === 'w') return n; for (const q of n.x || []) { const r = find(q); if (r) return r; } }, n = find(this.last.over); if (n) n.at = e.detail.value; this.app.wheel(e.currentTarget.dataset.a, e.detail.value); },
   nop() {},

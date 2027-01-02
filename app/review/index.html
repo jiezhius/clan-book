@@ -2,24 +2,16 @@
 <link rel="stylesheet" href="../dist/web/app.css">
 <style>
 body{margin:0;background:#ded9cf;font-family:"Microsoft YaHei",-apple-system,"PingFang SC",sans-serif;color:#2a2420}
-main{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px}
-aside{width:330px;height:calc(100vh - 48px);overflow:auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;color:#a33a2c;margin:20px 0 8px}aside>p{margin:0;font-size:14px;line-height:1.7;color:#5c5346}
-.it{display:block;box-sizing:border-box;width:100%;text-align:left;font:inherit;padding:11px 13px;margin-bottom:8px;border:0;border-radius:10px;background:#fff}button.it{cursor:pointer}button.it:hover{background:#fffaf1}.it b{display:block;font-size:15px}.it span{display:block;margin-top:3px;font-size:13.5px;line-height:1.55;color:#5c5346}
-.bar{display:flex;gap:8px;margin:12px 0}.bar button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid #cfc4b0;border-radius:8px;background:#fff;cursor:pointer}.bar .on{background:#a33a2c;border-color:#a33a2c;color:#fff}
-.ph{position:relative;flex:none;overflow:hidden;border:8px solid #1c1c1c;border-radius:34px;box-sizing:content-box;transform:translateZ(0)}
-.cap{position:absolute;right:8px;width:87px;height:32px;box-sizing:border-box;border:1px solid rgba(52,44,34,.2);border-radius:16px;background:rgba(255,253,248,.4);display:flex;align-items:center;justify-content:space-around;font-size:14px;color:#574f43;pointer-events:none;z-index:9}
+main{display:flex;gap:22px;justify-content:center;align-items:flex-start;padding:20px}
+aside{width:340px;flex:none;height:calc(100vh - 40px);overflow:auto}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;color:#a33a2c;margin:22px 0 8px}aside p{margin:0;font-size:14px;line-height:1.7;color:#5c5346}
+.it{display:block;box-sizing:border-box;width:100%;text-align:left;font:inherit;padding:11px 13px;margin-bottom:8px;border:0;border-radius:10px;background:#fff;color:inherit}button.it{cursor:pointer}button.it:hover{background:#fffaf1}.it.on{box-shadow:inset 0 0 0 2px #a33a2c}.it b{display:block;font-size:15px}.it span{display:block;margin-top:3px;font-size:13.5px;line-height:1.55;color:#5c5346}
+.ctl{position:sticky;top:0;z-index:1;padding:8px 0 10px;background:#ded9cf;border-bottom:1px solid #cfc4b0}.ctl .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.ctl button,.ctl select{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid #cfc4b0;border-radius:8px;background:#fff;color:inherit;cursor:pointer}.ctl .on{background:#a33a2c;border-color:#a33a2c;color:#fff}
+#card{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff8e6;font-size:13.5px;line-height:1.6}#card.on{display:block}
+.slot{flex:none}.slot .cap0{display:flex;gap:8px;align-items:center;height:34px;font-size:14px}.slot select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid #cfc4b0;border-radius:8px;background:#fff}.slot .say{color:#5c5346;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph{position:relative;overflow:hidden;border:8px solid #1c1c1c;border-radius:34px;box-sizing:content-box;transform:translateZ(0)}
+.cap{position:absolute;right:8px;width:87px;height:32px;box-sizing:border-box;border:1px solid rgba(52,44,34,.2);border-radius:16px;background:rgba(255,253,248,.4);display:flex;align-items:center;justify-content:space-around;font-size:14px;color:#574f43;pointer-events:none;z-index:5}
 </style>
-<main><aside><h1>大家族谱 · 验收页</h1><p>26.12.27 第一步：250 人的族谱图和「添加家人」。右边跟小程序用的是同一份代码。小程序在微信模拟器里已经跑通，手机上还没试。</p>
-<div class="bar" id="size"><button data-s="390,844,47,34" class="on">长屏手机</button><button data-s="375,667,20,0">短屏手机</button><button data-s="320,568,20,0">最小的手机</button></div>
-<div id="list"></div>
-<h2>我自己查出来的，已经改好</h2>
-<div class="it"><b>拖动时重画太勤</b><span>慢慢拖一趟要重画 70 多次，改成往手指方向多画一截，现在 4 次。</span></div>
-<div class="it"><b>微信里树盖住了弹框</b><span>模拟器里画布永远在最上面。官方说手机上没有这个限制，但个别手机会失灵，所以加了后路：盖不住时自动换成图片显示。</span></div>
-<div class="it"><b>微信里标题栏后面透出「二世、三世」</b><span>标题栏的背景图路径不对，没加载出来，已改。</span></div>
-<div class="it"><b>微信滚轮底色发白</b><span>改成跟卡片一个底色，选中那条跟这里一样是浅红。</span></div>
-<div class="it"><b>手势代码微信不认</b><span>有几种写法微信编译不过，已改；以后打包时自动查，不等到打开才发现。</span></div>
-<h2>这一版还没做</h2>
-<div class="it"><span>亲戚、女儿的孩子、给「待补」的人补名字、编辑和删除、吊线图、底部标签栏、显示设置。<br>默认头像换成了 96 张备好的图，同一个人的脸跟 demo 里不一定一样。</span></div>
-<h2>要等手机上才知道</h2>
-<div class="it"><span>拖动流不流畅、真键盘弹起来挡不挡、照片选不选得了、树的画面在老手机上正不正常。模拟器的数不作准。</span></div></aside><div class="ph" id="ph"></div></main>
-<script src="../dist/web/app.js"></script><script src="scenes.js"></script><script src="drive.js"></script><script src="check.js"></script></html>
+<main><aside><h1>大家族谱 · 验收页</h1><p>27.1.2 第一块：核心流程。右边连的是本机真的后端和数据库，点哪一条，数据先恢复成一开始的样子，再自己走到那一步；之后你可以接着点。</p>
+<div class="ctl"><div class="row" id="size"><button data-s="390,844,47,34" class="on">长屏手机</button><button data-s="375,667,20,0">短屏手机</button><button data-s="320,568,20,0">最小的手机</button></div><div class="row"><button id="two">开两台手机</button><button id="reset">恢复测试数据</button><button id="net">断网</button></div><div id="card"></div></div>
+<div id="list"></div><div id="notes"></div></aside><div class="slot"></div><div class="slot" style="display:none"></div></main>
+<script src="../dist/web/app.js"></script><script src="drive.js"></script><script src="scenes.js"></script><script src="page.js"></script><script src="check.js"></script></html>

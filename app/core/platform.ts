@@ -1,11 +1,15 @@
 // 核心和各平台之间的约定。核心只认这里写的东西；浏览器、微信各实现一份，少一样就编译不过
 import type { Ctx } from './tree/paint';
 
-/** 页面上的一个东西。k：v 一块（带字、能点）、i 图、n 输入框、s 能上下滚的一块、w 滚轮 */
+/** 页面上的一个东西。k：v 一块（带字、能点）、i 图、n 单行输入、m 多行输入、s 能上下滚的一块、w 滚轮 */
 export interface N {
-  k: 'v' | 'i' | 'n' | 's' | 'w'; y?: string; c?: string; s?: string; t?: string; a?: string; id?: string; x?: N[]; // y：同一层里认人用的名字；a：点了告诉核心什么
-  src?: string; v?: string; p?: string; tel?: 1; to?: string; cols?: string[][]; at?: number[];
+  k: 'v' | 'i' | 'n' | 'm' | 's' | 'w'; y?: string; c?: string; s?: string; t?: string; a?: string; id?: string; x?: N[]; // y：同一层里认人用的名字；a：点了告诉核心什么
+  b?: Special; src?: string; v?: string; p?: string; tel?: 1; to?: string; cols?: string[][]; at?: number[];
 }
+/** 平台规定只能由用户自己点的键：授权手机号、选微信头像、转发。点完把结果（手机号凭证、头像）交给 App.got */
+export type Special = 'phone' | 'avatar' | 'share';
+/** 转发出去的卡片：标题、图、点开时带着什么 */
+export interface Card { title: string; image: string; query: Record<string, string> }
 export interface Env { w: number; h: number; top: number; nav: number; bottom: number; dpr: number; name: string } // 屏幕宽高、状态栏高、标题栏高、底下要让多少、清晰度、机型
 export type Part = 'page' | 'over' | 'band';
 export interface Platform {
@@ -14,14 +18,22 @@ export interface Platform {
   send(l: object[]): void; // 给手势那边
   surface(i: number, w: number, h: number, ok: (c: Ctx) => void): void; // 第 i 张画布，擦干净、按清晰度放大好了
   shown(i: number, ok: () => void): void; // 画的东西真的上屏了
+  sketch(w: number, h: number, draw: (c: Ctx) => void, ok: (src: string) => void): void; // 另画一张小图，变成图片
   image(src: string, ok: (im: any) => void): void;
-  photo(ok: (src: string) => void, no: (say: string) => void): void;
-  copy(t: string, ok: () => void): void;
+  upload(file: string, ok: (url: string) => void, no: (say: string) => void): void;
+  request(method: 'GET' | 'POST', path: string, data: object, ok: (r: unknown) => void, no: () => void): void; // no：没连上
+  load(k: string): string; save(k: string, v: string): void; // 存在手机上的，没有是空的
+  call(phone: string): void; // 打电话
   later(f: () => void, ms: number): any; cancel(id: any): void;
 }
 /** 各平台把用户做了什么告诉核心 */
-export interface App { tap(a: string): void; input(a: string, v: string): void; wheel(a: string, at: number[]): void; focus(a: string): void; blur(a: string): void; keyboard(h: number): void; tree(m: any): void; resize(): void }
+export interface App {
+  tap(a: string): void; got(a: string, v: string): void; input(a: string, v: string): void; wheel(a: string, at: number[]): void; focus(id: string): void; blur(): void; keyboard(h: number): void; tree(m: any): void; resize(): void;
+  card(): Card; // 正要转发，给出卡片
+  wake(): void; // 从别处切回来
+}
 
+export type Kid0 = N | false | null | undefined | '';
 export const v = (c: string, x?: (N | false | null | undefined | '')[] | string, o: Partial<N> = {}): N => ({ k: 'v', c, ...(typeof x === 'string' ? { t: x } : x ? { x: x.filter((q): q is N => !!q) } : {}), ...o });
 /** 每层按先后补上名字，去掉空的：两边拿到的都是干净的数据 */
 export function tidy(n: N, i = 0): N {

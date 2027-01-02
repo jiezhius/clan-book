@@ -15,17 +15,18 @@ if (/=>|\b(let|const|new|class|try|typeof)\b|`/.test(ges.replace(/\/\/.*$/gm, ''
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`]);
 for (const f of walk('core').filter(f => /\.ts$/.test(f))) { const m = readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '').match(/\b(wx|window|document|localStorage|navigator)\./); if (m) stop(`${f} 直接用了 ${m[0]}，要走适配`); }
 
-const shared = { bundle: true, minify: true, target: 'es2018', charset: 'utf8', logLevel: 'warning', legalComments: 'none' };
+const shared = { bundle: true, minify: true, target: 'es2018', charset: 'utf8', logLevel: 'warning', legalComments: 'none', loader: { '.txt': 'text' } };
 if (want !== 'wechat') {
   mkdirSync('dist/web', { recursive: true });
   await build({ ...shared, entryPoints: ['adapters/browser/index.ts'], outfile: 'dist/web/app.js', format: 'iife', globalName: 'ClanBook' });
-  writeFileSync('dist/web/app.css', css + readFileSync('adapters/browser/extra.css', 'utf8')); cpSync('assets', 'dist/web/assets', { recursive: true });
+  writeFileSync('dist/web/app.css', css + readFileSync('adapters/browser/extra.css', 'utf8')); cpSync('assets', 'dist/web/assets', { recursive: true }); cpSync('adapters/browser/wx-face.png', 'dist/web/assets/wx-face.png');
 }
 if (want !== 'web') {
-  const D = 'dist/wechat', id = existsSync('wechat.local.json') ? JSON.parse(readFileSync('wechat.local.json', 'utf8')).appid : 'touristappid', w = (f, s) => writeFileSync(`${D}/${f}`, typeof s === 'string' ? s : JSON.stringify(s, null, 2));
+  const D = 'dist/wechat', mine = existsSync('wechat.local.json') ? JSON.parse(readFileSync('wechat.local.json', 'utf8')) : {}, id = mine.appid || 'touristappid', cloud = mine.env || '', // 云环境编号跟 AppID 放一起，不进仓库
+    w = (f, s) => writeFileSync(`${D}/${f}`, typeof s === 'string' ? s : JSON.stringify(s, null, 2));
   mkdirSync(`${D}/pages/index`, { recursive: true });
-  await build({ ...shared, entryPoints: ['adapters/wechat/page.ts'], outfile: `${D}/pages/index/index.js`, format: 'iife' });
-  w('app.js', 'App({ t0: Date.now() });\n');
+  await build({ ...shared, entryPoints: ['adapters/wechat/page.ts'], outfile: `${D}/pages/index/index.js`, format: 'iife', define: { CLOUD: JSON.stringify(cloud) } });
+  w('app.js', `App({ t0: Date.now(), onLaunch() { ${cloud ? `wx.cloud.init({ env: ${JSON.stringify(cloud)} });` : ''} } });\n`);
   w('app.json', { pages: ['pages/index/index'], window: { navigationStyle: 'custom', backgroundColor: '#ebe7dc', backgroundTextStyle: 'light' }, style: 'v2', lazyCodeLoading: 'requiredComponents' });
   w('pages/index/index.json', { disableScroll: true, usingComponents: {} });
   w('sitemap.json', { rules: [{ action: 'disallow', page: '*' }] });
@@ -35,16 +36,17 @@ if (want !== 'web') {
   cpSync('assets', `${D}/assets`, { recursive: true });
   // 微信老版本的模板不能自己套自己，所以按层数各生成一份
   const DEEP = 10, tpl = i => { const kids = i + 1 < DEEP ? `<block wx:for="{{n.x}}" wx:for-item="q" wx:key="y"><template is="n${i + 1}" data="{{n:q}}"/></block>` : '', at = 'class="{{n.c}}" style="{{n.s}}"';
-    return `<template name="n${i}"><view wx:if="{{n.k=='v'&&n.a}}" ${at} id="{{n.id}}" catchtap="tap" data-a="{{n.a}}">{{n.t}}${kids}</view><view wx:elif="{{n.k=='v'}}" ${at} id="{{n.id}}">{{n.t}}${kids}</view><image wx:elif="{{n.k=='i'}}" ${at} src="{{n.src}}" mode="aspectFill"/>`
+    return `<template name="n${i}"><view wx:if="{{n.k=='v'&&n.b}}" class="{{n.c}} hasb" style="{{n.s}}">{{n.t}}${kids}<button class="cover" open-type="{{n.b=='phone'?'getPhoneNumber':n.b=='avatar'?'chooseAvatar':'share'}}" data-a="{{n.a}}" bindgetphonenumber="phone" bindchooseavatar="avatar"/></view><view wx:elif="{{n.k=='v'&&n.a}}" ${at} id="{{n.id}}" catchtap="tap" data-a="{{n.a}}">{{n.t}}${kids}</view><view wx:elif="{{n.k=='v'}}" ${at} id="{{n.id}}">{{n.t}}${kids}</view><image wx:elif="{{n.k=='i'}}" ${at} src="{{n.src}}" mode="aspectFill"/>`
       + `<input wx:elif="{{n.k=='n'}}" ${at} value="{{n.v}}" type="{{n.tel?'number':'text'}}" placeholder="{{n.p}}" placeholder-style="color:#8b7f70" maxlength="-1" adjust-position="{{false}}" cursor-spacing="20" data-a="{{n.a}}" bindinput="input" bindfocus="focus" bindblur="blur" bindkeyboardheightchange="kb"/>`
+      + `<textarea wx:elif="{{n.k=='m'}}" ${at} value="{{n.v}}" placeholder="{{n.p}}" placeholder-style="color:#8b7f70" maxlength="-1" adjust-position="{{false}}" show-confirm-bar="{{false}}" disable-default-padding data-a="{{n.a}}" bindinput="input" bindfocus="focus" bindblur="blur" bindkeyboardheightchange="kb"/>`
       + `<scroll-view wx:elif="{{n.k=='s'}}" ${at} scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{n.to}}">${kids}</scroll-view>`
-      + `<picker-view wx:elif="{{n.k=='w'}}" ${at} value="{{n.at}}" indicator-class="wsel" mask-class="wmask" immediate-change data-a="{{n.a}}" bindchange="wheel"><picker-view-column wx:for="{{n.cols}}" wx:for-item="col" wx:key="index"><view class="wi" wx:for="{{col}}" wx:key="index">{{item}}</view></picker-view-column></picker-view></template>`; };
+      + `<picker-view wx:elif="{{n.k=='w'}}" ${at} value="{{n.at}}" indicator-class="wsel" mask-class="wmask" immediate-change data-a="{{n.a}}" bindchange="wheel"><picker-view-column wx:for="{{n.cols}}" wx:for-item="col" wx:key="index"><view class="wi {{n.cols.length>3&&item.length>5?'long':''}}" wx:for="{{col}}" wx:key="index">{{item}}</view></picker-view-column></picker-view></template>`; };
   w('pages/index/index.wxml', `<wxs module="g" src="./gesture.wxs"></wxs>\n${Array.from({ length: DEEP }, (_, i) => tpl(i)).join('\n')}
 <view class="app"><image class="bgi" src="/assets/bg-dawn.jpg" mode="aspectFill" style="width:{{w}}px;height:{{h}}px"/>
 <view class="stage">${[0, 1, 2].map(i => `<view class="bf" id="b${i}"><canvas type="2d" id="c${i}" style="display:block;width:{{cv[${i}].w}}px;height:{{cv[${i}].h}}px{{flat?';position:absolute;left:-9999px;top:0':''}}" bindrendererror="over"/><image wx:if="{{flat&&pic[${i}]}}" src="{{pic[${i}]}}" style="display:block;width:{{cv[${i}].w}}px;height:{{cv[${i}].h}}px" data-i="${i}" bindload="loaded" binderror="loaded"/></view>`).join('')}
 <view class="bandw" id="band"><template wx:if="{{band}}" is="n0" data="{{n:band}}"/></view>
 <view class="touch" msg="{{msg}}" change:msg="{{g.msg}}" catchtouchstart="{{g.start}}" catchtouchmove="{{g.move}}" catchtouchend="{{g.end}}" catchtouchcancel="{{g.end}}"></view></view>
-<template wx:if="{{page}}" is="n0" data="{{n:page}}"/><template wx:if="{{over}}" is="n0" data="{{n:over}}"/></view>\n`);
+<template wx:if="{{page}}" is="n0" data="{{n:page}}"/><template wx:if="{{over}}" is="n0" data="{{n:over}}"/><canvas type="2d" id="c3" style="position:absolute;left:-9999px;top:0;width:500px;height:400px"/></view>\n`);
   const wcc = '/Applications/wechatwebdevtools.app/Contents/Resources/app.asar.unpacked/node_modules/wcc-exec/wcc'; // 本机装了开发者工具，就用它的编译器查一遍，不用等模拟器报错
   if (existsSync(wcc)) { const r = spawnSync(wcc, ['-d', './pages/index/index.wxml', './pages/index/gesture.wxs'], { cwd: D, encoding: 'utf8' }), m = (r.stdout + r.stderr).match(/^\.\/pages.*$/m); if (m) stop('微信编译不过：' + m[0]); }
   const kb = walk(D).reduce((s, f) => s + statSync(f).size, 0) / 1024; console.log(`微信包 ${Math.round(kb)}KB（主包上限 2048KB）`); if (kb > 2000) stop('微信主包超了');

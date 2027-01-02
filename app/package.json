@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "tsc --noEmit && node tools/build.mjs"
+    "check": "tsc --noEmit && tsc --noEmit -p adapters && node tools/build.mjs",
+    "test": "esbuild test/rules.test.ts --bundle --platform=node --format=esm --loader:.txt=text --outfile=dist/test/rules.mjs --log-level=warning && node --test dist/test/rules.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
