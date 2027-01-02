@@ -167,18 +167,19 @@ clan-book/
 
 ### 环境、发布和备份
 
-- **本机**：开发、自测、日常验收。认人、授权手机号、上传、内容检测用本机的假接口代替，正式环境打不开这些假接口。电脑上要先装 MySQL 8.0
-- **线上先只有一套**：上线前拿它给手机试，上线时把试用的数据清干净
+- **本地环境**：跑 `test` 分支，内置浏览器打开前端，连本机的 `cb-server` 和 MySQL。开发、自测、日常验收都在这里，没问题再到线上。认人、授权手机号、上传、内容检测用本机的假接口代替，正式环境打不开这些假接口。电脑上要先装 MySQL 8.0
+- **线上环境**：跑 `prod` 分支，就是云托管这一套，微信模拟器和手机连的都是它。部署完在模拟器里再测一遍，测完把造的数据删掉；正式上线时把试用的数据清干净
 - **上线前必须做** ⚠️，少一样就提审不过，或者上线了不能用：
-  - **违规提示图**：做一张「图片违规，请换一张」，传到对象存储；拿到公网链接，填进 `cb-server` 的配置。没有它，违规的图换不掉。图已经画好，在 `cb-server/db/notice.png`
+  - **违规提示图**：已放在对象存储 `sys/notice.png`，网址配在环境变量 `IMAGE_NOTICE_URL`。没有它，违规的图换不掉；清试用数据时别删
   - **小程序码**：现在图上印的是占位图，扫不开。小程序注册好以后，换成真的：`app/assets/` 里的 `code.png` 和灰色的 `code-grey.png`
   - **关于我们**：公司名、电话、地址是示例，照营业执照改，在 `app/core/pages/about.ts`
   - **隐私保护指引**：在小程序后台填，写明收集手机号、微信头像、选中的照片、选择的位置，用到相册（只写入）、剪切板，各拿来做什么。[没写进去的，微信直接禁用那个接口](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html)，[提审也会被拦](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/)。家里人的姓名、生日、住址是用户打字填的，清单里没有对应的项，写进它的[补充文档](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)（txt，100 KB 以内）
   - **选墓地的位置**：[在小程序后台开通 `wx.chooseLocation`](https://developers.weixin.qq.com/miniprogram/dev/api/location/wx.chooseLocation.html)，并在 `app.json` 里声明，没开通的提审会被拦
   - **下载域名**：把对象存储的域名加进小程序后台的 downloadFile 合法域名，[大单页、发给家人的图要取网络图片](https://developers.weixin.qq.com/miniprogram/dev/api/media/image/wx.getImageInfo.html)。树上的头像是画布贴的，要不要也靠它，第一次真机联调时看 ⚠️
   - **云托管控制台**：打开「开放接口服务」，把取手机号、文字检测、图片检测三个接口加进白名单；消息推送配到 9.5，选 JSON
-- **分支**：平时在 `test` 上改，验收通过再合到 `master`。两个服务都绑 `master`，用云托管自带的[流水线](https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloudrun/src/guide/service/pipeline.html)，有提交或合并就自动发到线上；目标目录各填各的。`main` 保留不删，跟部署没关系
-- **小程序发新版**：用微信自带的[更新机制](https://developers.weixin.qq.com/miniprogram/dev/framework/runtime/update-mechanism.html)提示用户重启，`cb-server` 不做版本兼容
+- **分支**：平时在 `test` 上改，验收通过再合到 `prod`；`prod` 只能通过合并进代码，不直接提交。两个服务都绑 `prod`，用云托管自带的[流水线](https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloudrun/src/guide/service/pipeline.html)，有合并就自动发到线上；目标目录各填各的。`main` 保留不删，跟部署没关系
+- **小程序发新版**：用微信自带的[更新机制](https://developers.weixin.qq.com/miniprogram/dev/framework/runtime/update-mechanism.html)提示用户重启
+- **接口怎么改**：后端合到 `prod` 就生效，小程序要等审核，中间用户手里的老包连的是新后端。所以正式上线以后，接口一般只加字段：新的出参，老包不取就行；新的入参都可以不填。要改、删原来的字段，或者把校验改严，前后端得联动着改，先跟用户说，再定怎么发
 - **回滚**：服务退回上一版；表结构只增不删
 - **备份**：用数据库[自带的自动备份](https://cloud.tencent.com/document/product/1003/74897)，每天一次，留 7 天，入口在腾讯云控制台。⚠️ 开通数据库后进去看一眼开没开，试着回档一次
 - **密钥**只存在环境变量里，离线另存一份
@@ -376,7 +377,7 @@ clan-book/
 - **只检新图**：保存时，拿图片名字查 [cb_image_check](#cb_image_check-图片检测)，查得到的是老图，不送检；查不到的插一行，送检。查得到、但已经判了违规的，存成提示图的网址：照片是整份传的，他手里还是换掉之前的旧网址，再加一张照片，就会把违规的那张又存回来
 - **图片先显示，违规再换掉**：取数据时不查检测结果。违规的，把资料里那个网址改成提示图的，位置不变，头像大小两张一起换。提示图只有一张，网址写在 `cb-server` 的配置里，前端照常显示，不用认它。原图的网址还在检测表里，微信判错了的，手工改库换回来，检测表里也改成通过
 - 要检的是人物的头像、个人照片、墓地照片。反馈的截图、文字只有后台看，不检；申请认领用的微信头像，[微信选头像时已经检过](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/userProfile.html)，也不检
-- 小程序上架前，文字检测一天只有 100 次，平时用假的；两个接口都只认两小时内打开过小程序的人
+- 小程序上架前，文字检测[一天只有 100 次](https://developers.weixin.qq.com/miniprogram/dev/server/API/sec-center/sec-check/api_msgseccheck.html)（上架后 200 万次），本机用假的；当天用完了的，不检、直接保存。两个接口都只认两小时内打开过小程序的人
 
 ## 五、表设计
 
@@ -1618,7 +1619,7 @@ HTTP 状态码一律 200，看 `code`：
 - 先用 App 注册、后打开小程序的：跟没注册的一样授权一次手机号，按手机号找到原来那一行，补上 `openid`
 - 苹果规定，用了微信登录就要[同时提供另一种保护隐私的登录](https://developer.apple.com/app-store/review/guidelines/#login-services)（能隐藏邮箱），手机号登录不符合，苹果版再加「通过 Apple 登录」，第一次也要验证手机号 💡
 - 微信的内容检测只认小程序用户，App 要另买一家
-- 从 App 上线起，接口只加字段，不改、不删原来的；真要删，就强制升级
+- 接口照「环境、发布和备份」里的「接口怎么改」；真要删字段，就让 App 强制升级
 
 ### 二期的接口
 

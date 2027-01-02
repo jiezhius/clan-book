@@ -21,7 +21,7 @@ export interface Add extends NewPerson { book_id: number; add_type: number; pers
 export async function add(m: Member, p: Add) {
   const { add_type, person_id_target, ...row } = p, by = m.user.user_id, side = p.gender === 1 ? 'father_id' : 'mother_id', other = p.gender === 1 ? 'mother_id' : 'father_id';
   await checkText(m.openid, { name: p.name });
-  const fresh: Fresh[] = [], made = async (q: PoolConnection, id: number) => { const fix = await takeImages(q, { book_id: p.book_id, user_id: by, person_id: id }, p, fresh); if (Object.keys(fix).length) await updatePerson(q, id, { ...fix }); return id; };
+  const fresh: Fresh[] = [], made = async (q: PoolConnection, id: number) => { const fix = await takeImages(q, { book_id: p.book_id, user_id: by, person_id: id }, p, fresh); if (Object.keys(fix).length) await updatePerson(q, id, { ...fix }); await addLog(q, p.book_id, m.me, Action.addPerson, { person_id: id, name: p.name }); return id; };
   const person_id = await tx(async q => {
     await lockBook(q, p.book_id); // 父亲、母亲、配偶各只有一个位置；正在加孩子的时候，也不能把他的父母删了
     const ids = [...new Set([person_id_target, p.father_id, p.mother_id, p.spouse_id].filter((x): x is number => !!x))], near = await personsByIds(q, p.book_id, ids), t = near.find(x => x.person_id === person_id_target);

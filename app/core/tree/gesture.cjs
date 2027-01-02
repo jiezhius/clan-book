@@ -1,7 +1,7 @@
 // 手势：拖动、双指缩放、松手滑一段、镜头动画。跑在显示那一侧，手指一动图就跟着动，不用等计算那边。
 // 浏览器和微信共用这一份：微信里它就是 .wxs 文件，所以只能用很老的写法（var、function，没有箭头函数、没有 new），改的时候别用新语法。
 // 图是提前画好的几张画布，这里只管挪和拉大拉小；快拖到没画的地方、或者停手以后，告诉核心补画（need）
-function get(own) { var S = own.getState(); if (!S.b) { S.b = [null, null, null]; S.s = 1; S.tx = 0; S.ty = 0; S.on = 0; S.n = 0; S.pts = []; S.trail = []; S.run = false; S.rolled = 0; S.key = '' } return S; }
+function get(own) { var S = own.getState(); if (!S.b) { S.b = [null, null, null]; S.s = 1; S.tx = 0; S.ty = 0; S.on = 0; S.n = 0; S.pts = []; S.trail = []; S.run = false; S.rolled = 0; S.side = 0; S.key = '' } return S; }
 function now() { return Date.now() }
 function px(S, v) { return Math.round(v * S.dpr) / S.dpr }
 // 藏一张画布，要连着挪到屏幕外面：光设成透明，有的环境里照样看得见
@@ -17,9 +17,9 @@ function put(S, own) {
     if (!S.vis) S.vis = [0, 0, 0]
     S.vis[i] = 1
     el.setStyle({ opacity: f, transform: 'translate3d(' + px(S, c.tx + b.x * c.s) + 'px,' + px(S, c.ty + b.y * c.s) + 'px,0) scale(' + c.s / b.s + ')' }) }
-  // 左边那一栏一直贴在屏幕左侧。吊线图的那栏本来在版框里面，往右看的时候才贴过来，这时候垫一层底色
-  var off = S.stick ? Math.min(Math.max(0, -S.tx / S.s - 17), S.stick) : 0, k = S.stick ? own.selectComponent('#stick') : null; if (k) k.setStyle({ opacity: off ? 1 : 0 })
-  var g = own.selectComponent('#band'); if (g) g.setStyle({ opacity: S.fade === undefined ? 1 : S.fade, transition: S.glide > now() ? 'transform 0.5s cubic-bezier(0.3,0.7,0.2,1)' : 'none', transform: 'translate3d(' + (S.stick ? px(S, S.tx + off * S.s) : 0) + 'px,' + px(S, S.ty) + 'px,0) scale(' + S.s + ')' })
+  // 左边那一栏一直贴在屏幕左侧，横过来时让开刘海（side）。吊线图的那栏本来在版框里面，往右看的时候才贴过来，这时候垫一层底色
+  var off = S.stick ? Math.min(Math.max(0, (S.side - S.tx) / S.s - 17), S.stick) : 0, k = S.stick ? own.selectComponent('#stick') : null; if (k) k.setStyle({ opacity: off ? 1 : 0 })
+  var g = own.selectComponent('#band'); if (g) g.setStyle({ opacity: S.fade === undefined ? 1 : S.fade, transition: S.glide > now() ? 'transform 0.5s cubic-bezier(0.3,0.7,0.2,1)' : 'none', transform: 'translate3d(' + (S.stick ? px(S, S.tx + off * S.s) : S.side) + 'px,' + px(S, S.ty) + 'px,0) scale(' + S.s + ')' })
 }
 // 换图的动画收尾：旧的那张不要了，新的全显出来。没开始走就打断的，直接到位
 function settle(S) { if (S.wait) { S.s = S.wait.s; S.tx = S.wait.tx; S.ty = S.wait.ty; S.wait = null } if (S.old) S.busy = false; S.old = null; S.fade = 1; S.glide = 0 }
@@ -95,7 +95,7 @@ function msg(v, old, own) {
   for (var i = 0; i < v.l.length; i++) { var m = v.l[i]
     if (m.n <= S.n) continue
     S.n = m.n
-    if (m.t === 'box') { S.box = m.box; S.vw = m.vw; S.vh = m.vh; S.top = m.top; S.dpr = m.dpr; S.least = m.least; S.stick = m.stick; S.most = 2; S.key = ''; if (m.fresh) { if (!m.keep) settle(S); S.b = [null, null, null]; S.on = 0 } }
+    if (m.t === 'box') { S.box = m.box; S.vw = m.vw; S.vh = m.vh; S.top = m.top; S.dpr = m.dpr; S.least = m.least; S.stick = m.stick; S.side = m.side; S.most = 2; S.key = ''; if (m.fresh) { if (!m.keep) settle(S); S.b = [null, null, null]; S.on = 0 } }
     else if (m.t === 'swap') { var was = S.on ? S.b[S.on] : null; if (was) S.old = { i: S.on, b: was, at: { s: S.s, tx: S.tx, ty: S.ty }, a: { s: S.s, tx: S.tx, ty: S.ty }, z: m.z, o: S.fade === undefined ? 1 : S.fade, f: S.fade === undefined ? 1 : S.fade }; S.slide = null; S.goal = null }
     else if (m.t === 'cam' && m.from) { S.pts = []; S.wait = { s: m.s, tx: m.tx, ty: m.ty, ms: m.ms }; S.s = m.from.s; S.tx = m.from.tx; S.ty = m.from.ty; S.fade = 0; S.busy = true }
     else if (m.t === 'cam') { settle(S); S.slide = null; S.pts = []; if (m.glide) S.glide = now() + m.glide; if (m.anim) { S.goal = { s: m.s, tx: m.tx, ty: m.ty, ms: m.ms || 0, t0: now(), a: { s: S.s, tx: S.tx, ty: S.ty } }; S.busy = false; need(S, own, false); loop(S, own) } else { S.goal = null; S.s = m.s; S.tx = m.tx; S.ty = m.ty } }

@@ -24,6 +24,10 @@ const setDay = async (a, name, o) => { await a.A.H.api.savePerson(a.person(name)
 const feedOn = async (a, m, d) => { await a.open('o-zhiyuan'); if (m) a.A.H.today = () => new Date(2027, m - 1, d, 12); await a.tap('tab:feed'); await a.see('生日'); };
 
 const LIST = [
+  ['在云上测出来、改好的', [
+    ['横过来，左边的世代字让开刘海', '原来「三世、四世」会被刘海挡住，现在往右让开一个刘海的宽度。竖着看没变。', async a => { await a.open('o-zhiyuan'); await a.tap('turn'); await wait(700); }, a => a.A.H.P.env.w > a.A.H.P.env.h && [...a.$('.app').querySelectorAll('.bd')].every(e => (e.getBoundingClientRect().left - a.$('.app').getBoundingClientRect().left) / a.$('.app').getBoundingClientRect().width * a.A.H.P.env.w > a.A.H.P.env.side - 1)],
+    ['加了家人，动态里记一条', '原来漏了记。这一条给张志远加了个弟弟张志刚，动态里「今天」第一行就是。', async a => { await a.open('o-zhiyuan'); await a.plus('left', '张志远'); await a.tap('兄弟'); await a.tap('点这里选'); await wait(260); await a.tap('老三'); await wait(260); await a.type('name', '张志刚'); await a.tap('添加'); await a.see('已添加：张志刚'); await wait(500); await a.tap('tab:feed'); await a.see('添加了'); }, a => has(a, '添加了', '张志刚')],
+  ]],
   ['这一轮改的 · 你说的三条', [
     ['10 点开卡片的那一页', '印章和口号，大小、位置跟启动页一样；名字、按钮整体往上挪，紧跟在口号下面。「遇到问题？告诉我们」还在最底下。', async a => { const q = await cardOf(a, '张志明'); await a.open('o-zhiming', q); }, a => { const t = s => a.$(s).getBoundingClientRect(), g = (t('.jcard').top - t('.jbrand').bottom) / t('.app').height; return a.A.at.page === 'join' && has(a, '张氏族谱', '我同意') && g > .01 && g < .07 && t('.app').bottom - t('.help').bottom < t('.app').height * .07; }],
     ['10 从启动页过来，印章不动', '启动页停 3.5 秒再淡出去，盯着印章和口号看：停在原处，只有下面换了。', async a => { const q = await cardOf(a, '张志明'); await a.open('o-zhiming', q, { splash: true }); await until(() => a.$('.jbrand .sl1') && a.$('.splash .sl1'), '两页没同时在'); const r = s => { const e = a.$(s).getBoundingClientRect(); return [e.left, e.top, e.height]; }, off = ['.slogo', '.sl1'].map(s => Math.abs(r('.splash ' + s)[1] - r('.jbrand ' + s)[1]) + Math.abs(r('.splash ' + s)[2] - r('.jbrand ' + s)[2])); a.same = Math.max(...off) < .6 && a.$('.splash .sl1').textContent === a.$('.jbrand .sl1').textContent; await until(() => !a.A.at.splash, '启动页没收起来', 9000); }, a => a.same && a.A.at.page === 'join'],
@@ -183,6 +187,7 @@ const LIST = [
 ];
 const NOTES = [
   ['我自己查出来、已经改好的', [
+    ['微信里，授权手机号的按钮只有左半边能点', '第一次打开的那一页、点邀请卡片进来的那一页都是，点右边没反应。现在整块都能点。只有微信里才有这个按钮，浏览器里看不到，在开发者工具的模拟器里试过'],
     ['为什么弹框的毛病之前没查出来', '我的检查把动画关掉了，只看弹框在不在，看不到它又升上来一次。加了一项：开着动画，把每条场景里的弹框真关一遍，三种屏幕两百多次，只许往下收'],
     ['点 ＋ 再取消，屏幕会暗一下', '跟弹框的毛病同一个地方，一起改了'],
     ['样式重名，这是第三次了', '你说的第 8 条就是这么来的：两处样式用了同一个名字，互相影响。这一轮又查出三处（拜年表第一行错位、数字变小、详情卡「未填写」多了浅红底），都改了。现在打包时自动查，重名就停下，不会再带到你面前'],

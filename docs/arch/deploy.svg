@@ -39,7 +39,7 @@
 <text x="1045.0" y="396.1" font-size="17" fill="#5c5346" text-anchor="middle">cb-website，二期</text>
 <rect x="930" y="545" width="230" height="100" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="1045.0" y="590.1" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">GitHub</text>
-<text x="1045.0" y="616.1" font-size="17" fill="#5c5346" text-anchor="middle">master 有提交，自动部署</text>
+<text x="1045.0" y="616.1" font-size="17" fill="#5c5346" text-anchor="middle">合到 prod，自动部署</text>
 <rect x="40" y="785" width="840" height="85" rx="10" fill="#ffffff" stroke="#b9ad98" stroke-width="1.5"/>
 <text x="460.0" y="822.6" font-size="21" fill="#2a2420" text-anchor="middle" font-weight="600">微信开放接口</text>
 <text x="460.0" y="848.6" font-size="17" fill="#5c5346" text-anchor="middle">手机号 · 违规检测；二期加订阅消息、虚拟支付、文字识别</text>

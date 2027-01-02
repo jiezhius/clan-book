@@ -38,6 +38,7 @@ test('5.1：加父亲、母亲、配偶，连好孩子和夫妻', async () => {
   // 女儿先有孩子、再加女婿：存在女婿身上；外孙的爱人存在后加的那位身上
   const d = await newBook('赵敏', 2), son = await d.must(4, d.me, '周晓东', { kind: 5, gen: 1, mother_id: d.me }), man = await d.must(2, d.me, '周文涛', { kind: 4, spouse_id: d.me }); assert.deepEqual([(await d.get(son)).father_id, (await d.get(man)).spouse_id], [man, d.me]);
   const mei = await d.must(2, son, '韩梅', { gender: 2, kind: 5, gen: 1, spouse_id: son }), g = await d.must(4, son, '周子涵', { kind: 5, gen: 2, father_id: son, mother_id: mei }); assert.deepEqual([(await d.get(mei)).spouse_id, (await d.get(g)).mother_id], [son, mei]);
+  const logs = (await b.u.get('book/logs', { book_id: b.book_id })).data.logs; assert.deepEqual(logs.map((l: any) => [l.action, l.person_name_operator, l.person_name]), [...['许静', '张宏博', '王秀兰', '张志红', '张某'].map(n => [2, '张志远', n]), [1, '张志远', null]], '加一个人记一条，没加成的不记'); assert.equal(logs[0].person_id, wife);
   assert.equal((await b.add(4, b.me, '违规', { gen: 1, father_id: b.me })).code, 1006); assert.equal((await b.add(4, b.me, '检测不通', { gen: 1, father_id: b.me })).code, 5000);
 });
 test('5.3、5.2、4.4：改资料，动态里该写的写、不该写的不写', async () => {

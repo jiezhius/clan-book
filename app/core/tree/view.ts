@@ -26,7 +26,7 @@ export class TreeView {
   private forget() { this.homes = {}; this.shows = null; this.kept = {}; }
   private get hang() { return this.mode === 'hang'; }
   private get far() { return this.hang ? HFAR : FAR; }
-  private lay(): Layout { return this.hang ? hangLayout(this.b, this.V, this.seen) : layout(this.b, this.mode === 'all' ? this.seen : this.home(this.focus), this.V); }
+  private lay(): Layout { if (this.hang) return hangLayout(this.b, this.V, this.seen); const L = layout(this.b, this.mode === 'all' ? this.seen : this.home(this.focus), this.V); if (this.V.gen_bar) L.x0 -= this.P.env.side; return L; } // 横过来时，世代那一栏让开刘海，左边多留这么宽
   /** 他在图上的位置。设置里关掉了配偶、女儿的子女，自己可能不在图上，就看他爱人、他家最近的长辈 */
   private card(id: number): Card { const b = this.b, at = this.L.at; let p: Person | undefined = b.byId[id]; while (p) { const k = at[p.person_id] || at[b.host(p).person_id]; if (k) return k; p = b.par(p); } return this.L.cards[0]; }
   private size() { const e = this.P.env; return { w: e.w, h: e.h - this.low(), top: this.top() }; }
@@ -53,7 +53,7 @@ export class TreeView {
   /** 整张图正好放下是多大 */
   private fit() { const z = this.size(), L = this.L; if (this.hang) return Math.min(2, Math.max(.25, Math.min(1.3, z.w / (L.x1 + 6), (z.h - z.top) / (L.y1 + 8)))); return Math.min(2, Math.max(.25, Math.min(1.1, z.w / (L.x1 - L.x0 + 10), (z.h - z.top) / (L.y1 - L.y0 + 20)))); }
   get whole() { return this.cam.s <= this.fit() * 1.02 && !(this.zoom && Math.abs(this.cam.s - this.zoom) < .005); }
-  private box(fresh: boolean, keep = false) { const z = this.size(), L = this.L; this.send({ t: 'box', box: { x0: L.x0, y0: L.y0, x1: L.x1, y1: L.y1 }, vw: z.w, vh: this.P.env.h, top: z.top, dpr: this.P.env.dpr, least: this.fit(), fresh, keep, stick: this.hang ? L.x1 - 80 : 0 }); }
+  private box(fresh: boolean, keep = false) { const z = this.size(), L = this.L; this.send({ t: 'box', box: { x0: L.x0, y0: L.y0, x1: L.x1, y1: L.y1 }, vw: z.w, vh: this.P.env.h, top: z.top, dpr: this.P.env.dpr, least: this.fit(), fresh, keep, stick: this.hang ? L.x1 - 80 : 0, side: this.P.env.side }); }
   /** 图上这一点放在屏幕正中，镜头在哪 */
   private at(x: number, y: number, s: number): Cam { const z = this.size(); return { s, tx: z.w / 2 - x * s, ty: z.top + (z.h - z.top) / 2 - y * s }; }
   private go(c: Cam, anim: boolean) { this.cam = c; this.send({ t: 'cam', ...c, anim }); if (!anim) this.draw(c); }
@@ -98,7 +98,7 @@ export class TreeView {
     const L = this.L, b = this.b, z = this.size();
     this.box(false); if (!near) { this.zoom = 0; const s = this.fit(); return this.go(this.at((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2, s), true); }
     const me = b.host(b.self), dad = b.par(me), core = [dad, me, ...b.kids(me)].filter((p): p is Person => !!p), all = [...core, ...b.sibs(me).filter(p => p !== me)];
-    const frame = (ps: Person[]) => { const at = ps.flatMap(p => [p, b.mate(p)]).map(p => p && L.at[p.person_id]).filter((k): k is NonNullable<typeof k> => !!k), xs = at.map(k => k.x), x0 = Math.min(...xs) - 18, x1 = Math.max(...xs) + L.cw + 18, y0 = Math.min(...at.map(k => k.y)) - 18, y1 = Math.max(...at.map(k => k.y + (k.h || L.ch))) + 18, bw = this.hang || !this.V.gen_bar ? 0 : BAND;
+    const frame = (ps: Person[]) => { const at = ps.flatMap(p => [p, b.mate(p)]).map(p => p && L.at[p.person_id]).filter((k): k is NonNullable<typeof k> => !!k), xs = at.map(k => k.x), x0 = Math.min(...xs) - 18, x1 = Math.max(...xs) + L.cw + 18, y0 = Math.min(...at.map(k => k.y)) - 18, y1 = Math.max(...at.map(k => k.y + (k.h || L.ch))) + 18, bw = this.hang || !this.V.gen_bar ? 0 : BAND + this.P.env.side;
       return at.length ? [(x0 + x1 - bw) / 2, (y0 + y1) / 2, Math.min(1.6, z.w / (x1 - x0 + bw), (z.h - z.top) / (y1 - y0))] : null; };
     let f = frame(all); if (!f) return; if (f[2] < 1.1) f = frame(core) || f; this.zoom = Math.max(this.fit(), f[2]); this.go(this.at(f[0], f[1], this.zoom), true);
   }
@@ -107,7 +107,7 @@ export class TreeView {
     const old = this.L.at[shift]; this.b = b; this.forget(); this.L = this.lay(); const out = !this.L.at[id]; if (out) { this.mode = 'all'; this.L = this.lay(); } const L = this.L;
     this.box(false); const k = this.card(id), a = L.at[shift], z = this.size(), c = this.cam; c.s = Math.max(c.s, this.fit());
     if (old && a) { c.tx -= (a.x - old.x) * c.s; c.ty -= (a.y - old.y) * c.s; } // 他旁边那位在屏幕上不动
-    const m = 18, l = (k.x - m) * c.s + c.tx, r = (k.x + L.cw + m) * c.s + c.tx, t = (k.y - m) * c.s + c.ty, d = (k.y + (k.h || L.ch) + m) * c.s + c.ty, x0 = 38 * c.s;
+    const m = 18, l = (k.x - m) * c.s + c.tx, r = (k.x + L.cw + m) * c.s + c.tx, t = (k.y - m) * c.s + c.ty, d = (k.y + (k.h || L.ch) + m) * c.s + c.ty, x0 = 38 * c.s + this.P.env.side;
     this.fresh = id; this.send({ t: 'cam', ...c, anim: false }); this.draw(c); this.under();
     const dx = r > z.w ? z.w - r : l < x0 ? x0 - l : 0, dy = d > z.h - 20 ? z.h - 20 - d : t < z.top + 40 ? z.top + 40 - t : 0;
     if (dx || dy) this.P.later(() => { this.cam = { s: c.s, tx: c.tx + dx, ty: c.ty + dy }; this.send({ t: 'cam', ...this.cam, anim: true }); }, 60);
@@ -145,7 +145,7 @@ export class TreeView {
     P.later(() => { if (this.L !== L) return; P.surface(0, r.w, r.h, x => { this.paint(x, L, r); P.shown(0, () => { if (this.L === L) this.send({ t: 'buf', i: 0, b: r }); }); }); }, wait);
   }
   private band(far: boolean, s: number) { const b = this.b, L = this.L, e = this.P.env, on = !!this.V.gen_bar, c = 'bands t-' + this.V.bg;
-    this.P.show('edge', v('edge', on && !this.hang ? [{ k: 'i', c: 'bgi', src: THEMES[this.V.bg].pic, s: `width:${e.w}px;height:${e.h}px` }] : [], { s: `width:${on && !this.hang ? Math.round(50 * s) : 0}px` })); // 垫一条同样的背景，往右渐渐透明
+    this.P.show('edge', v('edge', on && !this.hang ? [{ k: 'i', c: 'bgi', src: THEMES[this.V.bg].pic, s: `width:${e.w}px;height:${e.h}px` }] : [], { s: `width:${on && !this.hang ? Math.round(e.side + 50 * s) : 0}px` })); // 垫一条同样的背景，往右渐渐透明
     this.P.show('band', !on ? v('bands') : this.hang ? v(c, [v('hbg', undefined, { id: 'stick', s: `top:17px;height:${L.y1 - 34}px` }), ...hangBand(b, L as Hang).map(q => v('hbd' + (far ? ' far' : ''), [v('hba', q.a), !!q.z && v('hbz', q.z)], { s: `top:${q.y + 5}px` }))], { y: 'h' })
       : v(c, [v('mist'), ...bandOf(b, L, far).map(q => v('bd' + (far ? ' far' : ''), [!!q.a && v('ba', q.a), !!q.z && v('bz', q.z)], { s: `top:${q.y}px;height:${q.h}px` }))], { y: 't' })); }
 
